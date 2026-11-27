@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+  <?php
+    // ==========================================================
+    // Branding & Meta
+    // ==========================================================
+    $appName   = 'Polsri Layanan Kemahasiswaan';
+    $appShort  = 'Polsri Layanan';
+    $title     = $title ?? $appName;
+    $desc      = $metaDescription
+                ?? 'Portal resmi Politeknik Negeri Sriwijaya: berita kampus, layanan kemahasiswaan, beasiswa, dan kegiatan mahasiswa.';
+    $author    = $metaAuthor ?? 'Politeknik Negeri Sriwijaya';
+
+    $activeNav = $activeNav ?? '';
+
+    $logoUrl    = base_url('img/logo-polsri.png');
+    $faviconUrl = base_url('favicon.ico');
+    $metaImage  = $metaImage ?? $logoUrl;
+
+    $urlIka    = $urlIka ?? 'https://ika.polsri.ac.id';
+    $urlTracer = $urlTracer ?? 'https://uptpkk.polsri.ac.id/tracer/';
+
+    $isActive = fn($key) => ($activeNav === $key);
+
+    $containerFull    = $containerFull ?? 'w-full px-4 sm:px-6 lg:px-12 2xl:px-24';
+    $containerContent = $containerContent ?? 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
+
+    // Organisasi Tabs
+    $orgTabs = [
+      'mpm' => ['label' => 'MPM',  'type' => 'MPM'],
+      'bem' => ['label' => 'BEM & DPM',  'type' => 'BEM'],
+      'hmj' => ['label' => 'Himpunan Jurusan', 'type' => 'HMJ'],
+      'ukm' => ['label' => 'Unit Kegiatan Mahasiswa (UKM)', 'type' => 'UKM'],
+    ];
+  ?>
+
+  <title><?= esc($title) ?></title>
+  <meta name="description" content="<?= esc($desc) ?>">
+  <meta name="author" content="<?= esc($author) ?>">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="<?= esc(current_url()) ?>">
+
+  <meta name="theme-color" content="#FFFFFF">
+
+  <meta property="og:title" content="<?= esc($title) ?>">
+  <meta property="og:description" content="<?= esc($desc) ?>">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="<?= esc(current_url()) ?>">
+  <meta property="og:image" content="<?= esc($metaImage) ?>">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="<?= $faviconUrl ?>" sizes="any">
+  <link rel="apple-touch-icon" href="<?= base_url('apple-touch-icon.png') ?>">
+
+  <meta name="csrf-token" content="<?= csrf_token() ?>">
+  <meta name="csrf-hash" content="<?= csrf_hash() ?>">
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0F172A',
+              deep: '#1E293B',
+              cyan: '#0284C7',
+              accentCyan: '#0369A1',
+              gold: '#F59E0B',
+              amber: '#D97706',
+              goldHover: '#B45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Styles -->
+  <style data-purpose="custom-layout">
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    
+    /* Subtle radial background glow lights */
+    .hero-glow-cyan {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+    }
+    .hero-glow-gold {
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, rgba(255, 255, 255, 0) 65%);
+    }
+
+    /* Subtle decorative background watermark text */
+    .bg-watermark-text {
+      user-select: none;
+      -webkit-text-stroke: 1.5px rgba(15, 23, 42, 0.04);
+      color: transparent;
+    }
+
+    /* Glassmorphism utility for light mode */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid #E2E8F0;
+    }
+    
+    .glass-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+    }
+
+    .service-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(245, 158, 11, 0.4);
+      box-shadow: 0 16px 32px -8px rgba(245, 158, 11, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    /* News card styling */
+    .news-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 1.5rem;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .news-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(245, 158, 11, 0.45);
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.08), 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    /* Scroll progress */
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 100;
+      background: linear-gradient(90deg, #F59E0B, #0284C7);
+      transition: width .12s ease-out;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+  </style>
+
+  <?= $this->renderSection('head') ?>
+</head>
+
+<body class="min-h-screen antialiased flex flex-col font-sans selection:bg-amber-100 selection:text-amber-900 bg-white text-slate-800">
+  <?= view('partials/polsri_loader') ?>
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- BEGIN: MainHeader -->
+  <header class="sticky top-0 z-50 w-full glass-nav shadow-sm transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-4">
+        <!-- Logo and Brand Identity -->
+        <a aria-label="Beranda Polsri Kemahasiswaan" class="flex items-center gap-3.5 group flex-shrink-0" href="<?= base_url() ?>">
+          <div class="relative flex items-center justify-center w-11 h-11 flex-shrink-0">
+            <img alt="Logo Politeknik Negeri Sriwijaya" class="w-full h-full object-contain drop-shadow-sm" src="<?= esc($logoUrl) ?>"/>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xl font-bold tracking-tight text-slate-900 group-hover:text-amber-600 transition-colors">Polsri</span>
+            <span class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Layanan Kemahasiswaan</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden xl:flex items-center gap-1 font-semibold text-sm text-slate-700">
+          <a class="px-3.5 py-2 rounded-xl <?= $isActive('home') ? 'text-amber-600 font-bold bg-amber-50/80' : 'hover:text-amber-600 hover:bg-slate-100' ?> transition-all" href="<?= base_url() ?>">HOME</a>
+          
+          <a class="px-3.5 py-2 rounded-xl text-slate-700 hover:text-amber-600 hover:bg-slate-100 transition-all flex items-center gap-1.5 <?= $isActive('prestasi') ? '!text-amber-600 !bg-amber-50/80 font-bold' : '' ?>" href="<?= base_url('prestasi') ?>">
+            PRESTASI
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+          </a>
+
+          <!-- Organisasi Link (Tanpa dropdown) -->
+          <a class="px-3.5 py-2 rounded-xl text-slate-700 hover:text-amber-600 hover:bg-slate-100 transition-all <?= $isActive('organisasi') ? '!text-amber-600 !bg-amber-50/80 font-bold' : '' ?>" href="<?= base_url('organisasi') ?>">ORGANISASI MAHASISWA</a>
+
+          <!-- Layanan Link (Tanpa dropdown) -->
+          <a class="px-3.5 py-2 rounded-xl text-slate-700 hover:text-amber-600 hover:bg-slate-100 transition-all <?= ($isActive('layanan') || $isActive('program')) ? '!text-amber-600 !bg-amber-50/80 font-bold' : '' ?>" href="<?= base_url('layanan') ?>">LAYANAN</a>
+
+          <a class="px-3.5 py-2 rounded-xl text-slate-700 hover:text-amber-600 hover:bg-slate-100 transition-all <?= $isActive('alumni') ? '!text-amber-600 !bg-amber-50/80 font-bold' : '' ?>" href="<?= base_url('alumni') ?>">ALUMNI</a>
+          <a class="px-3.5 py-2 rounded-xl text-slate-700 hover:text-amber-600 hover:bg-slate-100 transition-all <?= $isActive('galeri') ? '!text-amber-600 !bg-amber-50/80 font-bold' : '' ?>" href="<?= base_url('galeri') ?>">GALERI</a>
+        </nav>
+
+        <!-- Right Side Utility Controls & CTA -->
+        <div class="flex items-center gap-3">
+          <!-- Sleek Search Input -->
+          <form action="<?= base_url('search') ?>" method="get" class="relative hidden sm:block w-48 md:w-56 focus-within:w-64 transition-all duration-300">
+            <input name="q" value="<?= esc(service('request')->getGet('q') ?? '') ?>" class="w-full h-10 pl-9 pr-4 text-xs bg-slate-100/90 border border-slate-200 rounded-full text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/20 transition-all" placeholder="Cari informasi..." type="text"/>
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+          </form>
+
+          <!-- Quick Theme Toggle Button -->
+          <button aria-label="Ganti Tema" onclick="toggleTheme()" class="w-10 h-10 rounded-full flex items-center justify-center border border-slate-200 bg-slate-100/80 text-slate-600 hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50 transition" type="button">
+            <i class="fa-solid fa-moon text-sm"></i>
+          </button>
+
+          <!-- Masuk Portal Button -->
+          <?php if(session('user')): ?>
+            <a href="<?= base_url('admin') ?>" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-xs tracking-wide uppercase bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 active:scale-95 transition-all">Admin</a>
+            <a href="<?= base_url('logout') ?>" class="hidden sm:inline-flex px-4 py-2 rounded-full text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Logout</a>
+          <?php else: ?>
+            <a href="<?= base_url('login') ?>" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs tracking-wide uppercase bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 active:scale-95 transition-all">
+              <span>Masuk Portal</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+          <?php endif; ?>
+
+          <!-- Mobile Hamburger Toggle -->
+          <button id="btn-mobile" aria-label="Buka Menu" class="xl:hidden p-2 text-slate-700 hover:text-amber-600 focus:outline-none">
+            <i class="fa-solid fa-bars text-xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <nav id="mobile-nav" class="hidden xl:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl text-sm" aria-label="Navigasi mobile">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-1">
+        <a href="<?= base_url('/') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Home</a>
+        <a href="<?= base_url('prestasi') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Prestasi</a>
+        <a href="<?= base_url('organisasi') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Organisasi Mahasiswa</a>
+        <a href="<?= base_url('galeri') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Galeri</a>
+        <div class="pt-2 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-t border-slate-100 mt-2">Layanan</div>
+        <a href="<?= base_url('program') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Program Kemahasiswaan</a>
+        <a href="<?= base_url('beasiswa') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Beasiswa</a>
+        <a href="<?= base_url('kreativitas') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Program Kreativitas</a>
+        <a href="<?= base_url('pengabdian') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Pengabdian Masyarakat</a>
+        <a href="<?= base_url('download') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Arsip &amp; Dokumen</a>
+        <div class="pt-2 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-t border-slate-100 mt-2">Alumni</div>
+        <a href="<?= esc($urlIka) ?>" target="_blank" rel="noopener" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Beranda Alumni</a>
+        <a href="<?= base_url('alumni#kegiatan') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Jejaring Alumni</a>
+        <a href="<?= esc($urlTracer) ?>" target="_blank" rel="noopener" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Tracer Study</a>
+        <div class="mt-2 pt-3 border-t border-slate-100">
+          <?php if(session('user')): ?>
+            <a href="<?= base_url('admin') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Admin</a>
+            <a href="<?= base_url('logout') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Logout</a>
+          <?php else: ?>
+            <a href="<?= base_url('login') ?>" class="block py-2.5 px-3 rounded-xl text-amber-600 font-semibold hover:bg-amber-50 transition">Masuk Portal</a>
+          <?php endif; ?>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <!-- END: MainHeader -->
+
+  <!-- Flash Messages -->
+  <?php
+    $flashMap = [
+      'error'   => 'border-rose-200 bg-rose-50 text-rose-700',
+      'success' => 'border-emerald-200 bg-emerald-50 text-emerald-700',
+      'warning' => 'border-amber-200 bg-amber-50 text-amber-800',
+      'info'    => 'border-sky-200 bg-sky-50 text-sky-700',
+    ];
+  ?>
+  <?php foreach ($flashMap as $type => $cls):
+    if($msg = session()->getFlashdata($type)): ?>
+    <div class="<?= $containerFull ?> mt-4" role="status" aria-live="polite">
+      <div class="p-3 rounded-xl shadow-sm border <?= $cls ?>">
+        <?= esc($msg) ?>
+      </div>
+    </div>
+  <?php endif; endforeach; ?>
+
+  <?= $this->renderSection('before_content') ?>
+
+  <main id="main" class="w-full p-0 flex-1">
+    <?= $this->renderSection('content') ?>
+  </main>
+
+  <?= $this->renderSection('after_content') ?>
+
+  <!-- BEGIN: MainFooter -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+        <!-- Brand & Info Column -->
+        <div class="lg:col-span-5 flex flex-col items-start">
+          <a class="flex items-center gap-3.5 mb-5" href="<?= base_url() ?>">
+            <div class="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700">
+              <img alt="Logo Polsri" class="w-full h-full object-contain" src="<?= esc($logoUrl) ?>"/>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-xl font-bold tracking-tight text-white">POLSRI</span>
+              <span class="text-xs font-semibold tracking-wider text-amber-400 uppercase">Layanan Kemahasiswaan</span>
+            </div>
+          </a>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm mb-6">
+            Pusat layanan informasi kemahasiswaan, pengembangan potensi diri, beasiswa, dan prestasi mahasiswa Politeknik Negeri Sriwijaya.
+          </p>
+          <div class="flex items-center gap-3">
+            <a class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-amber-400 hover:border-amber-400/40 transition" href="#">
+              <i class="fa-brands fa-instagram text-sm"></i>
+            </a>
+            <a class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-amber-400 hover:border-amber-400/40 transition" href="#">
+              <i class="fa-brands fa-youtube text-sm"></i>
+            </a>
+            <a class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-amber-400 hover:border-amber-400/40 transition" href="#">
+              <i class="fa-brands fa-facebook-f text-sm"></i>
+            </a>
+            <a class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 hover:text-amber-400 hover:border-amber-400/40 transition" href="#">
+              <i class="fa-brands fa-x-twitter text-sm"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="lg:col-span-2">
+          <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 border-l-2 border-amber-500 pl-2.5">
+            Tautan Cepat
+          </h4>
+          <ul class="space-y-2.5 text-xs text-slate-400">
+            <li><a class="hover:text-amber-400 transition" href="<?= base_url() ?>">Beranda Utama</a></li>
+            <li><a class="hover:text-amber-400 transition" href="<?= base_url('beasiswa') ?>">Portal Beasiswa</a></li>
+            <li><a class="hover:text-amber-400 transition" href="<?= base_url('prestasi') ?>">Prestasi Mahasiswa</a></li>
+            <li><a class="hover:text-amber-400 transition" href="<?= base_url('organisasi') ?>">Organisasi (Ormawa)</a></li>
+            <li><a class="hover:text-amber-400 transition" href="<?= base_url('download') ?>">Arsip &amp; Formulir</a></li>
+          </ul>
+        </div>
+
+        <!-- Layanan & Bantuan -->
+        <div class="lg:col-span-2">
+          <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 border-l-2 border-amber-500 pl-2.5">
+            Layanan
+          </h4>
+          <ul class="space-y-2.5 text-xs text-slate-400">
+            <li><a class="hover:text-amber-400 transition" href="<?= base_url('program') ?>">Surat Rekomendasi</a></li>
+            <li><a class="hover:text-amber-400 transition" href="<?= base_url('organisasi') ?>">Legalitas Kegiatan</a></li>
+            <li><a class="hover:text-amber-400 transition" href="<?= base_url('program') ?>">Konseling Mahasiswa</a></li>
+            <li><a class="hover:text-amber-400 transition" href="<?= esc($urlTracer) ?>" target="_blank" rel="noopener">Tracer Study IKA</a></li>
+            <li><a class="hover:text-amber-400 transition" href="<?= base_url('kontak') ?>">Pusat Bantuan</a></li>
+          </ul>
+        </div>
+
+        <!-- Kontak Kampus -->
+        <div class="lg:col-span-3">
+          <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 border-l-2 border-amber-500 pl-2.5">
+            Kontak Kampus
+          </h4>
+          <ul class="space-y-3 text-xs text-slate-400">
+            <li class="flex items-start gap-2.5">
+              <i class="fa-solid fa-location-dot text-amber-500 mt-0.5"></i>
+              <span>Jl. Srijaya Negara, Bukit Besar, Palembang, Sumatera Selatan 30139</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-phone text-amber-500"></i>
+              <span>(0711) 353414</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-envelope text-amber-500"></i>
+              <span>kemahasiswaan@polsri.ac.id</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-globe text-amber-500"></i>
+              <span>https://www.polsri.ac.id</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Copyright Divider -->
+      <div class="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© <?= date('Y') ?> Bagian Kemahasiswaan - Politeknik Negeri Sriwijaya. Seluruh Hak Cipta Dilindungi.</p>
+        <div class="flex items-center gap-6">
+          <a class="hover:text-slate-400 transition" href="#">Kebijakan Privasi</a>
+          <a class="hover:text-slate-400 transition" href="#">Syarat &amp; Ketentuan</a>
+          <a class="hover:text-slate-400 transition" href="#">Peta Situs</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <!-- END: MainFooter -->
+
+  <script>
+  (() => {
+    // Mobile Menu Toggle
+    const btnMobile = document.getElementById('btn-mobile');
+    const mobileNav = document.getElementById('mobile-nav');
+    if (btnMobile && mobileNav) {
+      btnMobile.addEventListener('click', () => {
+        mobileNav.classList.toggle('hidden');
+        btnMobile.setAttribute('aria-expanded', !mobileNav.classList.contains('hidden'));
+      });
+    }
+
+    // Scroll progress bar
+    const bar = document.getElementById('scroll-progress');
+    if (bar) {
+      window.addEventListener('scroll', () => {
+        const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+        bar.style.width = pct + '%';
+      }, { passive: true });
+    }
+
+    // Theme toggle
+    window.toggleTheme = () => {
+      document.documentElement.classList.toggle('dark');
+    };
+  })();
+  </script>
+
+  <?= $this->renderSection('scripts') ?>
+</body>
+</html>

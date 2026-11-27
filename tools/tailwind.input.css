@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Komponen halaman publik (dipakai via partials/page-hero + article-card).
+   Dipisah di sini supaya konsisten & ikut ter-purge sesuai pemakaian.
+   ========================================================================== */
+@layer components {
+  /* Kartu artikel premium (list beasiswa/kreativitas/pengabdian/umum) */
+  .pcard {
+    background: #ffffff;
+    border: 1px solid #e8eef7;
+    border-radius: 1.75rem;
+    transition: transform .45s cubic-bezier(.4, 0, .2, 1),
+                box-shadow .45s cubic-bezier(.4, 0, .2, 1),
+                border-color .45s cubic-bezier(.4, 0, .2, 1);
+  }
+  .pcard:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 40px 80px rgba(0, 91, 172, .10);
+    border-color: #bfdbfe;
+  }
+
+  /* Blob dekoratif latar hero */
+  .hero-blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(110px);
+    pointer-events: none;
+  }
+}

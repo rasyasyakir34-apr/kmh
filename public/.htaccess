@@ -1,0 +1,10 @@
+﻿Options -Indexes
+
+RewriteEngine On
+
+# Kalau file/folder asli ada, serve langsung (css, js, images, dll)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Semua request lain ke index.php (CI4 front controller)
+RewriteRule ^(.*)$ index.php/ [L]

@@ -1,0 +1,16 @@
+{
+  "name": "polsri-kmh",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build tooling CSS (Tailwind) untuk Portal Layanan Kemahasiswaan Polsri",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.public.config.js -i tools/tailwind.input.css -o public/css/tailwind.css --minify && tailwindcss -c tailwind.app.config.js -i tools/tailwind.input.css -o public/css/tailwind-app.css --minify",
+    "watch:css": "tailwindcss -c tailwind.public.config.js -i tools/tailwind.input.css -o public/css/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.9",
+    "@tailwindcss/typography": "^0.5.15",
+    "sharp": "^0.35.5",
+    "tailwindcss": "3.4.17"
+  }
+}

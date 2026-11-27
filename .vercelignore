@@ -1,0 +1,9 @@
+/vendor
+/node_modules
+/tests
+/writable/cache/*
+/writable/logs/*
+/writable/session/*
+/writable/debugbar/*
+.env
+.git

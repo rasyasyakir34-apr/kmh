@@ -1,0 +1,51 @@
+#--------------------------------------------------------------------
+# CodeIgniter 4 — .gitignore
+#--------------------------------------------------------------------
+
+# --- Kredensial & environment (JANGAN pernah di-commit) ---
+.env
+.env.*
+!.env.example
+
+# --- Dependensi ---
+/vendor/
+/node_modules/
+
+# --- Cache, log, sesi (isinya runtime, jangan di-commit) ---
+/writable/cache/*
+!/writable/cache/index.html
+/writable/logs/*
+!/writable/logs/index.html
+/writable/session/*
+!/writable/session/index.html
+/writable/debugbar/*
+!/writable/debugbar/index.html
+writable/quarantine/
+/public/writable/
+
+# --- File upload runtime ---
+/uploads/*
+!/uploads/index.html
+# Simpan file upload public yang sudah ada agar gambar seeded tampil di deploy
+!/public/uploads/
+
+# --- Perkakas build: Node lokal & binari berat di-ignore; skrip tetap dilacak ---
+/tools/node/
+/dist/
+
+# --- Log & OS junk ---
+error_log
+*.log
+.DS_Store
+Thumbs.db
+
+# --- IDE ---
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# --- Build artifacts ---
+/builds
+*.zip
+*.tar.gz

@@ -1,0 +1,22 @@
+<?= $this->extend('layout/admin') ?>
+<?= $this->section('content') ?>
+<h1 class="text-2xl font-semibold mb-4">Edit Gambar</h1>
+<form method="post" action="<?= base_url('admin') ?>/galeri/<?= (int)$item['id'] ?>/update" enctype="multipart/form-data" class="grid md:grid-cols-2 gap-4 bg-white p-4 rounded-2xl shadow">
+  <?= csrf_field() ?>
+  <div class="space-y-3">
+    <div><label class="text-sm">Judul</label><input name="title" class="w-full border rounded-xl p-2" value="<?= esc($item['title']) ?>" required></div>
+    <div><label class="text-sm">Slug</label><input name="slug" class="w-full border rounded-xl p-2" value="<?= esc($item['slug']) ?>"></div>
+    <div><label class="text-sm">Gambar (opsional untuk ganti)</label><input type="file" name="image" accept="image/*" class="w-full"></div>
+  </div>
+  <div class="space-y-3">
+    <div><label class="text-sm">Caption</label><textarea name="caption" rows="6" class="w-full border rounded-xl p-2"><?= esc($item['caption']) ?></textarea></div>
+    <div class="flex items-center gap-2">
+      <input type="checkbox" name="is_published" value="1" <?= $item['is_published'] ? 'checked' : '' ?>> <span>Publikasikan</span>
+    </div>
+    <div class="flex justify-end"><button class="px-4 py-2 bg-slate-900 text-white rounded-xl">Update</button></div>
+  </div>
+  <div class="md:col-span-2">
+    <img src="/<?= esc($item['image_path']) ?>" alt="<?= esc($item['title']) ?>" style="max-width:320px;border-radius:12px">
+  </div>
+</form>
+<?= $this->endSection() ?>

@@ -1,0 +1,318 @@
+<?= $this->extend('layout/main') ?>
+<?= $this->section('content') ?>
+
+<?php
+$asset = function (string $path): string {
+    $p = ltrim($path, '/');
+    if ($p === '') return '';
+    $root = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR;
+    $abs1 = $root . $p;
+    $abs2 = $root . 'public' . DIRECTORY_SEPARATOR . $p;
+    if (is_file($abs1)) return base_url($p);
+    if (is_file($abs2)) return base_url('public/'.$p);
+    return base_url($p);
+};
+
+$fmtDate = function($ts){
+    if(empty($ts)) return '';
+    $t = strtotime((string)$ts);
+    return $t ? date('d M Y', $t) : '';
+};
+
+$rows = (array) ($rows ?? []);
+
+// Data prestasi dari database
+$defaultAchievements = [];
+$achievements = !empty($rows) ? $rows : [];
+
+$totalCount = count($achievements);
+$spotlight = $achievements[0] ?? null;
+?>
+
+<!-- BEGIN: Breadcrumb & Hero Prestasi Banner -->
+<section class="bg-gradient-to-b from-slate-50 via-white to-white border-b border-slate-200/80 pt-6 pb-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-6">
+      <a class="hover:text-amber-600 transition flex items-center gap-1.5" href="<?= base_url() ?>">
+        <i class="fa-solid fa-house text-slate-400 text-[11px]"></i>
+        <span>Beranda</span>
+      </a>
+      <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+      <span class="text-slate-900 font-bold">Prestasi Mahasiswa</span>
+    </nav>
+
+    <!-- Banner Sorotan Prestasi Unggulan -->
+    <div class="relative overflow-hidden rounded-3xl bg-slate-950 text-white p-6 sm:p-8 lg:p-10 shadow-xl border border-slate-800 flex flex-col lg:flex-row items-center justify-between gap-8">
+      <div class="relative z-10 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#ffcc00] text-slate-950 mb-4 shadow-sm">
+          <i class="fa-solid fa-star text-xs"></i>
+          <span>Prestasi Unggulan Terkini</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight mb-3">
+          Direktori Prestasi Mahasiswa Polsri
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 font-normal leading-relaxed mb-6">
+          Dokumentasi rekam jejak juara, prestasi akademik, bakat minat, serta talenta mahasiswa Politeknik Negeri Sriwijaya di tingkat regional, nasional, dan internasional.
+        </p>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-300">
+          <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl">
+            <i class="fa-solid fa-trophy text-[#ffcc00]"></i>
+            <span>150+ Medali Nasional (2026)</span>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl">
+            <i class="fa-solid fa-earth-americas text-sky-400"></i>
+            <span>45+ Rekognisi Internasional</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Spotlight Widget inside banner -->
+      <div class="relative flex-shrink-0 w-full lg:w-96 rounded-2xl bg-slate-900/90 border border-slate-800 p-5 shadow-inner">
+        <?php if (!empty($spotlight)): ?>
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-2.5">
+          <span class="text-[#ffcc00] font-bold uppercase tracking-wider text-[11px]">
+            <i class="fa-solid fa-award mr-1"></i> Highlight Terbaru
+          </span>
+          <span><?= esc($fmtDate($spotlight['event_date'] ?? $spotlight['created_at'] ?? '')) ?></span>
+        </div>
+        <h4 class="text-base font-bold text-white mb-1.5 leading-snug line-clamp-1">
+          <?= esc($spotlight['title'] ?? '') ?>
+        </h4>
+        <p class="text-xs text-slate-400 mb-3 leading-relaxed line-clamp-2">
+          <?= esc($spotlight['excerpt'] ?: 'Prestasi membanggakan delegasi mahasiswa Politeknik Negeri Sriwijaya.') ?>
+        </p>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <span class="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-check"></i> Terverifikasi Puspresnas
+          </span>
+          <a class="text-xs font-bold text-[#ffcc00] hover:underline flex items-center gap-1" href="<?= base_url('prestasi/' . ($spotlight['slug'] ?? $spotlight['id'] ?? '')) ?>">
+            Lihat <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        </div>
+        <?php else: ?>
+        <div class="text-center py-6">
+          <i class="fa-solid fa-trophy text-3xl text-amber-500/40 mb-2"></i>
+          <p class="text-xs text-slate-400">Belum ada highlight prestasi terkini.</p>
+        </div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- END: Breadcrumb & Hero Prestasi Banner -->
+
+<!-- BEGIN: Prestasi Directory Main Section -->
+<main class="relative py-12 lg:py-16 bg-white flex-1">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+    <!-- Filter Pill Buttons & Search Bar Controls -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10 pb-6 border-b border-slate-200">
+      <!-- Filter Tabs (Pill Buttons) -->
+      <div class="flex flex-wrap items-center gap-2" id="filterTabs">
+        <button onclick="filterPrestasi('all')" class="prestasi-filter-btn px-5 py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs sm:text-sm shadow-sm transition" data-filter="all">
+          Semua Prestasi
+        </button>
+        <button onclick="filterPrestasi('nasional')" class="prestasi-filter-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition" data-filter="nasional">
+          Tingkat Nasional
+        </button>
+        <button onclick="filterPrestasi('internasional')" class="prestasi-filter-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition" data-filter="internasional">
+          Tingkat Internasional
+        </button>
+        <button onclick="filterPrestasi('regional')" class="prestasi-filter-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition" data-filter="regional">
+          Tingkat Provinsi / Regional
+        </button>
+      </div>
+
+      <!-- Search & Filter bar for Prestasi -->
+      <div class="relative w-full lg:w-80">
+        <input id="searchPrestasi" oninput="searchPrestasiCards()" class="w-full h-11 pl-10 pr-4 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:bg-white focus:ring-2 focus:ring-slate-200 transition-all" placeholder="Cari nama prestasi / mahasiswa / prodi..." type="text">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+      </div>
+    </div>
+
+    <!-- Section Title and Counter -->
+    <div class="flex items-center justify-between mb-8">
+      <div class="flex items-center gap-3">
+        <span class="w-1.5 h-8 rounded-full bg-[#005BAC] flex-shrink-0 shadow-sm"></span>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+          Daftar Prestasi Mahasiswa
+        </h2>
+      </div>
+      <span id="counterBadge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+        Menampilkan <?= $totalCount ?> Prestasi
+      </span>
+    </div>
+
+    <!-- 6 Full Article Cards Grid (3 Columns x 2 Rows) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7" id="prestasiGrid">
+      <?php if (empty($achievements)): ?>
+        <div class="col-span-full py-16 text-center bg-white rounded-3xl border border-slate-200/80 p-8 shadow-sm">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-3xl text-slate-400 shadow-sm">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-2">Belum Ada Data Prestasi</h3>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">Dokumentasi prestasi mahasiswa Politeknik Negeri Sriwijaya akan ditampilkan di sini setelah dipublikasikan oleh tim kemahasiswaan.</p>
+        </div>
+      <?php else: ?>
+      <?php 
+      $categoryBadgeColors = [
+          'nasional'      => 'bg-slate-900',
+          'internasional' => 'bg-[#005BAC]',
+          'provinsi'      => 'bg-slate-800',
+          'regional'      => 'bg-slate-700',
+      ];
+
+      foreach($achievements as $idx => $r): 
+        $slug      = $r['slug'] ?? $r['id'] ?? '';
+        $href      = base_url('prestasi/' . $slug);
+        $cat       = $r['category'] ?? 'Nasional';
+        $catKey    = strtolower($cat);
+        $badgeCls  = $categoryBadgeColors[$catKey] ?? 'bg-slate-900';
+        $cover     = !empty($r['cover_image']) ? $asset($r['cover_image']) : null;
+        $dateStr   = $fmtDate($r['event_date'] ?? $r['created_at'] ?? '');
+        $authorStr = $r['author'] ?? ($r['author_name'] ?? 'Tim Kemahasiswaan');
+      ?>
+      <article class="news-card flex flex-col justify-between h-full overflow-hidden group bg-white" data-category="<?= esc($catKey) ?>">
+        <div class="flex flex-col flex-1">
+          <!-- Thumbnail with Category Pill -->
+          <div class="relative w-full h-56 overflow-hidden bg-slate-100">
+            <?php if($cover): ?>
+              <img alt="<?= esc($r['title']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src="<?= esc($cover) ?>">
+            <?php else: ?>
+              <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 p-8">
+                <i class="fa-solid fa-trophy text-5xl text-slate-400/40 group-hover:scale-110 transition-transform duration-500"></i>
+              </div>
+            <?php endif; ?>
+            <div class="absolute top-4 left-4 z-10">
+              <span class="inline-block px-3 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider <?= $badgeCls ?> text-white shadow-md">
+                <?= esc($cat) ?>
+              </span>
+            </div>
+          </div>
+
+          <!-- Content Body -->
+          <div class="p-6 flex flex-col flex-1">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-[#005BAC] mb-2.5">
+              <span><?= esc(strtoupper($cat)) ?></span>
+              <span class="text-slate-300">•</span>
+              <span class="text-slate-500 font-medium"><?= esc($dateStr) ?></span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-[#005BAC] transition-colors leading-snug line-clamp-2 mb-2.5 prestasi-title">
+              <?= esc($r['title']) ?>
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 mb-4 prestasi-excerpt">
+              <?= esc($r['excerpt'] ?? '') ?>
+            </p>
+          </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="px-6 pb-6 pt-3 border-t border-slate-100 flex items-center justify-between mt-auto bg-white">
+          <span class="text-xs text-slate-500 font-medium truncate max-w-[170px]">
+            <i class="fa-regular fa-user text-[11px] mr-1 text-slate-400"></i> <?= esc($authorStr) ?>
+          </span>
+          <a class="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-slate-900 group-hover:text-[#005BAC] transition-colors uppercase" href="<?= esc($href) ?>">
+            <span>BACA DETAIL</span>
+            <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+      </article>
+      <?php endforeach; ?>
+      <?php endif; ?>
+    </div>
+
+    <!-- Empty search/filter message -->
+    <div id="noPrestasiMsg" class="hidden text-center py-16">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 text-2xl">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </div>
+      <h3 class="text-lg font-bold text-slate-800 mb-1">Prestasi tidak ditemukan</h3>
+      <p class="text-xs text-slate-500">Coba ubah kata kunci pencarian atau kategori filter.</p>
+    </div>
+
+    <?php if (!empty($achievements)): ?>
+    <!-- BEGIN: Pagination Navigasi Halaman -->
+    <div class="flex items-center justify-center gap-2 mt-14 pt-8 border-t border-slate-200">
+      <button aria-label="Halaman Sebelumnya" class="w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-400 cursor-not-allowed flex items-center justify-center text-xs transition" disabled="">
+        <i class="fa-solid fa-chevron-left text-[11px]"></i>
+      </button>
+      <button aria-current="page" class="w-10 h-10 rounded-xl bg-[#ffcc00] text-slate-950 font-extrabold flex items-center justify-center text-xs shadow-sm">
+        1
+      </button>
+      <button class="w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 font-bold flex items-center justify-center text-xs transition">
+        2
+      </button>
+      <button class="w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 font-bold flex items-center justify-center text-xs transition">
+        3
+      </button>
+      <span class="px-2 text-slate-400 font-bold text-xs select-none">...</span>
+      <button class="px-4 h-10 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 font-bold flex items-center gap-1.5 text-xs transition">
+        <span>Selanjutnya</span>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+      </button>
+    </div>
+    <?php endif; ?>
+    <!-- END: Pagination -->
+  </div>
+</main>
+<!-- END: Prestasi Directory Main Section -->
+
+<script>
+let currentCategory = 'all';
+
+function filterPrestasi(cat) {
+    currentCategory = cat;
+    const buttons = document.querySelectorAll('.prestasi-filter-btn');
+    buttons.forEach(b => {
+        if (b.dataset.filter === cat) {
+            b.className = 'prestasi-filter-btn px-5 py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs sm:text-sm shadow-sm transition';
+        } else {
+            b.className = 'prestasi-filter-btn px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition';
+        }
+    });
+
+    applyFilters();
+}
+
+function searchPrestasiCards() {
+    applyFilters();
+}
+
+function applyFilters() {
+    const query = (document.getElementById('searchPrestasi').value || '').toLowerCase().trim();
+    const cards = document.querySelectorAll('#prestasiGrid article');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const cat = (card.dataset.category || '').toLowerCase();
+        const title = (card.querySelector('.prestasi-title')?.textContent || '').toLowerCase();
+        const excerpt = (card.querySelector('.prestasi-excerpt')?.textContent || '').toLowerCase();
+
+        const matchCat = (currentCategory === 'all') 
+            || (currentCategory === 'nasional' && cat.includes('nasional'))
+            || (currentCategory === 'internasional' && cat.includes('internasional'))
+            || (currentCategory === 'regional' && (cat.includes('regional') || cat.includes('provinsi')));
+
+        const matchQuery = !query || title.includes(query) || excerpt.includes(query) || cat.includes(query);
+
+        if (matchCat && matchQuery) {
+            card.style.display = '';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    const counterBadge = document.getElementById('counterBadge');
+    if (counterBadge) {
+        counterBadge.textContent = `Menampilkan ${visibleCount} dari <?= $totalCount ?> Prestasi`;
+    }
+
+    const noMsg = document.getElementById('noPrestasiMsg');
+    if (noMsg) {
+        noMsg.classList.toggle('hidden', visibleCount > 0);
+    }
+}
+</script>
+
+<?= $this->endSection() ?>

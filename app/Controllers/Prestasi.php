@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\PrestasiModel;
+use CodeIgniter\Exceptions\PageNotFoundException;
+
+class Prestasi extends BaseController
+{
+    protected function getSampleAchievements(): array
+    {
+        return [
+            'runner-up-duta-pariwisata-indonesia' => [
+                'id'           => 1,
+                'title'        => 'Runner Up Duta Pariwisata Indonesia 2026: Mahasiswa Polsri Harumkan Nama Sumatera Selatan di Kancah Nasional',
+                'slug'         => 'runner-up-duta-pariwisata-indonesia',
+                'category'     => 'Nasional',
+                'event_date'   => '2026-11-07',
+                'excerpt'      => 'Prestasi membanggakan kembali diukir oleh mahasiswa Politeknik Negeri Sriwijaya (Polsri). Dalam ajang bergengsi Pemilihan Duta Pariwisata Indonesia 2026 tingkat Nasional, delegasi Polsri atas nama Muhammad Fariz Al Ghufroni sukses menyabet gelar bergengsi sebagai Runner Up Duta Pariwisata Indonesia 2026.',
+                'content'      => '<p>Prestasi membanggakan kembali diukir oleh mahasiswa Politeknik Negeri Sriwijaya (Polsri). Dalam ajang bergengsi <strong>Pemilihan Duta Pariwisata Indonesia 2026</strong> tingkat Nasional yang mempertemukan putra-putri terbaik dari 34 provinsi se-Indonesia di Jakarta, delegasi Polsri atas nama <strong>Muhammad Fariz Al Ghufroni</strong> sukses menyabet gelar bergengsi sebagai <em>Runner Up Duta Pariwisata Indonesia 2026</em>.</p><p>Kompetisi yang diprakarsai oleh Yayasan Duta Pariwisata Indonesia berkolaborasi dengan Kementerian Pariwisata dan Ekonomi Kreatif (Kemenparekraf) ini menguji para peserta melalui serangkaian karantina ketat. Parameter penilaian mencakup wawasan diplomasi kebudayaan, penguasaan literasi digital promosi pariwisata daerah, kepemimpinan publik, serta advokasi keberlanjutan sektor ekonomi kreatif ramah lingkungan.</p><p>Sebelum melangkah ke tahap grand final di ibukota, Fariz terlebih dahulu melalui seleksi regional tingkat Sumatera Selatan pada pertengahan 2026. Di bawah bimbingan intensif dosen pembina kemahasiswaan Polsri, ia merancang program advokasi digital bertajuk <em>"Sriwijaya Heritage Trail & Green Tourism"</em>, yang memanfaatkan media interaktif dan teknologi sistem informasi untuk memetakan potensi cagar budaya maritim Palembang.</p>',
+                'cover_image'  => '',
+                'is_published' => 1,
+            ],
+            'juara-2-gi-bei-polsri-kompas-investasi' => [
+                'id'           => 2,
+                'title'        => 'Juara 2 GI BEI POLSRI Raih Tiga Penghargaan pada Kompas Investasi',
+                'slug'         => 'juara-2-gi-bei-polsri-kompas-investasi',
+                'category'     => 'Provinsi',
+                'event_date'   => '2026-10-30',
+                'excerpt'      => 'Galeri Investasi BEI Polsri sukses meraih Juara 2 Penambahan Jumlah Rekening Efek serta Juara 2 Aktivitas Edukasi dan Literasi Keuangan.',
+                'content'      => '<p>Galeri Investasi BEI Polsri kembali mengukir prestasi gemilang dengan meraih tiga penghargaan bergengsi dalam ajang Kompas Investasi tingkat regional dan nasional.</p>',
+                'cover_image'  => '',
+                'is_published' => 1,
+            ],
+            'mahasiswa-polsri-raih-juara-2-podsi' => [
+                'id'           => 3,
+                'title'        => 'UKIR PRESTASI! MAHASISWA POLSRI RAIH JUARA 2 PODSI',
+                'slug'         => 'mahasiswa-polsri-raih-juara-2-podsi',
+                'category'     => 'Nasional',
+                'event_date'   => '2026-09-26',
+                'excerpt'      => 'Emil Adityan, mahasiswa Politeknik Negeri Sriwijaya berhasil meraih Juara 2 dalam kejuaraan olahraga tingkat Nasional mewakili kontingen kampus.',
+                'content'      => '<p>Emil Adityan, mahasiswa Politeknik Negeri Sriwijaya berhasil meraih Juara 2 dalam kejuaraan olahraga tingkat Nasional mewakili kontingen kampus pada ajang PODSI 2026.</p>',
+                'cover_image'  => '',
+                'is_published' => 1,
+            ],
+            'juara-umum-ipec-3-english-championship' => [
+                'id'           => 4,
+                'title'        => 'Juara Umum IPEC 3 (Indonesia Polytechnic English Championship)',
+                'slug'         => 'juara-umum-ipec-3-english-championship',
+                'category'     => 'Nasional',
+                'event_date'   => '2026-06-06',
+                'excerpt'      => 'Tim Polsri kembali menorehkan prestasi gemilang dengan mempertahankan gelar Juara Umum pada ajang bergengsi English Championship antar-Politeknik se-Indonesia.',
+                'content'      => '<p>Tim delegasi mahasiswa Politeknik Negeri Sriwijaya sukses mempertahankan piala bergilir dan dinobatkan sebagai Juara Umum dalam ajang Indonesia Polytechnic English Championship (IPEC 3).</p>',
+                'cover_image'  => '',
+                'is_published' => 1,
+            ],
+            'juara-2-wilayah-sumsel-lolos-nasional' => [
+                'id'           => 5,
+                'title'        => 'Juara 2 Wilayah Sumatera Selatan & Lolos ke Tingkat Nasional',
+                'slug'         => 'juara-2-wilayah-sumsel-lolos-nasional',
+                'category'     => 'Regional',
+                'event_date'   => '2026-05-18',
+                'excerpt'      => 'Inovasi karya mahasiswa Polsri berhasil mengamankan peringkat kedua pada seleksi wilayah dan siap melaju mewakili Sumsel ke babak final nasional.',
+                'content'      => '<p>Inovasi terapan mahasiswa Polsri sukses meraih peringkat kedua dalam seleksi wilayah Sumatera Selatan dan berhak mewakili provinsi melaju ke tingkat nasional.</p>',
+                'cover_image'  => '',
+                'is_published' => 1,
+            ],
+            'tembus-top-16-finalis-puteri-indonesia-2026' => [
+                'id'           => 6,
+                'title'        => 'Tembus Top 16 Finalis Puteri Indonesia 2026',
+                'slug'         => 'tembus-top-16-finalis-puteri-indonesia-2026',
+                'category'     => 'Nasional',
+                'event_date'   => '2026-05-18',
+                'excerpt'      => 'Mahasiswi berprestasi Politeknik Negeri Sriwijaya sukses menembus babak 16 besar kontes bergengsi Puteri Indonesia mewakili Provinsi Sumatera Selatan.',
+                'content'      => '<p>Mahasiswi berprestasi Politeknik Negeri Sriwijaya sukses menembus babak 16 besar kontes bergengsi Puteri Indonesia 2026 mewakili Provinsi Sumatera Selatan.</p>',
+                'cover_image'  => '',
+                'is_published' => 1,
+            ],
+            'foodtopia-competition-2026' => [
+                'id'           => 7,
+                'title'        => 'Foodtopia Competition 2026 - Bronze Medal D3 Teknologi Pangan',
+                'slug'         => 'foodtopia-competition-2026',
+                'category'     => 'Nasional',
+                'event_date'   => '2026-11-09',
+                'excerpt'      => 'Selamat dan apresiasi setinggi-tingginya atas pencapaian gemilang Bronze Medal oleh Delegasi Tim D3 Teknologi Pangan Politeknik Negeri Sriwijaya dalam Kompetisi Nasional Foodtopia Competition 2026 bidang Research Paper Competition (RPC).',
+                'content'      => '<p>Delegasi mahasiswa D3 Teknologi Pangan Politeknik Negeri Sriwijaya sukses meraih predikat Bronze Medal dalam ajang Foodtopia Competition 2026 tingkat Nasional.</p>',
+                'cover_image'  => '',
+                'is_published' => 1,
+            ],
+        ];
+    }
+
+    public function index()
+    {
+        $rows = [];
+        try {
+            $m = new PrestasiModel();
+            $rows = $m->publishedList(50);
+        } catch (\Throwable $e) {
+            $rows = [];
+        }
+
+        return view('public/prestasi/index', [
+            'title'     => 'Prestasi Mahasiswa',
+            'rows'      => $rows,
+            'activeNav' => 'prestasi'
+        ]);
+    }
+
+    public function show($slug)
+    {
+        $cleanSlug = trim(strtolower((string) $slug));
+        $row = null;
+
+        try {
+            $m = new PrestasiModel();
+            $row = $m->findBySlug($cleanSlug);
+        } catch (\Throwable $e) {
+            $row = null;
+        }
+
+        // Fallback jika database belum memiliki data slug ini
+        if (!$row || empty($row['is_published'])) {
+            $samples = $this->getSampleAchievements();
+            if (isset($samples[$cleanSlug])) {
+                $row = $samples[$cleanSlug];
+            } else {
+                throw PageNotFoundException::forPageNotFound();
+            }
+        }
+
+        $related = [];
+        try {
+            if (isset($m)) {
+                $related = $m->where('is_published', 1)
+                             ->where('slug !=', $cleanSlug)
+                             ->orderBy('event_date', 'DESC')
+                             ->findAll(3);
+            }
+        } catch (\Throwable $e) {
+            $related = [];
+        }
+
+        if (empty($related)) {
+            $samples = $this->getSampleAchievements();
+            unset($samples[$cleanSlug]);
+            $related = array_values(array_slice($samples, 0, 3));
+        }
+
+        return view('public/prestasi/show', [
+            'title'     => $row['title'],
+            'row'       => $row,
+            'related'   => $related,
+            'activeNav' => 'prestasi'
+        ]);
+    }
+}
