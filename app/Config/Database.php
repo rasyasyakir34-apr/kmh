@@ -217,10 +217,22 @@ class Database extends Config
         if ($dbPass !== null) $this->default['password'] = (string) $dbPass;
         if (! empty($dbPort)) $this->default['port']     = (int) $dbPort;
         if ($dbSsl === true || $dbSsl === 'true' || $dbSsl === '1') {
-            $caFile = is_file('/etc/ssl/certs/ca-certificates.crt') ? '/etc/ssl/certs/ca-certificates.crt' : null;
+            $caCandidates = [
+                '/etc/ssl/certs/ca-certificates.crt',
+                '/etc/pki/tls/certs/ca-bundle.crt',
+                '/etc/ssl/cert.pem',
+                __DIR__ . '/cacert.pem',
+            ];
+            $caFile = null;
+            foreach ($caCandidates as $candidate) {
+                if (is_file($candidate)) {
+                    $caFile = $candidate;
+                    break;
+                }
+            }
             $this->default['encrypt'] = $caFile
                 ? ['ssl_ca' => $caFile, 'ssl_verify' => true]
-                : ['ssl_capath' => '/etc/ssl/certs', 'ssl_verify' => false];
+                : ['ssl_verify' => false];
         }
     }
 }
