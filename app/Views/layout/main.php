@@ -165,6 +165,14 @@
     ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
   </style>
 
+  <!-- Luxury Motion System -->
+  <link rel="stylesheet" href="<?= base_url('css/luxury-motion.css') ?>?v=1">
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('lux-ready');
+    }
+  </script>
+
   <?= $this->renderSection('head') ?>
 </head>
 
@@ -221,17 +229,17 @@
 
           <!-- Masuk Portal Button -->
           <?php if(session('user')): ?>
-            <a href="<?= base_url('admin') ?>" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-xs tracking-wide uppercase bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 active:scale-95 transition-all">Admin</a>
+            <a href="<?= base_url('admin') ?>" class="lux-sheen hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-xs tracking-wide uppercase bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 active:scale-95 transition-all">Admin</a>
             <a href="<?= base_url('logout') ?>" class="hidden sm:inline-flex px-4 py-2 rounded-full text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Logout</a>
           <?php else: ?>
-            <a href="<?= base_url('login') ?>" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs tracking-wide uppercase bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 active:scale-95 transition-all">
+            <a href="<?= base_url('login') ?>" class="lux-sheen hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs tracking-wide uppercase bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 active:scale-95 transition-all">
               <span>Masuk Portal</span>
               <i class="fa-solid fa-arrow-right text-xs"></i>
             </a>
           <?php endif; ?>
 
           <!-- Mobile Hamburger Toggle -->
-          <button id="btn-mobile" aria-label="Buka Menu" class="xl:hidden p-2 text-slate-700 hover:text-amber-600 focus:outline-none">
+          <button id="btn-mobile" aria-label="Buka Menu" aria-expanded="false" class="xl:hidden p-2 text-slate-700 hover:text-amber-600 focus:outline-none transition-transform active:scale-95">
             <i class="fa-solid fa-bars text-xl"></i>
           </button>
         </div>
@@ -239,7 +247,7 @@
     </div>
 
     <!-- Mobile Nav -->
-    <nav id="mobile-nav" class="hidden xl:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl text-sm" aria-label="Navigasi mobile">
+    <nav id="mobile-nav" class="lux-drawer xl:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl text-sm" aria-label="Navigasi mobile">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-1">
         <a href="<?= base_url('/') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Home</a>
         <a href="<?= base_url('prestasi') ?>" class="block py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-600 transition">Prestasi</a>
@@ -395,31 +403,160 @@
   </footer>
   <!-- END: MainFooter -->
 
+  <!-- Back to Top Luxury Button -->
+  <button id="luxBackToTop" type="button" aria-label="Kembali ke atas" title="Kembali ke atas">
+    <svg class="lux-ring" viewBox="0 0 46 46" aria-hidden="true">
+      <circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"></circle>
+      <circle id="luxRingProgress" cx="23" cy="23" r="20" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"></circle>
+    </svg>
+    <i class="fa-solid fa-arrow-up text-xs relative z-10"></i>
+  </button>
+
   <script>
   (() => {
-    // Mobile Menu Toggle
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Mobile Menu Drawer Toggle (smooth CSS drawer)
     const btnMobile = document.getElementById('btn-mobile');
     const mobileNav = document.getElementById('mobile-nav');
     if (btnMobile && mobileNav) {
       btnMobile.addEventListener('click', () => {
-        mobileNav.classList.toggle('hidden');
-        btnMobile.setAttribute('aria-expanded', !mobileNav.classList.contains('hidden'));
+        const isOpen = mobileNav.classList.toggle('is-open');
+        btnMobile.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        const icon = btnMobile.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('fa-bars', !isOpen);
+          icon.classList.toggle('fa-xmark', isOpen);
+        }
       });
     }
 
-    // Scroll progress bar
+    // 2. Scroll Progress, Header Elevation & Back-to-Top Ring
     const bar = document.getElementById('scroll-progress');
-    if (bar) {
-      window.addEventListener('scroll', () => {
-        const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
-        bar.style.width = pct + '%';
-      }, { passive: true });
+    const header = document.querySelector('header.glass-nav');
+    const backToTop = document.getElementById('luxBackToTop');
+    const ringProgress = document.getElementById('luxRingProgress');
+    const ringCirc = 125.66;
+
+    let scrollTicking = false;
+    const updateScrollUI = () => {
+      scrollTicking = false;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (y / maxScroll) * 100));
+
+      if (bar) bar.style.width = pct + '%';
+      if (header) header.classList.toggle('is-scrolled', y > 24);
+      if (backToTop) backToTop.classList.toggle('is-visible', y > 360);
+      if (ringProgress) {
+        ringProgress.style.strokeDashoffset = (ringCirc - (pct / 100) * ringCirc).toFixed(2);
+      }
+    };
+
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        window.requestAnimationFrame(updateScrollUI);
+      }
+    }, { passive: true });
+    updateScrollUI();
+
+    if (backToTop) {
+      backToTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+      });
     }
 
-    // Theme toggle
+    // 3. Theme toggle
     window.toggleTheme = () => {
       document.documentElement.classList.toggle('dark');
     };
+
+    // 4. Hero Staggered Choreography (triggered cleanly after loader lifts)
+    const triggerHeroIn = () => {
+      document.documentElement.classList.add('lux-hero-in');
+    };
+    window.addEventListener('polsri:loaded', () => {
+      window.requestAnimationFrame(triggerHeroIn);
+    }, { once: true });
+    // Safety fallback so hero is always revealed
+    setTimeout(triggerHeroIn, 1200);
+
+    // 5. Scroll-Triggered Luxury Reveal & Pointer Spotlight
+    if (!prefersReduced) {
+      // Auto-tag common cards/sections if not explicitly tagged
+      const autoSelectors = [
+        '.service-card',
+        '.news-card',
+        '.pcard',
+        '.clean-card',
+        '.gallery-card',
+        '.alumni-card',
+        '.clean-post-card',
+        '.document-item',
+        'footer .grid > div'
+      ];
+
+      autoSelectors.forEach((sel) => {
+        document.querySelectorAll(sel).forEach((el) => {
+          if (!el.hasAttribute('data-lux') && !el.closest('[data-lux-skip]')) {
+            el.setAttribute('data-lux', 'up');
+          }
+          if (!el.classList.contains('lux-spotlight') && !el.matches('footer .grid > div, .document-item')) {
+            el.classList.add('lux-spotlight');
+          }
+        });
+      });
+
+      // Assign smart stagger per parent container
+      const grouped = new Map();
+      document.querySelectorAll('[data-lux]').forEach((el) => {
+        const parent = el.parentElement || document.body;
+        const idx = grouped.get(parent) || 0;
+        if (!el.style.getPropertyValue('--lux-delay')) {
+          const delay = Math.min(idx % 6, 5) * 75;
+          el.style.setProperty('--lux-delay', delay + 'ms');
+        }
+        grouped.set(parent, idx + 1);
+      });
+
+      const revealEl = (el) => {
+        el.classList.add('is-revealed');
+      };
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              revealEl(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('[data-lux]').forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.92) {
+            revealEl(el);
+          } else {
+            io.observe(el);
+          }
+        });
+      } else {
+        document.querySelectorAll('[data-lux]').forEach(revealEl);
+      }
+
+      // Pointer Spotlight tracking (passive, GPU-friendly)
+      document.addEventListener('pointermove', (e) => {
+        const card = e.target.closest('.lux-spotlight');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+        const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+        card.style.setProperty('--mx', x.toFixed(1) + '%');
+        card.style.setProperty('--my', y.toFixed(1) + '%');
+      }, { passive: true });
+    }
   })();
   </script>
 

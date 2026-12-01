@@ -70,6 +70,12 @@ $flashOk  = session('message') ?? (session('success') ?? null);
   </style>
 
   <!-- Custom Background Ambient Glow Style -->
+  <link rel="stylesheet" href="<?= base_url('css/luxury-motion.css') ?>?v=1">
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('lux-ready');
+    }
+  </script>
   <style data-purpose="ambient-decor">
     .glow-yellow {
       background: radial-gradient(circle, rgba(255, 204, 0, 0.18) 0%, rgba(255, 204, 0, 0) 70%);
@@ -91,9 +97,9 @@ $flashOk  = session('message') ?? (session('success') ?? null);
 
   <!-- BEGIN: AmbientBackground -->
   <div aria-hidden="true" class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-    <div class="absolute -top-32 -left-32 w-96 h-96 glow-yellow rounded-full blur-3xl"></div>
-    <div class="absolute top-1/4 -right-36 w-[480px] h-[480px] glow-blue rounded-full blur-3xl"></div>
-    <div class="absolute -bottom-24 left-1/3 w-[450px] h-[450px] glow-yellow rounded-full blur-3xl opacity-60"></div>
+    <div class="hero-blob absolute -top-32 -left-32 w-96 h-96 glow-yellow rounded-full blur-3xl"></div>
+    <div class="hero-blob absolute top-1/4 -right-36 w-[480px] h-[480px] glow-blue rounded-full blur-3xl" style="animation-delay: -5s;"></div>
+    <div class="hero-blob absolute -bottom-24 left-1/3 w-[450px] h-[450px] glow-yellow rounded-full blur-3xl opacity-60" style="animation-delay: -9s;"></div>
     <div class="absolute inset-0 grid-pattern"></div>
   </div>
   <!-- END: AmbientBackground -->
@@ -120,8 +126,8 @@ $flashOk  = session('message') ?? (session('success') ?? null);
 
   <!-- BEGIN: MainContent -->
   <main class="relative z-10 flex-1 flex items-center justify-center px-4 py-10 sm:px-6">
-    <div class="w-full max-w-md space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-8 transition-all" data-purpose="login-card-container">
+    <div class="w-full max-w-md space-y-6" data-lux-hero style="--lux-delay: 80ms;">
+      <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-8 transition-all" data-purpose="login-card-container">
         <!-- Header: Logo, Title & Subtitle -->
         <div class="text-center mb-8">
           <div class="inline-flex items-center justify-center w-20 h-20 mb-4 rounded-2xl bg-gradient-to-b from-yellow-50 to-white border border-yellow-100 shadow-sm">
@@ -211,7 +217,7 @@ $flashOk  = session('message') ?? (session('success') ?? null);
           </div>
 
           <!-- CTA Submit Button -->
-          <button class="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl font-bold text-slate-950 bg-[#ffcc00] hover:bg-[#e6b800] active:scale-[0.99] shadow-md shadow-yellow-200/50 hover:shadow-lg transition-all duration-200 text-sm mt-3 group" data-purpose="submit-login-button" type="submit">
+          <button class="lux-sheen w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl font-bold text-slate-950 bg-[#ffcc00] hover:bg-[#e6b800] active:scale-[0.99] shadow-md shadow-yellow-200/50 hover:shadow-lg transition-all duration-200 text-sm mt-3 group" data-purpose="submit-login-button" type="submit">
             <span>Masuk Sekarang</span>
             <svg aria-hidden="true" class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
@@ -255,6 +261,10 @@ $flashOk  = session('message') ?? (session('success') ?? null);
   <!-- BEGIN: InteractiveScripts -->
   <script data-purpose="password-visibility">
     document.addEventListener('DOMContentLoaded', function () {
+      const revealLogin = () => document.documentElement.classList.add('lux-hero-in');
+      window.addEventListener('polsri:loaded', () => window.requestAnimationFrame(revealLogin), { once: true });
+      setTimeout(revealLogin, 900);
+
       const toggleBtn = document.getElementById('togglePassword');
       const passwordInput = document.getElementById('password');
       const eyeIcon = document.getElementById('eyeIcon');

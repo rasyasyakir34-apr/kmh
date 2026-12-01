@@ -113,9 +113,13 @@ if (empty($latestPosts)) {
 
 <!-- BEGIN: MainContent (Hero Section) -->
 <main class="relative flex-1 flex flex-col justify-center overflow-hidden py-10 lg:py-16 bg-white">
+  <!-- Ambient Luxury Glows -->
+  <div aria-hidden="true" class="hero-blob hero-glow-gold w-[520px] h-[520px] -top-44 -left-32 opacity-90"></div>
+  <div aria-hidden="true" class="hero-blob hero-glow-cyan w-[560px] h-[560px] -bottom-44 -right-32 opacity-90" style="animation-delay: -6s;"></div>
+
   <!-- Large Graphic Text Watermark in Background -->
   <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none -z-10 select-none overflow-hidden">
-    <span class="text-[12vw] font-black uppercase tracking-widest bg-watermark-text opacity-40 leading-none">
+    <span class="inline-block lux-float-slow text-[12vw] font-black uppercase tracking-widest bg-watermark-text opacity-40 leading-none">
       <?= esc(!empty($hero['title']) ? explode(' ', $hero['title'])[0] : 'POLSRI') ?>
     </span>
   </div>
@@ -127,7 +131,7 @@ if (empty($latestPosts)) {
       <!-- Left Column: Headline and Achievement Details -->
       <div class="flex flex-col items-start z-10 lg:col-span-6">
         <!-- Category & Achievement Badges -->
-        <div class="flex flex-wrap items-center gap-2.5 mb-5">
+        <div class="flex flex-wrap items-center gap-2.5 mb-5" data-lux-hero style="--lux-delay: 40ms;">
           <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase bg-amber-50 border border-amber-300 text-amber-700 shadow-sm">
             <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
             <?= $hero ? 'Prestasi Unggulan' : 'Layanan Terpadu' ?>
@@ -138,29 +142,29 @@ if (empty($latestPosts)) {
         </div>
 
         <!-- Main Hero Title -->
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-slate-900 mb-3" id="hero-main-title">
+        <h1 class="hero-text-transition text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-slate-900 mb-3" id="hero-main-title" data-lux-hero style="--lux-delay: 130ms;">
           <?= esc($heroTitle) ?>
         </h1>
 
         <!-- Subtitle / Recognition Summary -->
-        <p class="text-base sm:text-lg text-slate-600 font-normal leading-relaxed max-w-2xl mt-3 mb-8" id="hero-main-desc">
+        <p class="hero-text-transition text-base sm:text-lg text-slate-600 font-normal leading-relaxed max-w-2xl mt-3 mb-8" id="hero-main-desc" data-lux-hero style="--lux-delay: 220ms;">
           <?= esc($heroExcerpt) ?>
         </p>
 
         <!-- Primary & Secondary CTA Buttons -->
-        <div class="flex flex-wrap items-center gap-4 w-full sm:w-auto">
-          <a id="hero-main-btn" class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 group" href="<?= esc($heroHref) ?>">
+        <div class="flex flex-wrap items-center gap-4 w-full sm:w-auto" data-lux-hero style="--lux-delay: 300ms;">
+          <a id="hero-main-btn" class="lux-sheen inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 group" href="<?= esc($heroHref) ?>">
             <span>Lihat Selengkapnya</span>
             <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
           </a>
-          <a class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 font-semibold text-sm sm:text-base border border-slate-300 shadow-sm hover:border-slate-400 transition-all duration-200" href="<?= base_url('prestasi') ?>">
+          <a class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 font-semibold text-sm sm:text-base border border-slate-300 shadow-sm hover:border-slate-400 hover:-translate-y-0.5 transition-all duration-200" href="<?= base_url('prestasi') ?>">
             <i class="fa-solid fa-trophy text-amber-500 text-sm"></i>
             <span>Semua Prestasi</span>
           </a>
         </div>
 
         <!-- Carousel Dots Navigation / Indicators -->
-        <div aria-label="Slider Navigation" class="flex items-center gap-2.5 mt-10 pt-4" id="hero-dots">
+        <div aria-label="Slider Navigation" class="flex items-center gap-2.5 mt-10 pt-4" id="hero-dots" data-lux-hero style="--lux-delay: 380ms;">
           <?php foreach(array_slice($slides, 0, 4) as $idx => $s): ?>
             <button type="button" onclick="goToHeroSlide(<?= $idx ?>)" aria-label="Slide <?= $idx + 1 ?>" class="hero-dot h-2 <?= $idx === 0 ? 'w-8 bg-amber-500 shadow-sm shadow-amber-500/40' : 'w-2 bg-slate-300 hover:bg-slate-400' ?> rounded-full transition-all duration-300"></button>
           <?php endforeach; ?>
@@ -168,7 +172,8 @@ if (empty($latestPosts)) {
       </div>
 
       <!-- Right Column: Interactive Featured Card with Swiper -->
-      <div class="relative lg:col-span-6">
+      <div class="relative lg:col-span-6" data-lux-hero style="--lux-delay: 200ms;">
+        <div aria-hidden="true" class="absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-amber-500/10 via-transparent to-sky-500/10 blur-2xl pointer-events-none"></div>
         <div class="swiper" id="heroFeaturedSwiper">
           <div class="swiper-wrapper">
             <?php foreach(array_slice($slides, 0, 4) as $s): ?>
@@ -248,7 +253,7 @@ if (empty($latestPosts)) {
 <section class="relative py-12 lg:py-16 border-t border-slate-200 bg-white" id="akses-cepat">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
     <!-- 1. Section Header -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8" data-lux="up">
       <div class="flex items-start gap-3.5">
         <!-- Vertical Accent Bar in Polsri Blue & Yellow -->
         <span class="w-1.5 h-12 rounded-full bg-amber-500 flex-shrink-0 shadow-md shadow-amber-500/20"></span>
@@ -307,7 +312,7 @@ if (empty($latestPosts)) {
       </a>
 
       <!-- Banner Besar: Tracer Study / Portal IKA -->
-      <div class="relative overflow-hidden rounded-3xl lg:col-span-8 p-6 sm:p-8 bg-slate-900 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6 group hover:border-amber-400/50 transition-all duration-300">
+      <div data-lux="up" class="lux-banner-glow relative overflow-hidden rounded-3xl lg:col-span-8 p-6 sm:p-8 bg-slate-900 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6 group hover:border-amber-400/50 transition-all duration-300">
         <div class="relative z-10 max-w-xl">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase bg-amber-500/10 border border-amber-400/30 text-amber-400 mb-3 shadow-sm">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
@@ -315,13 +320,13 @@ if (empty($latestPosts)) {
           </span>
           <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2 leading-tight">Masa Depan Dimulai di Sini</h3>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6 max-w-md">Hubungkan potensimu dengan jaringan industri global melalui portal alumni terpadu.</p>
-          <a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wide shadow-lg shadow-amber-500/20 active:scale-95 transition-all duration-200" href="<?= esc($urlTracer) ?>" target="_blank" rel="noopener">
+          <a class="lux-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wide shadow-lg shadow-amber-500/20 active:scale-95 transition-all duration-200" href="<?= esc($urlTracer) ?>" target="_blank" rel="noopener">
             <span>Kunjungi Portal IKA</span>
             <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
           </a>
         </div>
         <div class="relative flex-shrink-0 flex items-center justify-center">
-          <div class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-slate-800 border border-white/10 shadow-2xl flex items-center justify-center p-5 group-hover:scale-105 transition-transform duration-300">
+          <div class="lux-float-slow relative w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-slate-800 border border-white/10 shadow-2xl flex items-center justify-center p-5 group-hover:scale-105 transition-transform duration-300">
             <div class="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center flex-shrink-0">
               <img alt="Logo Politeknik Negeri Sriwijaya" class="w-full h-full object-contain drop-shadow-lg" src="<?= esc($logoUrl) ?>"/>
             </div>
@@ -337,7 +342,7 @@ if (empty($latestPosts)) {
 <section class="relative py-16 bg-slate-50/70 border-t border-slate-200" id="berita-terkini">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
     <!-- Header Section -->
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10" data-lux="up">
       <div class="flex items-start gap-3.5">
         <span class="w-1.5 h-12 rounded-full bg-amber-500 flex-shrink-0 shadow-md shadow-amber-500/20"></span>
         <div>
@@ -453,7 +458,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const heroSwiper = new Swiper('#heroFeaturedSwiper', {
         loop: slidesData.length > 1,
-        speed: 700,
+        speed: 850,
+        grabCursor: true,
         autoplay: { delay: 6000, disableOnInteraction: false },
         navigation: {
             nextEl: '.hero-next',
@@ -472,8 +478,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
 
                 if (slidesData[idx]) {
-                    if (heroMainTitle) heroMainTitle.textContent = slidesData[idx].title || '';
-                    if (heroMainDesc) heroMainDesc.textContent = slidesData[idx].excerpt || '';
+                    if (heroMainTitle) heroMainTitle.classList.add('is-swapping');
+                    if (heroMainDesc) heroMainDesc.classList.add('is-swapping');
+                    setTimeout(() => {
+                        if (heroMainTitle) {
+                            heroMainTitle.textContent = slidesData[idx].title || '';
+                            heroMainTitle.classList.remove('is-swapping');
+                        }
+                        if (heroMainDesc) {
+                            heroMainDesc.textContent = slidesData[idx].excerpt || '';
+                            heroMainDesc.classList.remove('is-swapping');
+                        }
+                    }, 180);
                     if (heroMainBtn && slidesData[idx].slug) {
                         heroMainBtn.href = '<?= base_url('post/') ?>' + slidesData[idx].slug;
                     }
@@ -486,7 +502,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (heroSwiper) heroSwiper.slideToLoop(idx);
     };
 
-    // 2. Category Filter for News Cards
+    // 2. Category Filter for News Cards (with staggered luxury reveal)
     window.filterNews = function(cat) {
         const buttons = document.querySelectorAll('.cat-btn');
         buttons.forEach(b => {
@@ -498,16 +514,20 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         const cards = document.querySelectorAll('#newsGrid article');
+        let visibleIdx = 0;
         cards.forEach(c => {
-            if (cat === 'all') {
+            const cardCat = (c.dataset.category || '').toLowerCase();
+            const show = cat === 'all' || cardCat.includes(cat.toLowerCase());
+            if (show) {
                 c.style.display = '';
+                c.classList.remove('lux-filter-enter');
+                void c.offsetWidth;
+                c.style.animationDelay = (Math.min(visibleIdx, 5) * 55) + 'ms';
+                c.classList.add('lux-filter-enter');
+                c.classList.add('is-revealed');
+                visibleIdx++;
             } else {
-                const cardCat = (c.dataset.category || '').toLowerCase();
-                if (cardCat.includes(cat.toLowerCase())) {
-                    c.style.display = '';
-                } else {
-                    c.style.display = 'none';
-                }
+                c.style.display = 'none';
             }
         });
     };

@@ -43,7 +43,7 @@ $spotlight = $achievements[0] ?? null;
     </nav>
 
     <!-- Banner Sorotan Prestasi Unggulan -->
-    <div class="relative overflow-hidden rounded-3xl bg-slate-950 text-white p-6 sm:p-8 lg:p-10 shadow-xl border border-slate-800 flex flex-col lg:flex-row items-center justify-between gap-8">
+    <div data-lux-hero style="--lux-delay: 60ms;" class="lux-banner-glow relative overflow-hidden rounded-3xl bg-slate-950 text-white p-6 sm:p-8 lg:p-10 shadow-xl border border-slate-800 flex flex-col lg:flex-row items-center justify-between gap-8">
       <div class="relative z-10 max-w-2xl">
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#ffcc00] text-slate-950 mb-4 shadow-sm">
           <i class="fa-solid fa-star text-xs"></i>
@@ -297,6 +297,10 @@ function applyFilters() {
 
         if (matchCat && matchQuery) {
             card.style.display = '';
+            card.classList.remove('lux-filter-enter');
+            void card.offsetWidth;
+            card.style.animationDelay = (Math.min(visibleCount, 5) * 50) + 'ms';
+            card.classList.add('lux-filter-enter', 'is-revealed');
             visibleCount++;
         } else {
             card.style.display = 'none';

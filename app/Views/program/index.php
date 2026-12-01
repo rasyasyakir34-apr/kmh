@@ -493,7 +493,7 @@
     </section>
 
     <!-- Section: Call-To-Action / Helpdesk Information Banner -->
-    <section class="w-full bg-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-lg relative overflow-hidden">
+    <section data-lux="up" class="lux-banner-glow w-full bg-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-lg relative overflow-hidden">
       <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
         <div class="flex flex-col gap-3 max-w-2xl">
           <div class="flex items-center gap-1.5 text-[11px] font-extrabold tracking-widest uppercase text-slate-300">

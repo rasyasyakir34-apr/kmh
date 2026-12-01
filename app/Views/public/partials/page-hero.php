@@ -38,26 +38,26 @@ $heroActions = $heroActions ?? [];
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
       <div class="max-w-3xl space-y-5">
         <?php if ($heroEyebrow): ?>
-          <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white border border-blue-100 text-[#005BAC] text-[10px] font-black uppercase tracking-[0.3em] shadow-sm">
+          <div data-lux-hero style="--lux-delay: 40ms;" class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white border border-blue-100 text-[#005BAC] text-[10px] font-black uppercase tracking-[0.3em] shadow-sm">
             <span class="w-1.5 h-1.5 rounded-full bg-[#005BAC] animate-pulse"></span>
             <?= esc($heroEyebrow) ?>
           </div>
         <?php endif; ?>
 
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-[#0F172A] leading-[1.05] tracking-tight">
+        <h1 data-lux-hero style="--lux-delay: 120ms;" class="text-3xl sm:text-4xl md:text-5xl font-black text-[#0F172A] leading-[1.05] tracking-tight">
           <?= esc($heroTitle) ?><?php if ($heroAccent !== ''): ?>
             <span class="text-[#005BAC]"><?= esc($heroAccent) ?></span>
           <?php endif; ?>
         </h1>
 
         <?php if ($heroIntro): ?>
-          <p class="text-base md:text-lg text-slate-500 leading-relaxed max-w-2xl font-medium">
+          <p data-lux-hero style="--lux-delay: 200ms;" class="text-base md:text-lg text-slate-500 leading-relaxed max-w-2xl font-medium">
             <?= esc($heroIntro) ?>
           </p>
         <?php endif; ?>
 
         <?php if (! empty($heroStats)): ?>
-          <div class="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">
+          <div data-lux-hero style="--lux-delay: 280ms;" class="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">
             <?php foreach ($heroStats as $i => $s): ?>
               <?php if ($i > 0): ?><div class="hidden sm:block w-px h-10 bg-slate-200"></div><?php endif; ?>
               <div class="space-y-1">

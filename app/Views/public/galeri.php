@@ -368,9 +368,15 @@ rounded-lg shadow-sm hover:brightness-95 transition-all" onclick="closeModal()">
       btnElement.classList.add('bg-slate-900', 'text-white', 'shadow-sm', 'font-bold');
     }
 
+    let visibleIdx = 0;
     items.forEach(item => {
       if (category === 'all' || item.dataset.category === category) {
         item.style.display = 'flex';
+        item.classList.remove('lux-filter-enter');
+        void item.offsetWidth;
+        item.style.animationDelay = (Math.min(visibleIdx, 5) * 50) + 'ms';
+        item.classList.add('lux-filter-enter', 'is-revealed');
+        visibleIdx++;
       } else {
         item.style.display = 'none';
       }

@@ -8,52 +8,75 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.99) 0%, rgba(248, 250, 252, 0.97) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.28s ease, visibility 0.28s ease;
+    transform: scale(1);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.42s ease;
   }
   #polsriLoader.is-hidden {
     opacity: 0;
+    transform: scale(1.025);
     visibility: hidden;
     pointer-events: none;
   }
   .polsri-loader-ring-wrap {
     position: relative;
-    width: 92px;
-    height: 92px;
+    width: 96px;
+    height: 96px;
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  .polsri-loader-ring-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(0, 91, 172, 0.08) 45%, transparent 72%);
+    animation: polsriPulse 2.2s ease-in-out infinite;
   }
   .polsri-loader-ring {
     position: absolute;
     inset: 0;
     border-radius: 9999px;
-    border: 3px solid #e2e8f0;
+    border: 2.5px solid rgba(226, 232, 240, 0.85);
     border-top-color: #005BAC;
     border-right-color: #005BAC;
-    animation: polsriSpin 0.9s linear infinite;
+    animation: polsriSpin 0.95s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+  }
+  .polsri-loader-ring-inner {
+    position: absolute;
+    inset: 7px;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    border-bottom-color: #F59E0B;
+    border-left-color: rgba(245, 158, 11, 0.5);
+    animation: polsriSpinReverse 1.35s linear infinite;
   }
   .polsri-loader-logo {
-    width: 54px;
-    height: 54px;
+    position: relative;
+    z-index: 1;
+    width: 52px;
+    height: 52px;
     object-fit: contain;
-    animation: polsriPulse 1.6s ease-in-out infinite;
+    animation: polsriPulse 1.8s ease-in-out infinite;
   }
   .polsri-loader-title {
-    margin-top: 16px;
+    margin-top: 18px;
     font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: #0f172a;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
   .polsri-loader-sub {
-    margin-top: 4px;
+    margin-top: 5px;
     font-size: 12px;
     font-weight: 500;
     color: #64748b;
@@ -62,15 +85,19 @@
   @keyframes polsriSpin {
     to { transform: rotate(360deg); }
   }
+  @keyframes polsriSpinReverse {
+    to { transform: rotate(-360deg); }
+  }
   @keyframes polsriPulse {
     0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(0.94); opacity: 0.85; }
+    50% { transform: scale(0.95); opacity: 0.88; }
   }
 </style>
 
 <div id="polsriLoader" role="status" aria-live="polite" aria-label="Memuat halaman">
   <div class="polsri-loader-ring-wrap">
     <div class="polsri-loader-ring"></div>
+    <div class="polsri-loader-ring-inner"></div>
     <img
       src="<?= base_url('img/logo-polsri.png') ?>"
       alt="Logo Polsri"
@@ -94,7 +121,10 @@
     };
 
     window.hidePolsriLoader = function () {
-      loader.classList.add('is-hidden');
+      if (!loader.classList.contains('is-hidden')) {
+        loader.classList.add('is-hidden');
+        window.dispatchEvent(new CustomEvent('polsri:loaded'));
+      }
     };
 
     // Hide on initial load (with safety fallback so slow assets never block UI)

@@ -494,7 +494,7 @@
 <!-- BEGIN: Bar Akses Administrasi Ormawa di Bagian Bawah -->
 <section class="w-full py-10 bg-white border-t border-slate-100">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-7 sm:p-9 shadow-lg flex flex-col lg:flex-row items-center justify-between gap-6">
+    <div class="lux-banner-glow relative overflow-hidden rounded-3xl bg-slate-900 text-white p-7 sm:p-9 shadow-lg flex flex-col lg:flex-row items-center justify-between gap-6">
       <div class="relative z-10 max-w-xl">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-slate-200 border border-white/15 font-extrabold text-[10px] uppercase tracking-wider mb-2.5">
           <span class="material-symbols-outlined text-[14px]">task_alt</span>
@@ -543,14 +543,17 @@
         tab.classList.remove("text-slate-600");
 
         // Filter cards smoothly
+        let visibleIdx = 0;
         cards.forEach(card => {
           const category = card.getAttribute("data-category");
           if (filter === "all" || category === filter) {
             card.style.display = "flex";
-            card.style.opacity = "0";
-            setTimeout(() => {
-              card.style.opacity = "1";
-            }, 30);
+            card.style.opacity = "";
+            card.classList.remove("lux-filter-enter");
+            void card.offsetWidth;
+            card.style.animationDelay = (Math.min(visibleIdx, 5) * 50) + "ms";
+            card.classList.add("lux-filter-enter", "is-revealed");
+            visibleIdx++;
           } else {
             card.style.display = "none";
           }
