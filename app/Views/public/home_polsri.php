@@ -113,10 +113,6 @@ if (empty($latestPosts)) {
 
 <!-- BEGIN: MainContent (Hero Section) -->
 <main class="relative flex-1 flex flex-col justify-center overflow-hidden py-10 lg:py-16 bg-white">
-  <!-- Ambient Luxury Glows -->
-  <div aria-hidden="true" class="hero-blob hero-glow-gold w-[520px] h-[520px] -top-44 -left-32 opacity-90"></div>
-  <div aria-hidden="true" class="hero-blob hero-glow-cyan w-[560px] h-[560px] -bottom-44 -right-32 opacity-90" style="animation-delay: -6s;"></div>
-
   <!-- Large Graphic Text Watermark in Background -->
   <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none -z-10 select-none overflow-hidden">
     <span class="inline-block lux-float-slow text-[12vw] font-black uppercase tracking-widest bg-watermark-text opacity-40 leading-none">
@@ -172,8 +168,7 @@ if (empty($latestPosts)) {
       </div>
 
       <!-- Right Column: Interactive Featured Card with Swiper -->
-      <div class="relative lg:col-span-6" data-lux-hero style="--lux-delay: 200ms;">
-        <div aria-hidden="true" class="absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-amber-500/10 via-transparent to-sky-500/10 blur-2xl pointer-events-none"></div>
+      <div class="relative lg:col-span-6" data-lux-hero style="--lux-delay: 180ms;">
         <div class="swiper" id="heroFeaturedSwiper">
           <div class="swiper-wrapper">
             <?php foreach(array_slice($slides, 0, 4) as $s): ?>

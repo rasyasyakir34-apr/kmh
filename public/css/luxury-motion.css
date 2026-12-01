@@ -87,19 +87,21 @@ header.glass-nav nav.xl\:flex > a:hover::after {
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* Hero initial staggered entrance */
-:where(.lux-ready [data-lux-hero]) {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition: opacity 0.85s var(--lux-ease),
-              transform 0.85s var(--lux-ease);
-  transition-delay: var(--lux-delay, 0ms);
-  will-change: opacity, transform;
+/* Hero initial staggered entrance (pure CSS keyframes, never stuck hidden) */
+@keyframes luxHeroEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-:where(.lux-ready.lux-hero-in [data-lux-hero]) {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+:where(.lux-ready [data-lux-hero]) {
+  animation: luxHeroEnter 0.8s var(--lux-ease) var(--lux-delay, 0ms) backwards;
+  will-change: opacity, transform;
 }
 
 /* Smooth filter re-entry animation (backwards fill-mode preserves card :hover) */
@@ -275,25 +277,29 @@ header.glass-nav nav.xl\:flex > a:hover::after {
 }
 
 /* --------------------------------------------------------------------------
-   7. Mobile Navigation Drawer Smooth Open/Close
+   7. Mobile Navigation Drawer Smooth Open/Close (mobile/tablet only)
    -------------------------------------------------------------------------- */
-#mobile-nav.lux-drawer {
-  display: block;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transform: translateY(-6px);
-  pointer-events: none;
-  transition: max-height 0.42s var(--lux-ease),
-              opacity 0.3s ease,
-              transform 0.38s var(--lux-ease);
-}
+@media (max-width: 1279px) {
+  #mobile-nav.lux-drawer {
+    display: block;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    border-top-width: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: max-height 0.42s var(--lux-ease),
+                opacity 0.3s ease,
+                transform 0.38s var(--lux-ease);
+  }
 
-#mobile-nav.lux-drawer.is-open {
-  max-height: 680px;
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
+  #mobile-nav.lux-drawer.is-open {
+    max-height: 680px;
+    opacity: 1;
+    border-top-width: 1px;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
 }
 
 /* --------------------------------------------------------------------------

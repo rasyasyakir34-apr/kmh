@@ -166,7 +166,7 @@
   </style>
 
   <!-- Luxury Motion System -->
-  <link rel="stylesheet" href="<?= base_url('css/luxury-motion.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= base_url('css/luxury-motion.css') ?>?v=2">
   <script>
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('lux-ready');
@@ -472,17 +472,7 @@
       document.documentElement.classList.toggle('dark');
     };
 
-    // 4. Hero Staggered Choreography (triggered cleanly after loader lifts)
-    const triggerHeroIn = () => {
-      document.documentElement.classList.add('lux-hero-in');
-    };
-    window.addEventListener('polsri:loaded', () => {
-      window.requestAnimationFrame(triggerHeroIn);
-    }, { once: true });
-    // Safety fallback so hero is always revealed
-    setTimeout(triggerHeroIn, 1200);
-
-    // 5. Scroll-Triggered Luxury Reveal & Pointer Spotlight
+    // 4. Scroll-Triggered Luxury Reveal & Pointer Spotlight
     if (!prefersReduced) {
       // Auto-tag common cards/sections if not explicitly tagged
       const autoSelectors = [

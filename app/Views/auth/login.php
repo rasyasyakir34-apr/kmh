@@ -70,7 +70,7 @@ $flashOk  = session('message') ?? (session('success') ?? null);
   </style>
 
   <!-- Custom Background Ambient Glow Style -->
-  <link rel="stylesheet" href="<?= base_url('css/luxury-motion.css') ?>?v=1">
+  <link rel="stylesheet" href="<?= base_url('css/luxury-motion.css') ?>?v=2">
   <script>
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('lux-ready');
@@ -261,10 +261,6 @@ $flashOk  = session('message') ?? (session('success') ?? null);
   <!-- BEGIN: InteractiveScripts -->
   <script data-purpose="password-visibility">
     document.addEventListener('DOMContentLoaded', function () {
-      const revealLogin = () => document.documentElement.classList.add('lux-hero-in');
-      window.addEventListener('polsri:loaded', () => window.requestAnimationFrame(revealLogin), { once: true });
-      setTimeout(revealLogin, 900);
-
       const toggleBtn = document.getElementById('togglePassword');
       const passwordInput = document.getElementById('password');
       const eyeIcon = document.getElementById('eyeIcon');
