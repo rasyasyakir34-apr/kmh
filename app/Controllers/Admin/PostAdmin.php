@@ -34,24 +34,8 @@ class PostAdmin extends BaseController
             return $oldPath; // tidak upload baru
         }
 
-        $dir = rtrim(FCPATH, "/\\") . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'posts';
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0775, true);
-        }
-
-        $newName = $file->getRandomName();
-        $file->move($dir, $newName);
-
-        // hapus file lama kalau ada & memang di folder uploads
-        if ($oldPath) {
-            $oldPath = ltrim($oldPath, '/');
-            $absOld  = rtrim(FCPATH, "/\\") . DIRECTORY_SEPARATOR . $oldPath;
-            if (is_file($absOld) && str_starts_with($oldPath, 'uploads/')) {
-                @unlink($absOld);
-            }
-        }
-
-        return 'uploads/posts/' . $newName; // relatif ke FCPATH(public)
+        helper('asset');
+        return save_uploaded_media($file, 'posts', $oldPath) ?? $oldPath;
     }
 
     /** Bersihkan hanya cache yang berhubungan dengan posts & home shell */

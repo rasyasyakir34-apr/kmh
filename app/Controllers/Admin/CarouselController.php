@@ -50,20 +50,15 @@ class CarouselController extends BaseController
             return redirect()->back()->withInput()->with('error', implode('<br>', $this->validator->getErrors()));
         }
 
-        // simpan file ke public/uploads/carousel
-        $dir = rtrim(FCPATH, '/\\') . '/uploads/carousel';
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
-        $newName = $file->getRandomName();
-        $file->move($dir, $newName);
+        helper('asset');
+        $savedPath = save_uploaded_media($file, 'carousel');
 
         $this->m->insert([
             'title'      => $this->request->getPost('title'),
             'link'       => $this->request->getPost('link'),
             'sort_order' => (int)($this->request->getPost('sort_order') ?? 0),
             'is_active'  => (int)($this->request->getPost('is_active') ?? 1),
-            'image'      => 'uploads/carousel/'.$newName,
+            'image'      => $savedPath ?? '',
         ]);
 
         return redirect()->to(base_url('admin/carousel'))->with('success','Carousel ditambahkan.');
@@ -106,16 +101,11 @@ class CarouselController extends BaseController
 
         $file = $this->request->getFile('image');
         if($file && $file->isValid() && !$file->hasMoved()){
-            // hapus lama
-            if(is_file(FCPATH.$row['image'])) @unlink(FCPATH.$row['image']);
-
-            $dir = rtrim(FCPATH, '/\\') . '/uploads/carousel';
-            if (!is_dir($dir)) {
-                mkdir($dir, 0775, true);
+            helper('asset');
+            $savedPath = save_uploaded_media($file, 'carousel', $row['image'] ?? null);
+            if ($savedPath) {
+                $data['image'] = $savedPath;
             }
-            $newName = $file->getRandomName();
-            $file->move($dir, $newName);
-            $data['image'] = 'uploads/carousel/'.$newName;
         }
 
         $this->m->update($id, $data);
@@ -136,7 +126,10 @@ class CarouselController extends BaseController
     {
         $row = $this->m->find($id);
         if($row){
-            if(is_file(FCPATH.$row['image'])) @unlink(FCPATH.$row['image']);
+            if(!empty($row['image'])) {
+                helper('asset');
+                delete_uploaded_media($row['image']);
+            }
             $this->m->delete($id);
         }
         return redirect()->back()->with('success','Carousel dihapus.');

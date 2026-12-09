@@ -97,18 +97,13 @@ class KreativitasController extends BaseController
             $data['published_at'] = Time::now()->toDateTimeString();
         }
 
-        // ✅ Upload ke subfolder /uploads/kreativitas/ (bukan root /uploads/)
         $file = $this->request->getFile('cover_image');
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $uploadDir = FCPATH . 'uploads/kreativitas';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0775, true);
+            helper('asset');
+            $savedPath = save_uploaded_media($file, 'kreativitas', null, true, 800, 800);
+            if ($savedPath) {
+                $data['cover_image'] = $savedPath;
             }
-            $newName = $file->getRandomName();
-            $file->move($uploadDir, $newName);
-            $src = $uploadDir . '/' . $newName;
-            resize_uploaded_image($src, 800, 800);
-            $data['cover_image'] = 'uploads/kreativitas/' . $newName;
         }
 
         $this->post->insert($data);
@@ -150,18 +145,13 @@ class KreativitasController extends BaseController
         $data['slug'] = $this->post->uniqueSlug($data['slug'], $id);
         $data['is_published'] = !empty($data['is_published']) ? 1 : 0;
 
-        // ✅ Upload ke subfolder /uploads/kreativitas/
         $file = $this->request->getFile('cover_image');
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $uploadDir = FCPATH . 'uploads/kreativitas';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0775, true);
+            helper('asset');
+            $savedPath = save_uploaded_media($file, 'kreativitas', null, true, 800, 800);
+            if ($savedPath) {
+                $data['cover_image'] = $savedPath;
             }
-            $newName = $file->getRandomName();
-            $file->move($uploadDir, $newName);
-            $src = $uploadDir . '/' . $newName;
-            resize_uploaded_image($src, 800, 800);
-            $data['cover_image'] = 'uploads/kreativitas/' . $newName;
         }
 
         $this->post->where('id',$id)->where('category_id',$this->categoryId)->set($data)->update();

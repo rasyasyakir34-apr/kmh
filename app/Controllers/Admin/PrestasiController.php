@@ -80,9 +80,8 @@ class PrestasiController extends BaseController
         $imgPath = null;
         $file = $this->request->getFile('cover_image');
         if($file && $file->isValid() && !$file->hasMoved()){
-            $newName = $file->getRandomName();
-            $file->move(FCPATH.'uploads/prestasi', $newName);
-            $imgPath = 'uploads/prestasi/'.$newName;
+            helper('asset');
+            $imgPath = save_uploaded_media($file, 'prestasi');
         }
 
         $this->m->insert([
@@ -150,12 +149,11 @@ class PrestasiController extends BaseController
 
         $file = $this->request->getFile('cover_image');
         if($file && $file->isValid() && !$file->hasMoved()){
-            if(!empty($row['cover_image']) && is_file(FCPATH.$row['cover_image'])){
-                @unlink(FCPATH.$row['cover_image']);
+            helper('asset');
+            $savedPath = save_uploaded_media($file, 'prestasi', $row['cover_image'] ?? null);
+            if ($savedPath) {
+                $data['cover_image'] = $savedPath;
             }
-            $newName = $file->getRandomName();
-            $file->move(FCPATH.'uploads/prestasi', $newName);
-            $data['cover_image'] = 'uploads/prestasi/'.$newName;
         }
 
         $this->m->update($id, $data);
@@ -168,8 +166,9 @@ class PrestasiController extends BaseController
     {
         $row = $this->m->find($id);
         if($row){
-            if(!empty($row['cover_image']) && is_file(FCPATH.$row['cover_image'])){
-                @unlink(FCPATH.$row['cover_image']);
+            if(!empty($row['cover_image'])){
+                helper('asset');
+                delete_uploaded_media($row['cover_image']);
             }
             $this->m->delete($id);
         }

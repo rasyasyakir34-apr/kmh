@@ -74,24 +74,9 @@ class OrganisasiController extends BaseController
             return false;
         }
 
-        $dir = rtrim(FCPATH, '/\\') . '/uploads/organisasi';
-        if (! is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
-
-        $newName = $file->getRandomName();
-        $file->move($dir, $newName);
-
-        // Hapus logo lama jika berada di folder uploads.
-        if ($oldPath) {
-            $rel = ltrim($oldPath, '/');
-            if (str_starts_with($rel, 'uploads/')) {
-                $abs = rtrim(FCPATH, '/\\') . '/' . $rel;
-                if (is_file($abs)) @unlink($abs);
-            }
-        }
-
-        return 'uploads/organisasi/' . $newName;
+        helper('asset');
+        $saved = save_uploaded_media($file, 'organisasi', $oldPath);
+        return $saved ?? '';
     }
 
     public function store()
@@ -223,6 +208,11 @@ class OrganisasiController extends BaseController
         }
 
         $m = new OrganizationModel();
+        $row = $m->find($id);
+        if ($row && !empty($row['logo'])) {
+            helper('asset');
+            delete_uploaded_media($row['logo']);
+        }
         $m->delete($id);
         return redirect()->to('/admin/organisasi')->with('success', 'Organisasi berhasil dihapus.');
     }

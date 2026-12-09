@@ -42,6 +42,7 @@ $routes->set404Override(function (string $message = '') {
 $routes->group('uploads', ['namespace' => 'App\Controllers'], static function (RouteCollection $routes) {
     $routes->get('(:segment)/(:any)', 'Assets::generic/$1/$2');
 });
+$routes->get('media/(:segment)/(:any)', 'Assets::generic/$1/$2', ['namespace' => 'App\Controllers']);
 
 /*
 |--------------------------------------------------------------------------

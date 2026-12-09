@@ -41,7 +41,11 @@ if (! function_exists('resolve_media_url')) {
             return $p;
         }
 
-        $p    = ltrim($p, '/');
+        $p = ltrim($p, '/');
+        if (str_starts_with($p, 'media/')) {
+            return base_url($p);
+        }
+
         $root = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR;
         if (is_file($root . $p)) {
             return base_url($p);
@@ -50,6 +54,131 @@ if (! function_exists('resolve_media_url')) {
             return base_url('public/' . $p);
         }
         return '';
+    }
+}
+
+if (! function_exists('delete_uploaded_media')) {
+    /**
+     * Hapus file media dari disk (FCPATH / WRITEPATH) maupun tabel media_uploads jika ada.
+     */
+    function delete_uploaded_media(?string $relPath): void
+    {
+        $rel = ltrim(trim((string) $relPath), '/');
+        if ($rel === '') {
+            return;
+        }
+
+        if (str_starts_with($rel, 'uploads/')) {
+            $absPublic = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+            if (is_file($absPublic) && is_writable($absPublic)) {
+                @unlink($absPublic);
+            }
+            $absWrite = rtrim(WRITEPATH, '/\\') . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+            if (is_file($absWrite)) {
+                @unlink($absWrite);
+            }
+        } elseif (str_starts_with($rel, 'media/')) {
+            $sub = substr($rel, strlen('media/'));
+            $absWrite = rtrim(WRITEPATH, '/\\') . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sub);
+            if (is_file($absWrite)) {
+                @unlink($absWrite);
+            }
+        }
+
+        if (str_starts_with($rel, 'media/') || str_starts_with($rel, 'uploads/')) {
+            try {
+                $db = \Config\Database::connect();
+                $db->query('DELETE FROM `media_uploads` WHERE `path` = ?', [$rel]);
+            } catch (\Throwable $e) {
+                // Tabel media_uploads mungkin belum dibuat di lingkungan lokal
+            }
+        }
+    }
+}
+
+if (! function_exists('save_uploaded_media')) {
+    /**
+     * Simpan file upload ke public/uploads/{folder} (jika writable) atau ke
+     * WRITEPATH/uploads/{folder} + database media_uploads (untuk Vercel serverless).
+     *
+     * @param mixed       $file
+     * @param string      $folder
+     * @param string|null $oldPath
+     * @param bool        $resize
+     * @param int         $maxW
+     * @param int         $maxH
+     * @return string|null Path relatif baru ('uploads/...' atau 'media/...') atau null jika tidak ada file valid.
+     */
+    function save_uploaded_media($file, string $folder, ?string $oldPath = null, bool $resize = false, int $maxW = 800, int $maxH = 800): ?string
+    {
+        if (! $file || ! is_object($file) || ! $file->isValid() || $file->hasMoved()) {
+            return null;
+        }
+
+        $folder  = trim(basename($folder), '/\\');
+        $newName = $file->getRandomName();
+        $isVercel = (bool) (getenv('VERCEL') || getenv('VERCEL_ENV'));
+
+        $publicDir = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $folder;
+        $usePublic = ! $isVercel;
+        if ($usePublic) {
+            if (! is_dir($publicDir)) {
+                @mkdir($publicDir, 0775, true);
+            }
+            $usePublic = is_dir($publicDir) && is_writable($publicDir);
+        }
+
+        if ($usePublic) {
+            $file->move($publicDir, $newName);
+            $destPath = $publicDir . DIRECTORY_SEPARATOR . $newName;
+            if ($resize && function_exists('resize_uploaded_image')) {
+                resize_uploaded_image($destPath, $maxW, $maxH);
+            }
+            delete_uploaded_media($oldPath);
+            return 'uploads/' . $folder . '/' . $newName;
+        }
+
+        $writeDir = rtrim(WRITEPATH, '/\\') . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $folder;
+        if (! is_dir($writeDir)) {
+            @mkdir($writeDir, 0775, true);
+        }
+        $file->move($writeDir, $newName);
+        $destPath = $writeDir . DIRECTORY_SEPARATOR . $newName;
+
+        if ($resize && function_exists('resize_uploaded_image')) {
+            resize_uploaded_image($destPath, $maxW, $maxH);
+        }
+
+        $mime = @mime_content_type($destPath);
+        if (! $mime && method_exists($file, 'getClientMimeType')) {
+            $mime = $file->getClientMimeType();
+        }
+        $mime = $mime ?: 'application/octet-stream';
+
+        $relPath = 'media/' . $folder . '/' . $newName;
+        $bytes   = @file_get_contents($destPath);
+        if ($bytes !== false) {
+            try {
+                $db = \Config\Database::connect();
+                $db->query(
+                    'CREATE TABLE IF NOT EXISTS `media_uploads` ('
+                    . '`path` VARCHAR(255) NOT NULL PRIMARY KEY,'
+                    . '`mime` VARCHAR(100) NOT NULL,'
+                    . '`data` LONGBLOB NOT NULL,'
+                    . '`created_at` DATETIME NULL'
+                    . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
+                );
+                $db->query(
+                    'REPLACE INTO `media_uploads` (`path`, `mime`, `data`, `created_at`) VALUES (?, ?, ?, ?)',
+                    [$relPath, $mime, $bytes, date('Y-m-d H:i:s')]
+                );
+            } catch (\Throwable $e) {
+                log_message('error', 'save_uploaded_media DB store failed: ' . $e->getMessage());
+            }
+        }
+
+        delete_uploaded_media($oldPath);
+        return $relPath;
     }
 }
 

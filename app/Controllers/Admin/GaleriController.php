@@ -26,12 +26,9 @@ class GaleriController extends BaseController
         $file = $this->request->getFile('image');
         if (!$file || !$file->isValid()) return redirect()->back()->with('error','Gambar wajib diunggah')->withInput();
 
-        $new = $file->getRandomName();
-        $file->move(FCPATH.'uploads/galeri', $new);
-        $path = 'uploads/galeri/'.$new;
-
-        // resize lebar max 800px
-        resize_uploaded_image(FCPATH . $path, 800, 800);
+        helper('asset');
+        $path = save_uploaded_media($file, 'galeri', null, true, 800, 800);
+        if (!$path) return redirect()->back()->with('error','Gambar wajib diunggah')->withInput();
 
         $model->insert([
             'title'       => $title,
@@ -72,11 +69,11 @@ class GaleriController extends BaseController
 
         $file = $this->request->getFile('image');
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $new = $file->getRandomName();
-            $file->move(FCPATH.'uploads/galeri', $new);
-            $path = 'uploads/galeri/'.$new;
-            resize_uploaded_image(FCPATH . $path, 800, 800);
-            $data['image_path'] = $path;
+            helper('asset');
+            $path = save_uploaded_media($file, 'galeri', $item['image_path'] ?? null, true, 800, 800);
+            if ($path) {
+                $data['image_path'] = $path;
+            }
         }
 
         $model->update($id, $data);
@@ -90,8 +87,10 @@ class GaleriController extends BaseController
         $item  = $model->find($id);
         if ($item) {
             $model->delete($id);
-            // opsional hapus file fisik
-            if (!empty($item['image_path']) && is_file(FCPATH.$item['image_path'])) @unlink(FCPATH.$item['image_path']);
+            if (!empty($item['image_path'])) {
+                helper('asset');
+                delete_uploaded_media($item['image_path']);
+            }
         }
         cache()->clean();
         return redirect()->back()->with('success','Gambar dihapus.');
