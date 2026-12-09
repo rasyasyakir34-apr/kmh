@@ -79,7 +79,7 @@
           <img src="<?= $ttdDataUri ?>" alt="TTD Direktur" class="h-20 object-contain">
         </div>
       <?php endif; ?>
-      <input type="file" name="ttd_image" accept="image/png,image/jpeg,image/webp"
+      <input type="file" id="ttdImageInput" name="ttd_image" accept="image/png,image/jpeg,image/webp"
              class="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1.5">
       <p class="mt-1 text-xs text-slate-500">Setiap sertifikat juga otomatis menyertakan segel TTD Digital HMAC-SHA256 dan QR Verifikasi keaslian.</p>
     </div>
@@ -111,5 +111,33 @@
     </button>
   </div>
 </form>
+
+<script>
+// Konversi PNG/WEBP TTD ke JPEG berlatar putih di browser agar kompatibel di server tanpa ext-gd (Vercel)
+document.getElementById('ttdImageInput')?.addEventListener('change', function(e) {
+  const file = e.target.files?.[0];
+  if (!file || file.type === 'image/jpeg') return;
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = function() {
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0);
+    canvas.toBlob(function(blob) {
+      if (blob && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        dt.items.add(new File([blob], 'ttd_direktur.jpg', { type: 'image/jpeg' }));
+        e.target.files = dt.files;
+      }
+      URL.revokeObjectURL(url);
+    }, 'image/jpeg', 0.92);
+  };
+  img.src = url;
+});
+</script>
 
 <?= $this->endSection() ?>

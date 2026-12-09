@@ -2,7 +2,7 @@
 
 namespace App\Libraries;
 
-use chillerlan\QRCode\Output\QRGdImagePNG;
+use chillerlan\QRCode\Output\QRMarkupSVG;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Config\Database;
@@ -219,9 +219,26 @@ class CertificateService
             if (is_file($path)) {
                 $bytes = @file_get_contents($path);
                 if ($bytes !== false) {
+                    $mime = function_exists('mime_content_type') ? (@mime_content_type($path) ?: '') : '';
+                    if ($mime === '') {
+                        $extMap = [
+                            'jpg'  => 'image/jpeg',
+                            'jpeg' => 'image/jpeg',
+                            'png'  => 'image/png',
+                            'webp' => 'image/webp',
+                            'svg'  => 'image/svg+xml',
+                            'pdf'  => 'application/pdf',
+                            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                            'csv'  => 'text/csv',
+                            'doc'  => 'application/msword',
+                            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                        ];
+                        $ext  = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
+                        $mime = $extMap[$ext] ?? 'application/octet-stream';
+                    }
                     return [
                         'bytes' => $bytes,
-                        'mime'  => @mime_content_type($path) ?: 'application/octet-stream',
+                        'mime'  => $mime,
                     ];
                 }
             }
@@ -255,6 +272,43 @@ class CertificateService
             return '';
         }
         return 'data:' . $media['mime'] . ';base64,' . base64_encode($media['bytes']);
+    }
+
+    /**
+     * Kembalikan data URI gambar yang aman untuk Dompdf meski ext-gd tidak aktif (misal di Vercel).
+     * JPEG dan SVG didukung penuh tanpa ext-gd; PNG/WEBP dikonversi ke JPEG jika GD tersedia.
+     */
+    public static function dompdfImageDataUri(?string $relPath): string
+    {
+        $media = self::readStoredMedia($relPath);
+        if (! $media || $media['bytes'] === '') {
+            return '';
+        }
+
+        $mime = strtolower((string) $media['mime']);
+        if ($mime === 'image/jpeg' || $mime === 'image/jpg' || $mime === 'image/svg+xml') {
+            $outMime = ($mime === 'image/jpg') ? 'image/jpeg' : $mime;
+            return 'data:' . $outMime . ';base64,' . base64_encode($media['bytes']);
+        }
+
+        if (function_exists('imagecreatefromstring') && function_exists('imagejpeg')) {
+            $im = @imagecreatefromstring($media['bytes']);
+            if ($im !== false) {
+                $w  = imagesx($im);
+                $h  = imagesy($im);
+                $bg = imagecreatetruecolor($w, $h);
+                imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255));
+                imagecopy($bg, $im, 0, 0, 0, 0, $w, $h);
+                ob_start();
+                imagejpeg($bg, null, 92);
+                $jpgBytes = (string) ob_get_clean();
+                if ($jpgBytes !== '') {
+                    return 'data:image/jpeg;base64,' . base64_encode($jpgBytes);
+                }
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -530,21 +584,33 @@ class CertificateService
      */
     public static function renderCertificatesPdf(array $request, array $recipients, array $security): string
     {
-        $logoFile = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR . 'img' . DIRECTORY_SEPARATOR . 'logo-polsri.png';
-        $logoData = '';
-        if (is_file($logoFile)) {
-            $raw = @file_get_contents($logoFile);
-            if ($raw !== false) {
-                $logoData = 'data:image/png;base64,' . base64_encode($raw);
+        $logoData = self::dompdfImageDataUri('img/logo-polsri.jpg');
+        if ($logoData === '') {
+            $logoData = self::dompdfImageDataUri('img/logo-polsri.png');
+        }
+
+        $orgLogoData = '';
+        if (! empty($request['organization_id'])) {
+            try {
+                $orgRow = Database::connect()->table('organizations')
+                    ->select('logo')
+                    ->where('id', (int) $request['organization_id'])
+                    ->get()
+                    ->getRowArray();
+                if ($orgRow && ! empty($orgRow['logo'])) {
+                    $orgLogoData = self::dompdfImageDataUri($orgRow['logo']);
+                }
+            } catch (\Throwable $e) {
+                $orgLogoData = '';
             }
         }
 
-        $ttdData = self::mediaDataUri($security['director_signature_image'] ?? '');
+        $ttdData = self::dompdfImageDataUri($security['director_signature_image'] ?? '');
 
         $qrOpts = new QROptions([
-            'outputInterface' => QRGdImagePNG::class,
-            'scale'           => 5,
-            'quietzoneSize'   => 1,
+            'outputInterface' => QRMarkupSVG::class,
+            'svgViewBoxSize'  => 240,
+            'outputBase64'    => true,
         ]);
         $qrMaker = new QRCode($qrOpts);
 
@@ -560,11 +626,12 @@ class CertificateService
         }
 
         $html = view('admin/sertifikat/pdf_template', [
-            'requestRow' => $request,
-            'cards'      => $cards,
-            'security'   => $security,
-            'logoData'   => $logoData,
-            'ttdData'    => $ttdData,
+            'requestRow'  => $request,
+            'cards'       => $cards,
+            'security'    => $security,
+            'logoData'    => $logoData,
+            'orgLogoData' => $orgLogoData,
+            'ttdData'     => $ttdData,
         ]);
 
         $options = new Options();
