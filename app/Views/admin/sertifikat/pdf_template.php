@@ -190,8 +190,8 @@
       vertical-align: middle;
     }
     .laurel-img {
-      width: 66px;
-      height: 54px;
+      width: 88px;
+      height: 72px;
     }
     .sign-date {
       font-size: 10.5px;
@@ -369,8 +369,6 @@
                 <div class="sign-box">
                   <?php if ($ttdData !== ''): ?>
                     <img src="<?= $ttdData ?>" alt="TTD Direktur" class="sign-img">
-                  <?php else: ?>
-                    <span class="sign-digital-badge">Ditandatangani Secara Elektronik</span>
                   <?php endif; ?>
                 </div>
                 <div class="sign-line"></div>

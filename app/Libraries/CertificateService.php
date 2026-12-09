@@ -308,7 +308,273 @@ class CertificateService
             }
         }
 
+        if ($mime === 'image/png') {
+            $svgUri = self::pngBytesToSvgDataUri($media['bytes'], 130);
+            if ($svgUri !== '') {
+                return $svgUri;
+            }
+        }
+
         return '';
+    }
+
+    /**
+     * Konversi PNG bytes ke SVG data URI secara pure-PHP (tanpa ext-gd) agar PNG TTD/logo
+     * tetap dapat dirender Dompdf pada environment serverless seperti Vercel.
+     */
+    private static function pngBytesToSvgDataUri(string $bytes, int $maxDim = 130): string
+    {
+        if (strlen($bytes) < 33 || substr($bytes, 0, 8) !== "\x89PNG\r\n\x1a\n" || ! function_exists('gzuncompress')) {
+            return '';
+        }
+
+        $offset    = 8;
+        $len       = strlen($bytes);
+        $width     = 0;
+        $height    = 0;
+        $bitDepth  = 0;
+        $colorType = 0;
+        $interlace = 0;
+        $palette   = [];
+        $trns      = [];
+        $idat      = '';
+
+        while ($offset + 12 <= $len) {
+            $chunkLen  = unpack('N', substr($bytes, $offset, 4))[1];
+            $chunkType = substr($bytes, $offset + 4, 4);
+            $dataStart = $offset + 8;
+            if ($dataStart + $chunkLen + 4 > $len) {
+                break;
+            }
+            $chunkData = $chunkLen > 0 ? substr($bytes, $dataStart, $chunkLen) : '';
+            $offset    = $dataStart + $chunkLen + 4;
+
+            if ($chunkType === 'IHDR' && strlen($chunkData) >= 13) {
+                $ihdr      = unpack('Nwidth/Nheight/CbitDepth/CcolorType/Ccomp/Cfilter/Cinterlace', $chunkData);
+                $width     = (int) $ihdr['width'];
+                $height    = (int) $ihdr['height'];
+                $bitDepth  = (int) $ihdr['bitDepth'];
+                $colorType = (int) $ihdr['colorType'];
+                $interlace = (int) $ihdr['interlace'];
+            } elseif ($chunkType === 'PLTE') {
+                for ($i = 0; $i + 2 < strlen($chunkData); $i += 3) {
+                    $palette[] = [ord($chunkData[$i]), ord($chunkData[$i + 1]), ord($chunkData[$i + 2])];
+                }
+            } elseif ($chunkType === 'tRNS') {
+                for ($i = 0; $i < strlen($chunkData); $i++) {
+                    $trns[] = ord($chunkData[$i]);
+                }
+            } elseif ($chunkType === 'IDAT') {
+                $idat .= $chunkData;
+            } elseif ($chunkType === 'IEND') {
+                break;
+            }
+        }
+
+        if ($width <= 0 || $height <= 0 || $interlace !== 0 || $bitDepth !== 8 || $idat === '') {
+            return '';
+        }
+
+        $channels = match ($colorType) {
+            0       => 1,
+            2       => 3,
+            3       => 1,
+            4       => 2,
+            6       => 4,
+            default => 0,
+        };
+        if ($channels === 0) {
+            return '';
+        }
+
+        $raw = @gzuncompress($idat);
+        if ($raw === false) {
+            return '';
+        }
+
+        $stride   = $width * $channels;
+        $rowBytes = $stride + 1;
+        if (strlen($raw) < $height * $rowBytes) {
+            return '';
+        }
+
+        // Unfilter semua scanline PNG
+        $prevRow = str_repeat("\x00", $stride);
+        $rows    = [];
+        for ($y = 0; $y < $height; $y++) {
+            $pos    = $y * $rowBytes;
+            $filter = ord($raw[$pos]);
+            $cur    = substr($raw, $pos + 1, $stride);
+            $out    = '';
+
+            for ($i = 0; $i < $stride; $i++) {
+                $x = ord($cur[$i]);
+                $a = ($i >= $channels) ? ord($out[$i - $channels]) : 0;
+                $b = ord($prevRow[$i]);
+                $c = ($i >= $channels) ? ord($prevRow[$i - $channels]) : 0;
+
+                $val = match ($filter) {
+                    0       => $x,
+                    1       => ($x + $a) & 0xFF,
+                    2       => ($x + $b) & 0xFF,
+                    3       => ($x + intdiv($a + $b, 2)) & 0xFF,
+                    4       => ($x + self::paethPredictor($a, $b, $c)) & 0xFF,
+                    default => $x,
+                };
+                $out .= chr($val);
+            }
+            $rows[]  = $out;
+            $prevRow = $out;
+        }
+
+        $scale = min(1.0, $maxDim / max($width, $height));
+        $outW  = max(1, (int) round($width * $scale));
+        $outH  = max(1, (int) round($height * $scale));
+
+        $rects = '';
+        for ($oy = 0; $oy < $outH; $oy++) {
+            $sy  = min($height - 1, (int) floor($oy / $scale));
+            $row = $rows[$sy];
+
+            $runColor = null;
+            $runStart = 0;
+
+            for ($ox = 0; $ox <= $outW; $ox++) {
+                $hex = null;
+                if ($ox < $outW) {
+                    $sx  = min($width - 1, (int) floor($ox / $scale));
+                    $idx = $sx * $channels;
+                    $a   = 255;
+
+                    if ($colorType === 0) {
+                        $g = ord($row[$idx]);
+                        $r = $g;
+                        $b = $g;
+                    } elseif ($colorType === 2) {
+                        $r = ord($row[$idx]);
+                        $g = ord($row[$idx + 1]);
+                        $b = ord($row[$idx + 2]);
+                    } elseif ($colorType === 3) {
+                        $pIdx = ord($row[$idx]);
+                        [$r, $g, $b] = $palette[$pIdx] ?? [255, 255, 255];
+                        $a = $trns[$pIdx] ?? 255;
+                    } elseif ($colorType === 4) {
+                        $g = ord($row[$idx]);
+                        $r = $g;
+                        $b = $g;
+                        $a = ord($row[$idx + 1]);
+                    } else {
+                        $r = ord($row[$idx]);
+                        $g = ord($row[$idx + 1]);
+                        $b = ord($row[$idx + 2]);
+                        $a = ord($row[$idx + 3]);
+                    }
+
+                    if ($a >= 25) {
+                        // Blend semi-transparan di atas latar putih
+                        if ($a < 255) {
+                            $af = $a / 255.0;
+                            $r  = (int) round($r * $af + 255 * (1.0 - $af));
+                            $g  = (int) round($g * $af + 255 * (1.0 - $af));
+                            $b  = (int) round($b * $af + 255 * (1.0 - $af));
+                        }
+                        if ($r < 250 || $g < 250 || $b < 250) {
+                            $hex = sprintf('#%02x%02x%02x', $r, $g, $b);
+                        }
+                    }
+                }
+
+                if ($hex !== $runColor) {
+                    if ($runColor !== null) {
+                        $wRun = $ox - $runStart;
+                        $rects .= '<rect x="' . $runStart . '" y="' . $oy . '" width="' . $wRun . '" height="1" fill="' . $runColor . '"/>';
+                    }
+                    $runColor = $hex;
+                    $runStart = $ox;
+                }
+            }
+        }
+
+        if ($rects === '') {
+            return '';
+        }
+
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $outW . ' ' . $outH . '">' . $rects . '</svg>';
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
+    private static function paethPredictor(int $a, int $b, int $c): int
+    {
+        $p  = $a + $b - $c;
+        $pa = abs($p - $a);
+        $pb = abs($p - $b);
+        $pc = abs($p - $c);
+        if ($pa <= $pb && $pa <= $pc) {
+            return $a;
+        }
+        return ($pb <= $pc) ? $b : $c;
+    }
+
+    /**
+     * Simpan JPEG base64 dari browser canvas (untuk TTD Direktur) ke disk atau DB media_uploads.
+     */
+    public static function saveJpegDataUriMedia(string $dataUri, string $folder, ?string $oldPath = null): ?string
+    {
+        if (! str_starts_with($dataUri, 'data:image/jpeg;base64,')) {
+            return null;
+        }
+        $bytes = base64_decode(substr($dataUri, strlen('data:image/jpeg;base64,')), true);
+        if ($bytes === false || strlen($bytes) < 100 || strlen($bytes) > 2500000) {
+            return null;
+        }
+
+        $folder  = trim(basename($folder), '/\\');
+        $newName = bin2hex(random_bytes(12)) . '.jpg';
+        $isVercel = (bool) (getenv('VERCEL') || getenv('VERCEL_ENV'));
+
+        $publicDir = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $folder;
+        $usePublic = ! $isVercel;
+        if ($usePublic) {
+            if (! is_dir($publicDir)) {
+                @mkdir($publicDir, 0775, true);
+            }
+            $usePublic = is_dir($publicDir) && is_writable($publicDir);
+        }
+
+        helper('asset');
+        if ($usePublic) {
+            @file_put_contents($publicDir . DIRECTORY_SEPARATOR . $newName, $bytes);
+            delete_uploaded_media($oldPath);
+            return 'uploads/' . $folder . '/' . $newName;
+        }
+
+        $writeDir = rtrim(WRITEPATH, '/\\') . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $folder;
+        if (! is_dir($writeDir)) {
+            @mkdir($writeDir, 0775, true);
+        }
+        @file_put_contents($writeDir . DIRECTORY_SEPARATOR . $newName, $bytes);
+
+        $relPath = 'media/' . $folder . '/' . $newName;
+        try {
+            $db = Database::connect();
+            $db->query(
+                'CREATE TABLE IF NOT EXISTS `media_uploads` ('
+                . '`path` VARCHAR(255) NOT NULL PRIMARY KEY,'
+                . '`mime` VARCHAR(100) NOT NULL,'
+                . '`data` LONGBLOB NOT NULL,'
+                . '`created_at` DATETIME NULL'
+                . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
+            );
+            $db->query(
+                'REPLACE INTO `media_uploads` (`path`, `mime`, `data`, `created_at`) VALUES (?, ?, ?, ?)',
+                [$relPath, 'image/jpeg', $bytes, date('Y-m-d H:i:s')]
+            );
+        } catch (\Throwable $e) {
+            log_message('error', 'saveJpegDataUriMedia failed: ' . $e->getMessage());
+        }
+
+        delete_uploaded_media($oldPath);
+        return $relPath;
     }
 
     /**

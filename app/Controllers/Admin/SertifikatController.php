@@ -720,11 +720,20 @@ class SertifikatController extends BaseController
         $sec['director_nip']   = trim((string) $this->request->getPost('director_nip'));
         $sec['director_title'] = trim((string) $this->request->getPost('director_title'));
 
-        $file = $this->request->getFile('ttd_image');
-        if ($file && $file->isValid() && ! $file->hasMoved()) {
-            $saved = save_uploaded_media($file, 'sertifikat_ttd', $sec['director_signature_image'] ?? null);
-            if ($saved) {
-                $sec['director_signature_image'] = $saved;
+        $b64Jpg = trim((string) ($this->request->getPost('ttd_image_jpg_b64') ?? ''));
+        $savedTtd = null;
+        if ($b64Jpg !== '') {
+            $savedTtd = CertificateService::saveJpegDataUriMedia($b64Jpg, 'sertifikat_ttd', $sec['director_signature_image'] ?? null);
+        }
+        if ($savedTtd) {
+            $sec['director_signature_image'] = $savedTtd;
+        } else {
+            $file = $this->request->getFile('ttd_image');
+            if ($file && $file->isValid() && ! $file->hasMoved()) {
+                $saved = save_uploaded_media($file, 'sertifikat_ttd', $sec['director_signature_image'] ?? null);
+                if ($saved) {
+                    $sec['director_signature_image'] = $saved;
+                }
             }
         }
 

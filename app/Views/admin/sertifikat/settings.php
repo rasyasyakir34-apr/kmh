@@ -81,6 +81,7 @@
       <?php endif; ?>
       <input type="file" id="ttdImageInput" name="ttd_image" accept="image/png,image/jpeg,image/webp"
              class="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1.5">
+      <input type="hidden" id="ttdImageJpgB64" name="ttd_image_jpg_b64" value="">
       <p class="mt-1 text-xs text-slate-500">Setiap sertifikat juga otomatis menyertakan segel TTD Digital HMAC-SHA256 dan QR Verifikasi keaslian.</p>
     </div>
   </div>
@@ -105,7 +106,7 @@
   </div>
 
   <div>
-    <button type="submit"
+    <button type="submit" id="saveSettingsBtn"
             class="px-6 py-2.5 rounded-xl bg-polsri text-white text-sm font-semibold hover:opacity-95 transition shadow-sm">
       Simpan Pengaturan Keamanan
     </button>
@@ -116,7 +117,17 @@
 // Konversi PNG/WEBP TTD ke JPEG berlatar putih di browser agar kompatibel di server tanpa ext-gd (Vercel)
 document.getElementById('ttdImageInput')?.addEventListener('change', function(e) {
   const file = e.target.files?.[0];
-  if (!file || file.type === 'image/jpeg') return;
+  const hiddenB64 = document.getElementById('ttdImageJpgB64');
+  const btn = document.getElementById('saveSettingsBtn');
+  if (!file) {
+    if (hiddenB64) hiddenB64.value = '';
+    return;
+  }
+  if (file.type === 'image/jpeg') {
+    if (hiddenB64) hiddenB64.value = '';
+    return;
+  }
+  if (btn) btn.disabled = true;
   const img = new Image();
   const url = URL.createObjectURL(file);
   img.onload = function() {
@@ -127,6 +138,9 @@ document.getElementById('ttdImageInput')?.addEventListener('change', function(e)
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0);
+    if (hiddenB64) {
+      hiddenB64.value = canvas.toDataURL('image/jpeg', 0.92);
+    }
     canvas.toBlob(function(blob) {
       if (blob && typeof DataTransfer !== 'undefined') {
         const dt = new DataTransfer();
@@ -134,7 +148,12 @@ document.getElementById('ttdImageInput')?.addEventListener('change', function(e)
         e.target.files = dt.files;
       }
       URL.revokeObjectURL(url);
+      if (btn) btn.disabled = false;
     }, 'image/jpeg', 0.92);
+  };
+  img.onerror = function() {
+    URL.revokeObjectURL(url);
+    if (btn) btn.disabled = false;
   };
   img.src = url;
 });
