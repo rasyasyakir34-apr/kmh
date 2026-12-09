@@ -202,6 +202,10 @@ $routes->get('dokumen', static fn() => redirect()->to('/download'), ['as' => 'do
 $routes->get('prestasi', 'Prestasi::index', ['as' => 'prestasi.list']);
 $routes->get('prestasi/(:segment)', 'Prestasi::show/$1', ['as' => 'prestasi.show']);
 
+// Verifikasi Tanda Tangan Digital Sertifikat (Publik)
+$routes->get('sertifikat/cek', 'SertifikatVerifikasiController::index', ['as' => 'sertifikat.verify']);
+$routes->get('sertifikat/cek/(:segment)', 'SertifikatVerifikasiController::index/$1');
+
 /*
 |--------------------------------------------------------------------------
 | 🏷️ TAG / CATEGORY / ARCHIVE / BERITA (safe redirect & aliases)
@@ -417,6 +421,24 @@ $routes->group('admin', [
     $routes->post('prestasi/update/(:num)',  'PrestasiController::update/$1',  ['as' => 'admin.prestasi.update']);
     $routes->post('prestasi/delete/(:num)',  'PrestasiController::delete/$1',  ['as' => 'admin.prestasi.delete']);
     $routes->post('prestasi/toggle/(:num)',  'PrestasiController::toggle/$1',  ['as' => 'admin.prestasi.toggle']);
+
+    // Sertifikat & LPJ Proker (Ormawa & Admin)
+    $routes->get('sertifikat',                        'SertifikatController::index',                 ['as' => 'admin.sertifikat.index']);
+    $routes->get('sertifikat/create',                 'SertifikatController::create',                ['as' => 'admin.sertifikat.create']);
+    $routes->post('sertifikat/store',                 'SertifikatController::store',                 ['as' => 'admin.sertifikat.store']);
+    $routes->get('sertifikat/template-excel',         'SertifikatController::downloadTemplateExcel', ['as' => 'admin.sertifikat.template']);
+    $routes->get('sertifikat/settings',               'SertifikatController::settings',              ['as' => 'admin.sertifikat.settings']);
+    $routes->post('sertifikat/settings',              'SertifikatController::saveSettings');
+    $routes->get('sertifikat/(:num)',                 'SertifikatController::show/$1',                ['as' => 'admin.sertifikat.show']);
+    $routes->post('sertifikat/(:num)/approve',        'SertifikatController::approveLpj/$1');
+    $routes->post('sertifikat/(:num)/revision',       'SertifikatController::requestRevision/$1');
+    $routes->post('sertifikat/(:num)/reply',          'SertifikatController::replyRevision/$1');
+    $routes->post('sertifikat/(:num)/upload-excel',   'SertifikatController::uploadExcel/$1');
+    $routes->post('sertifikat/(:num)/generate',       'SertifikatController::generate/$1');
+    $routes->get('sertifikat/(:num)/download/(:num)', 'SertifikatController::downloadOne/$1/$2');
+    $routes->get('sertifikat/(:num)/download-all',    'SertifikatController::downloadAllPdf/$1');
+    $routes->get('sertifikat/(:num)/download-zip',    'SertifikatController::downloadZip/$1');
+    $routes->get('sertifikat/(:num)/file/(:segment)', 'SertifikatController::downloadAttachment/$1/$2');
 
     /*
     |--------------------------------------------------------------------------

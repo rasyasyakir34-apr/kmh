@@ -1,0 +1,397 @@
+<?= $this->extend('layout/admin') ?>
+<?= $this->section('content') ?>
+
+<?php
+  $row        = $row ?? [];
+  $revisions  = $revisions ?? [];
+  $recipients = $recipients ?? [];
+  $isOrmawa   = ! empty($isOrmawa);
+  $isAdmin    = ! empty($isAdmin);
+  $director   = $director ?? ['name' => '', 'nip' => '', 'title' => '', 'has_ttd' => false];
+
+  $id     = (int) ($row['id'] ?? 0);
+  $status = (string) ($row['status'] ?? 'lpj_pending');
+
+  $stepIdx = match ($status) {
+    'lpj_pending', 'revision_needed' => 2,
+    'lpj_approved'                   => 3,
+    'excel_submitted'                => 4,
+    'generated'                      => 5,
+    default                          => 1,
+  };
+
+  $statusBadge = match ($status) {
+    'lpj_pending'     => ['Menunggu Review LPJ Admin', 'bg-amber-50 text-amber-800 border-amber-200'],
+    'revision_needed' => ['Perlu Revisi LPJ', 'bg-rose-50 text-rose-700 border-rose-200'],
+    'lpj_approved'    => ['LPJ Disetujui — Silakan Upload Excel', 'bg-sky-50 text-sky-700 border-sky-200'],
+    'excel_submitted' => ['Daftar Excel Terkirim — Siap Generate Admin', 'bg-indigo-50 text-indigo-700 border-indigo-200'],
+    'generated'       => ['Sertifikat Selesai Digenerate & TTD Digital', 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+    default           => ['Diproses', 'bg-slate-100 text-slate-700 border-slate-200'],
+  };
+?>
+
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+  <div>
+    <div class="flex flex-wrap items-center gap-2 mb-1">
+      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
+        <?= esc(($row['org_type'] ?? 'ORMAWA') . ' • ' . ($row['org_name'] ?? '-')) ?>
+      </span>
+      <span class="px-3 py-0.5 rounded-full text-xs font-semibold border <?= $statusBadge[1] ?>">
+        <?= esc($statusBadge[0]) ?>
+      </span>
+    </div>
+    <h1 class="text-2xl font-bold text-slate-900"><?= esc($row['program_name'] ?? 'Detail Pengajuan') ?></h1>
+  </div>
+
+  <a href="<?= base_url('admin/sertifikat') ?>"
+     class="self-start px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+    ← Kembali ke Daftar
+  </a>
+</div>
+
+<?php if (session('success')): ?>
+  <div class="mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
+    <?= esc(session('success')) ?>
+  </div>
+<?php endif; ?>
+<?php if (session('error')): ?>
+  <div class="mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+    <?= esc(session('error')) ?>
+  </div>
+<?php endif; ?>
+<?php if (session('errors')): ?>
+  <div class="mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+    <ul class="list-disc pl-5 space-y-1">
+      <?php foreach ((array) session('errors') as $e): ?>
+        <li><?= esc($e) ?></li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+<?php endif; ?>
+
+<!-- Stepper Alur Pengajuan -->
+<div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6 shadow-sm">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+    <?php
+      $steps = [
+        1 => '1. Upload LPJ Proker',
+        2 => '2. Review / Revisi Admin',
+        3 => '3. Upload Excel Nama',
+        4 => '4. Generate + TTD Digital',
+      ];
+    ?>
+    <?php foreach ($steps as $n => $label): ?>
+      <?php
+        $done    = $stepIdx > $n;
+        $current = $stepIdx === $n;
+      ?>
+      <div class="p-3 rounded-xl border flex items-center gap-2.5
+                  <?= $done ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold'
+                     : ($current ? 'bg-amber-50 border-amber-300 text-amber-900 font-bold' : 'bg-slate-50 border-slate-200 text-slate-500') ?>">
+        <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0
+                     <?= $done ? 'bg-emerald-600 text-white' : ($current ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-600') ?>">
+          <?= $done ? '✓' : $n ?>
+        </span>
+        <span><?= esc($label) ?></span>
+      </div>
+    <?php endforeach; ?>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6">
+  <!-- Kolom Kiri: Info & Aksi Utama -->
+  <div class="lg:col-span-2 space-y-6">
+
+    <!-- Ringkasan Berkas LPJ & Excel -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900">Informasi Kegiatan &amp; Dokumen</h2>
+      <div class="grid sm:grid-cols-2 gap-4 text-sm">
+        <div>
+          <div class="text-xs text-slate-500">Tanggal Pelaksanaan</div>
+          <div class="font-semibold text-slate-800 mt-0.5">
+            <?= ! empty($row['event_date']) ? esc(date('d M Y', strtotime($row['event_date']))) : '-' ?>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Pengaju</div>
+          <div class="font-semibold text-slate-800 mt-0.5"><?= esc($row['submitter_name'] ?? '-') ?></div>
+        </div>
+      </div>
+
+      <?php if (! empty($row['description'])): ?>
+        <div class="text-sm text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+          <?= nl2br(esc($row['description'])) ?>
+        </div>
+      <?php endif; ?>
+
+      <div class="flex flex-wrap gap-3 pt-1">
+        <?php if (! empty($row['lpj_file_path'])): ?>
+          <a href="<?= base_url("admin/sertifikat/{$id}/file/lpj") ?>"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+            Download File LPJ (<?= esc($row['lpj_original_name'] ?: 'LPJ') ?>)
+          </a>
+        <?php endif; ?>
+
+        <?php if (! empty($row['excel_file_path'])): ?>
+          <a href="<?= base_url("admin/sertifikat/{$id}/file/excel") ?>"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
+            Download File Excel (<?= esc($row['excel_original_name'] ?: 'Excel') ?>)
+          </a>
+        <?php endif; ?>
+      </div>
+    </div>
+
+    <!-- AKSI ADMIN: Review LPJ (ACC Langsung / Revisi Per Bagian) -->
+    <?php if ($isAdmin && in_array($status, ['lpj_pending', 'revision_needed'], true)): ?>
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <h2 class="text-lg font-bold text-slate-900">Tindakan Verifikasi Admin</h2>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <!-- Form ACC Langsung -->
+          <form method="post" action="<?= base_url("admin/sertifikat/{$id}/approve") ?>"
+                class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+            <?= csrf_field() ?>
+            <div class="font-bold text-emerald-900 text-sm">ACC Langsung LPJ</div>
+            <p class="text-xs text-emerald-800">Setujui LPJ agar Ormawa dapat lanjut mengirim Excel nama penerima sertifikat.</p>
+            <textarea name="admin_notes" rows="2" placeholder="Catatan persetujuan (opsional)..."
+                      class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            <button type="submit"
+                    class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              ✓ ACC Langsung LPJ
+            </button>
+          </form>
+
+          <!-- Form Kirim Revisi -->
+          <form method="post" action="<?= base_url("admin/sertifikat/{$id}/revision") ?>"
+                class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3">
+            <?= csrf_field() ?>
+            <div class="font-bold text-rose-900 text-sm">Minta Revisi LPJ</div>
+            <div>
+              <label class="block text-[11px] font-semibold text-rose-900 mb-1">Bagian yang Direvisi <span class="text-rose-600">*</span></label>
+              <input type="text" name="revision_section" required placeholder="Contoh: BAB III Anggaran / Lampiran Dokumentasi"
+                     value="<?= esc(old('revision_section')) ?>"
+                     class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-xs outline-none focus:ring-2 focus:ring-rose-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-rose-900 mb-1">Catatan Revisi Detail <span class="text-rose-600">*</span></label>
+              <textarea name="admin_notes" rows="2" required placeholder="Jelaskan bagian mana saja yang perlu diperbaiki..."
+                        class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-xs outline-none focus:ring-2 focus:ring-rose-500"><?= esc(old('admin_notes')) ?></textarea>
+            </div>
+            <button type="submit"
+                    class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+              Kirim Catatan Revisi ke Ormawa
+            </button>
+          </form>
+        </div>
+      </div>
+    <?php endif; ?>
+
+    <!-- AKSI ORMAWA: Balas Revisi & Upload Ulang LPJ -->
+    <?php if ($status === 'revision_needed' && ($isOrmawa || $isAdmin)): ?>
+      <div class="bg-rose-50 rounded-2xl border border-rose-200 p-6 shadow-sm space-y-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-700">Catatan Revisi dari Admin</div>
+          <?php if (! empty($row['revision_section'])): ?>
+            <div class="text-sm font-bold text-rose-900 mt-1">Bagian: <?= esc($row['revision_section']) ?></div>
+          <?php endif; ?>
+          <p class="text-sm text-rose-800 mt-1"><?= nl2br(esc($row['admin_notes'] ?? '')) ?></p>
+        </div>
+
+        <form method="post" action="<?= base_url("admin/sertifikat/{$id}/reply") ?>" enctype="multipart/form-data"
+              class="bg-white rounded-xl border border-rose-200 p-4 space-y-3">
+          <?= csrf_field() ?>
+          <div class="font-bold text-slate-900 text-sm">Balas Revisi &amp; Kirim LPJ Perbaikan</div>
+          <textarea name="reply_message" rows="3" required placeholder="Jelaskan bagian yang sudah Anda perbaiki..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-blue-500"><?= esc(old('reply_message')) ?></textarea>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Upload File LPJ Hasil Revisi (PDF/DOC/DOCX)</label>
+            <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
+                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
+          </div>
+          <button type="submit"
+                  class="px-5 py-2.5 rounded-xl bg-polsri text-white text-xs font-bold hover:opacity-95 transition">
+            Kirim Balasan Revisi ke Admin
+          </button>
+        </form>
+      </div>
+    <?php endif; ?>
+
+    <!-- AKSI ORMAWA: Upload Excel Daftar Nama Sertifikat setelah LPJ ACC -->
+    <?php if (in_array($status, ['lpj_approved', 'excel_submitted'], true)): ?>
+      <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Upload Excel Daftar Nama Sertifikat</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              LPJ sudah disetujui! Unggah file <strong>.xlsx</strong> atau <strong>.csv</strong> berisi kolom: <em>Nama Lengkap, Sebagai / Peran, NIM / Instansi</em>.
+            </p>
+          </div>
+          <a href="<?= base_url('admin/sertifikat/template-excel') ?>"
+             class="self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-sky-300 text-sky-800 hover:bg-sky-100 text-xs font-bold transition">
+            ↓ Download Template Excel (.xlsx)
+          </a>
+        </div>
+
+        <form method="post" action="<?= base_url("admin/sertifikat/{$id}/upload-excel") ?>" enctype="multipart/form-data"
+              class="bg-white rounded-xl border border-sky-200 p-4 space-y-3">
+          <?= csrf_field() ?>
+          <input type="file" name="excel_file" accept=".xlsx,.csv" required
+                 class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white border border-slate-200 rounded-xl p-1.5">
+          <button type="submit"
+                  class="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
+            <?= $status === 'excel_submitted' ? 'Perbarui File Excel Daftar Nama' : 'Ajukan Daftar Nama Excel ke Admin' ?>
+          </button>
+        </form>
+      </div>
+    <?php endif; ?>
+
+    <!-- AKSI ADMIN: Tombol Generate Sertifikat + Validasi PIN Keamanan -->
+    <?php if ($isAdmin && in_array($status, ['excel_submitted', 'generated'], true)): ?>
+      <div class="bg-indigo-50/80 rounded-2xl border border-indigo-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Generate Sertifikat Otomatis (Dompdf + TTD Digital)</h2>
+            <p class="text-xs text-slate-600 mt-1">
+              Masukkan <strong>Sandi PIN Keamanan Admin</strong> untuk menandatangani secara digital atas nama
+              <strong><?= esc($director['name']) ?></strong><?= ! empty($director['nip']) ? ' (NIP ' . esc($director['nip']) . ')' : '' ?>
+              <?= ! empty($director['has_ttd']) ? '— gambar TTD tersedia.' : '— <a href="' . base_url('admin/sertifikat/settings') . '" class="underline text-indigo-700">unggah gambar TTD di Pengaturan</a>.' ?>
+            </p>
+          </div>
+        </div>
+
+        <form method="post" action="<?= base_url("admin/sertifikat/{$id}/generate") ?>"
+              class="bg-white rounded-xl border border-indigo-200 p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+          <?= csrf_field() ?>
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sandi PIN Keamanan Admin <span class="text-rose-500">*</span></label>
+            <input type="password" name="security_pin" required autocomplete="off"
+                   placeholder="Masukkan PIN keamanan admin (default awal: 123456)"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <button type="submit"
+                  class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition shrink-0">
+            <?= $status === 'generated' ? 'Generate Ulang Sertifikat' : 'Generate Sertifikat Sekarang' ?>
+          </button>
+        </form>
+      </div>
+    <?php endif; ?>
+
+    <!-- DAFTAR PENERIMA & DOWNLOAD SERTIFIKAT PDF -->
+    <?php if (! empty($recipients)): ?>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Daftar Penerima Sertifikat (<?= count($recipients) ?> Orang)</h2>
+            <?php if ($status === 'generated'): ?>
+              <p class="text-xs text-emerald-700 mt-0.5">Ditandatangani digital oleh <?= esc($row['director_name'] ?: $director['name']) ?> pada <?= esc(date('d M Y H:i', strtotime((string) $row['signed_at']))) ?></p>
+            <?php endif; ?>
+          </div>
+
+          <?php if ($status === 'generated'): ?>
+            <div class="flex flex-wrap gap-2">
+              <a href="<?= base_url("admin/sertifikat/{$id}/download-all") ?>"
+                 class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Download Semua (1 PDF)
+              </a>
+              <a href="<?= base_url("admin/sertifikat/{$id}/download-zip") ?>"
+                 class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Download Semua (.ZIP)
+              </a>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">No</th>
+                <th class="px-4 py-3">Nama Penerima</th>
+                <th class="px-4 py-3">Sebagai / Peran</th>
+                <th class="px-4 py-3">No. Sertifikat &amp; Kode QR</th>
+                <th class="px-4 py-3 text-right">PDF</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <?php foreach ($recipients as $idx => $rec): ?>
+                <tr>
+                  <td class="px-4 py-3 text-slate-500"><?= $idx + 1 ?></td>
+                  <td class="px-4 py-3">
+                    <div class="font-semibold text-slate-900"><?= esc($rec['recipient_name']) ?></div>
+                    <?php if (! empty($rec['identifier_no'])): ?>
+                      <div class="text-xs text-slate-500"><?= esc($rec['identifier_no']) ?></div>
+                    <?php endif; ?>
+                  </td>
+                  <td class="px-4 py-3 text-slate-700"><?= esc($rec['role_label']) ?></td>
+                  <td class="px-4 py-3">
+                    <?php if ($status === 'generated'): ?>
+                      <div class="text-xs font-semibold text-slate-800"><?= esc($rec['certificate_no']) ?></div>
+                      <a href="<?= base_url('sertifikat/cek/' . esc($rec['verification_code'])) ?>" target="_blank"
+                         class="text-[11px] text-sky-700 hover:underline font-mono">
+                        <?= esc($rec['verification_code']) ?> ↗
+                      </a>
+                    <?php else: ?>
+                      <span class="text-xs text-slate-400">Menunggu generate admin</span>
+                    <?php endif; ?>
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <?php if ($status === 'generated'): ?>
+                      <a href="<?= base_url("admin/sertifikat/{$id}/download/" . (int) $rec['id']) ?>"
+                         class="inline-flex items-center px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                        PDF
+                      </a>
+                    <?php else: ?>
+                      <span class="text-xs text-slate-400">-</span>
+                    <?php endif; ?>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <?php endif; ?>
+  </div>
+
+  <!-- Kolom Kanan: Riwayat Revisi & Balasan -->
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <h2 class="text-base font-bold text-slate-900 mb-4">Riwayat Review &amp; Balasan Revisi</h2>
+
+      <?php if (empty($revisions)): ?>
+        <p class="text-xs text-slate-500">Belum ada aktivitas tercatat.</p>
+      <?php else: ?>
+        <div class="space-y-4">
+          <?php foreach ($revisions as $rev): ?>
+            <?php
+              $isAdminMsg = in_array($rev['sender_role'], ['admin', 'wadir'], true);
+            ?>
+            <div class="p-3.5 rounded-xl border <?= $isAdminMsg ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/50 border-amber-200' ?>">
+              <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
+                <span class="font-bold <?= $isAdminMsg ? 'text-slate-900' : 'text-amber-900' ?>">
+                  <?= esc($rev['sender_name'] ?: ($isAdminMsg ? 'Admin' : 'Ormawa')) ?>
+                  (<?= esc($isAdminMsg ? 'Admin' : 'Ormawa') ?>)
+                </span>
+                <span class="text-slate-400"><?= ! empty($rev['created_at']) ? esc(date('d/m H:i', strtotime($rev['created_at']))) : '' ?></span>
+              </div>
+              <?php if (! empty($rev['section_note'])): ?>
+                <div class="text-xs font-semibold text-slate-700 mb-1">Bagian: <?= esc($rev['section_note']) ?></div>
+              <?php endif; ?>
+              <?php if (! empty($rev['message'])): ?>
+                <p class="text-xs text-slate-600 leading-relaxed"><?= nl2br(esc($rev['message'])) ?></p>
+              <?php endif; ?>
+              <?php if (! empty($rev['attachment_path'])): ?>
+                <a href="<?= base_url("admin/sertifikat/{$id}/file/rev?rev_id=" . (int) $rev['id']) ?>"
+                   class="inline-block mt-2 text-[11px] font-semibold text-sky-700 hover:underline">
+                  ↓ <?= esc($rev['attachment_name'] ?: 'Lampiran') ?>
+                </a>
+              <?php endif; ?>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </div>
+  </div>
+</div>
+
+<?= $this->endSection() ?>

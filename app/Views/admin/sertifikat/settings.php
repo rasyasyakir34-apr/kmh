@@ -1,0 +1,115 @@
+<?= $this->extend('layout/admin') ?>
+<?= $this->section('content') ?>
+
+<?php
+  $sec          = $sec ?? [];
+  $ttdDataUri   = $ttdDataUri ?? '';
+  $isDefaultPin = !empty($isDefaultPin);
+?>
+
+<div class="flex items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">Pengaturan TTD Digital Direktur &amp; PIN Admin</h1>
+    <p class="text-sm text-slate-500 mt-1">Atur data penandatangan resmi dan sandi PIN keamanan sebelum generate sertifikat.</p>
+  </div>
+  <a href="<?= base_url('admin/sertifikat') ?>"
+     class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+    ← Kembali
+  </a>
+</div>
+
+<?php if (session('success')): ?>
+  <div class="mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
+    <?= esc(session('success')) ?>
+  </div>
+<?php endif; ?>
+<?php if (session('error')): ?>
+  <div class="mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+    <?= esc(session('error')) ?>
+  </div>
+<?php endif; ?>
+<?php if (session('errors')): ?>
+  <div class="mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+    <ul class="list-disc pl-5 space-y-1">
+      <?php foreach ((array) session('errors') as $e): ?>
+        <li><?= esc($e) ?></li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+<?php endif; ?>
+
+<?php if ($isDefaultPin): ?>
+  <div class="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+    <strong>Keamanan PIN:</strong> Saat ini sistem masih menggunakan PIN awal default <code class="px-1.5 py-0.5 rounded bg-amber-100 font-bold">123456</code>. Disarankan mengganti ke PIN pribadi Anda di bawah ini.
+  </div>
+<?php endif; ?>
+
+<form method="post" action="<?= base_url('admin/sertifikat/settings') ?>" enctype="multipart/form-data"
+      class="max-w-3xl space-y-6">
+  <?= csrf_field() ?>
+
+  <!-- Data Direktur & TTD Digital -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">1. Identitas &amp; Tanda Tangan Digital Direktur</h2>
+
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap &amp; Gelar Direktur <span class="text-rose-500">*</span></label>
+      <input type="text" name="director_name" value="<?= esc(old('director_name', $sec['director_name'] ?? '')) ?>" required
+             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1">NIP Direktur</label>
+        <input type="text" name="director_nip" value="<?= esc(old('director_nip', $sec['director_nip'] ?? '')) ?>"
+               placeholder="Contoh: 196801011995031001"
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Jabatan Penandatangan <span class="text-rose-500">*</span></label>
+        <input type="text" name="director_title" value="<?= esc(old('director_title', $sec['director_title'] ?? 'Direktur Politeknik Negeri Sriwijaya')) ?>" required
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Gambar Tanda Tangan Direktur (PNG transparan disarankan)</label>
+      <?php if ($ttdDataUri !== ''): ?>
+        <div class="mb-3 p-3 rounded-xl border border-slate-200 bg-slate-50 inline-block">
+          <img src="<?= $ttdDataUri ?>" alt="TTD Direktur" class="h-20 object-contain">
+        </div>
+      <?php endif; ?>
+      <input type="file" name="ttd_image" accept="image/png,image/jpeg,image/webp"
+             class="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1.5">
+      <p class="mt-1 text-xs text-slate-500">Setiap sertifikat juga otomatis menyertakan segel TTD Digital HMAC-SHA256 dan QR Verifikasi keaslian.</p>
+    </div>
+  </div>
+
+  <!-- Ubah PIN Keamanan Admin -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">2. Sandi PIN Keamanan Tombol Generate</h2>
+    <p class="text-xs text-slate-500">Kosongkan kedua kolom di bawah jika tidak ingin mengubah PIN saat ini.</p>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1">PIN Lama</label>
+        <input type="password" name="old_pin" autocomplete="off" placeholder="Masukkan PIN saat ini"
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1">PIN Baru (4-16 karakter)</label>
+        <input type="password" name="new_pin" minlength="4" maxlength="16" autocomplete="new-password" placeholder="Masukkan PIN baru"
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <button type="submit"
+            class="px-6 py-2.5 rounded-xl bg-polsri text-white text-sm font-semibold hover:opacity-95 transition shadow-sm">
+      Simpan Pengaturan Keamanan
+    </button>
+  </div>
+</form>
+
+<?= $this->endSection() ?>

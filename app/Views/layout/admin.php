@@ -69,6 +69,7 @@
       'carousel' => '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14"/></svg>',
       'settings' => '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.7l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.7-.3 1.6 1.6 0 0 0-1 1.5V22a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.7.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 4.6 15a1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.7l-.1-.1A2 2 0 1 1 7 4.4l.1.1A1.6 1.6 0 0 0 9 4.6 1.6 1.6 0 0 0 10.5 3V3a2 2 0 1 1 4 0v.1A1.6 1.6 0 0 0 15 4.6a1.6 1.6 0 0 0 1.7-.3l.1-.1A2 2 0 1 1 20 7l-.1.1A1.6 1.6 0 0 0 19.4 9c0 .6.3 1.2.9 1.5H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
       'users' => '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      'sertifikat' => '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 8h10M7 12h6"/><circle cx="17" cy="14" r="3"/><path d="M15.5 16.5L15 21l2-1 2 1-.5-4.5"/></svg>',
       default => '<span class="w-5 h-5 inline-block"></span>'
     };
   };
@@ -87,6 +88,7 @@
           ['key'=>'organisasi','label'=>'Profil Organisasi','url'=>$orgEditUrl,'icon'=>'organisasi'],
           ['key'=>'sections','label'=>'Struktur & Divisi','url'=>$orgSecUrl,'icon'=>'sections'],
           ['key'=>'posts','label'=>'Artikel Kegiatan','url'=>base_url('admin/posts'),'icon'=>'posts'],
+          ['key'=>'sertifikat','label'=>'Pengajuan Sertifikat','url'=>base_url('admin/sertifikat'),'icon'=>'sertifikat'],
       ];
   } else {
       $adminMenus = [
@@ -106,6 +108,7 @@
           ['key'=>'organisasi','label'=>'Organisasi Mahasiswa','url'=>base_url('admin/organisasi'),'icon'=>'organisasi'],
 
           ['key'=>'downloads','label'=>'Dokumen & Unduhan','url'=>base_url('admin/downloads'),'icon'=>'downloads'],
+          ['key'=>'sertifikat','label'=>'Sertifikat & LPJ','url'=>base_url('admin/sertifikat'),'icon'=>'sertifikat'],
           ['key'=>'prestasi','label'=>'Prestasi Mahasiswa','url'=>base_url('admin/prestasi'),'icon'=>'prestasi'],
           ['key'=>'galeri','label'=>'Galeri','url'=>base_url('admin/galeri'),'icon'=>'galeri'],
           // ['key'=>'carousel','label'=>'Carousel Beranda','url'=>base_url('admin/carousel'),'icon'=>'carousel'],
