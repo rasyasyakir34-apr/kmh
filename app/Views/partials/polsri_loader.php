@@ -17,12 +17,22 @@
     transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
                 visibility 0.42s ease;
+    /* Fallback CSS murni agar layar tidak pernah terkunci bila JS lambat atau gagal */
+    animation: polsriLoaderFailSafe 0.35s ease 1.8s forwards;
+  }
+  @keyframes polsriLoaderFailSafe {
+    to {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
   }
   #polsriLoader.is-hidden {
     opacity: 0;
     transform: scale(1.025);
     visibility: hidden;
     pointer-events: none;
+    animation: none;
   }
   .polsri-loader-ring-wrap {
     position: relative;
@@ -94,13 +104,17 @@
   }
 </style>
 
+<noscript><style>#polsriLoader{display:none!important;}</style></noscript>
+
 <div id="polsriLoader" role="status" aria-live="polite" aria-label="Memuat halaman">
   <div class="polsri-loader-ring-wrap">
-    <div class="polsri-loader-ring"></div>
-    <div class="polsri-loader-ring-inner"></div>
+    <div class="polsri-loader-ring" aria-hidden="true"></div>
+    <div class="polsri-loader-ring-inner" aria-hidden="true"></div>
     <img
       src="<?= base_url('img/logo-polsri.png') ?>"
-      alt="Logo Polsri"
+      alt="Logo Politeknik Negeri Sriwijaya"
+      width="54"
+      height="54"
       class="polsri-loader-logo"
       onerror="this.style.display='none'"
     >
@@ -117,6 +131,7 @@
 
     window.showPolsriLoader = function (text) {
       if (loaderText && text) loaderText.textContent = text;
+      loader.style.animation = 'none';
       loader.classList.remove('is-hidden');
     };
 
@@ -127,14 +142,15 @@
       }
     };
 
-    // Hide on initial load (with safety fallback so slow assets never block UI)
-    window.addEventListener('load', function () {
-      setTimeout(window.hidePolsriLoader, 150);
-    });
-    if (document.readyState === 'complete') {
-      setTimeout(window.hidePolsriLoader, 150);
+    // Segera sembunyikan saat DOM siap agar aset eksternal lambat tidak menahan tampilan halaman
+    if (document.readyState !== 'loading') {
+      setTimeout(window.hidePolsriLoader, 80);
     } else {
-      setTimeout(window.hidePolsriLoader, 2200);
+      document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(window.hidePolsriLoader, 80);
+      });
+      window.addEventListener('load', window.hidePolsriLoader);
+      setTimeout(window.hidePolsriLoader, 1500);
     }
 
     // Always restore cleanly on browser Back/Forward navigation

@@ -25,10 +25,11 @@ class DownloadsController extends BaseController
             ->findAll();
 
         return view('download/index', [
-            'title'     => 'Dokumen & Unduhan',
-            'pageTitle' => 'Dokumen & Unduhan',
-            'activeNav' => 'download',
-            'rows'      => $rows,
+            'title'           => 'Dokumen & Unduhan Resmi – Kemahasiswaan Polsri',
+            'metaDescription' => 'Unduh formulir, pedoman, dan arsip dokumen resmi Layanan Kemahasiswaan Politeknik Negeri Sriwijaya.',
+            'pageTitle'       => 'Dokumen & Unduhan',
+            'activeNav'       => 'download',
+            'rows'            => $rows,
         ]);
     }
 
@@ -48,10 +49,11 @@ class DownloadsController extends BaseController
         }
 
         return view('download/show', [
-            'title'     => $row['title'] ?? 'Dokumen',
-            'pageTitle' => 'Detail Dokumen',
-            'activeNav' => 'download',
-            'row'       => $row,
+            'title'           => ($row['title'] ?? 'Dokumen') . ' – Arsip Kemahasiswaan Polsri',
+            'metaDescription' => safe_excerpt($row['description'] ?? '', null, 'Detail dan unduhan berkas resmi Kemahasiswaan Politeknik Negeri Sriwijaya.'),
+            'pageTitle'       => 'Detail Dokumen',
+            'activeNav'       => 'download',
+            'row'             => $row,
         ]);
     }
 

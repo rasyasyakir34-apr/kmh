@@ -497,8 +497,14 @@ class Home extends BaseController
 
             $archiveLabel = $archive['label'] ?? null;
             $titleBase = $q
-                ? 'Hasil Pencarian: ' . $q
-                : ($archiveLabel ? ('Arsip ' . $archiveLabel) : 'Artikel Terbaru');
+                ? 'Hasil Pencarian: ' . $q . ' – Kemahasiswaan Polsri'
+                : ($archiveLabel ? ('Arsip ' . $archiveLabel . ' – Kemahasiswaan Polsri') : 'Kemahasiswaan Polsri – Portal Layanan Mahasiswa Politeknik Negeri Sriwijaya');
+
+            $metaDesc = $q
+                ? 'Hasil pencarian informasi kemahasiswaan untuk "' . $q . '" di Portal Layanan Kemahasiswaan Politeknik Negeri Sriwijaya.'
+                : ($archiveLabel
+                    ? 'Arsip berita dan kegiatan Kemahasiswaan Politeknik Negeri Sriwijaya edisi ' . $archiveLabel . '.'
+                    : 'Portal resmi Layanan Kemahasiswaan Politeknik Negeri Sriwijaya: informasi beasiswa, prestasi mahasiswa, organisasi (Ormawa), agenda, dan arsip dokumen.');
 
             /* =========== Galeri =========== */
             $galleriesKey = $this->safeCacheKey('home_galleries_v2', ['limit' => 6]);
@@ -520,6 +526,8 @@ class Home extends BaseController
             // ✅ Shell data (tanpa posts paginate + tanpa pager object)
             $shell = [
                 'title'              => $titleBase,
+                'metaDescription'    => $metaDesc,
+                'activeNav'          => 'home',
 
                 'featured'           => $featured,
                 'latestPosts'        => $latestPosts,
@@ -582,11 +590,16 @@ class Home extends BaseController
         $data['pager'] = $postModel->pager;
 
         // safety defaults
-        $data['siteLogo']  = $data['siteLogo'] ?? 'img/logo-polsri.png';
-        $data['siteName']  = $data['siteName'] ?? 'POLSRI Blog';
-        $data['documents'] = $data['documents'] ?? [];
-        $data['events']    = $data['events'] ?? [];
-        $data['carousel']  = $data['carousel'] ?? [];
+        $data['siteLogo']        = $data['siteLogo'] ?? 'img/logo-polsri.png';
+        $data['siteName']        = $data['siteName'] ?? 'POLSRI Blog';
+        $data['documents']       = $data['documents'] ?? [];
+        $data['events']          = $data['events'] ?? [];
+        $data['carousel']        = $data['carousel'] ?? [];
+        $data['activeNav']       = 'home';
+        if (empty($q) && empty($archiveQ)) {
+            $data['title'] = 'Kemahasiswaan Polsri – Portal Layanan Mahasiswa Politeknik Negeri Sriwijaya';
+        }
+        $data['metaDescription'] = $data['metaDescription'] ?? 'Portal resmi Layanan Kemahasiswaan Politeknik Negeri Sriwijaya: informasi beasiswa, prestasi mahasiswa, organisasi (Ormawa), agenda, dan arsip dokumen.';
 
         return view('public/home_polsri', $data);
     }
@@ -766,12 +779,13 @@ class Home extends BaseController
         }
 
         return view('public/post', [
-            'title'       => $post['title'] ?? 'Detail',
-            'post'        => $post,
-            'breadcrumbs' => $breadcrumbs,
-            'recent'      => $recent,
-            'siteLogo'    => 'img/logo-polsri.png',
-            'siteName'    => 'POLSRI Blog',
+            'title'           => format_title_case($post['title'] ?? 'Detail') . ' – Kemahasiswaan Polsri',
+            'metaDescription' => safe_excerpt($post['excerpt'] ?? '', $post['content'] ?? '', 'Berita dan dokumentasi resmi Layanan Kemahasiswaan Politeknik Negeri Sriwijaya.'),
+            'post'            => $post,
+            'breadcrumbs'     => $breadcrumbs,
+            'recent'          => $recent,
+            'siteLogo'        => 'img/logo-polsri.png',
+            'siteName'        => 'POLSRI Blog',
         ]);
     }
 
@@ -804,11 +818,12 @@ class Home extends BaseController
         }
 
         return view('public/beasiswa', [
-            'title'     => 'Beasiswa',
-            'items'     => $items,
-            'siteLogo'  => 'img/logo-polsri.png',
-            'siteName'  => 'POLSRI Blog',
-            'activeNav' => 'beasiswa',
+            'title'           => 'Beasiswa & Bantuan Pendidikan – Kemahasiswaan Polsri',
+            'metaDescription' => 'Informasi resmi program beasiswa internal, KIP Kuliah, dan mitra industri bagi mahasiswa Politeknik Negeri Sriwijaya.',
+            'items'           => $items,
+            'siteLogo'        => 'img/logo-polsri.png',
+            'siteName'        => 'POLSRI Blog',
+            'activeNav'       => 'beasiswa',
         ]);
     }
 
@@ -831,11 +846,12 @@ class Home extends BaseController
         }
 
         return view('public/galeri', [
-            'title'     => 'Galeri',
-            'items'     => $rows,
-            'siteLogo'  => 'img/logo-polsri.png',
-            'siteName'  => 'POLSRI Blog',
-            'activeNav' => 'galeri',
+            'title'           => 'Galeri Dokumentasi Mahasiswa – Kemahasiswaan Polsri',
+            'metaDescription' => 'Galeri foto dan dokumentasi resmi kegiatan, prestasi, serta aktivitas organisasi mahasiswa Politeknik Negeri Sriwijaya.',
+            'items'           => $rows,
+            'siteLogo'        => 'img/logo-polsri.png',
+            'siteName'        => 'POLSRI Blog',
+            'activeNav'       => 'galeri',
         ]);
     }
 
@@ -866,11 +882,12 @@ class Home extends BaseController
         }
 
         return view('public/kreativitas', [
-            'title'     => 'Program Kreativitas Mahasiswa',
-            'items'     => $items,
-            'siteLogo'  => 'img/logo-polsri.png',
-            'siteName'  => 'POLSRI Blog',
-            'activeNav' => 'kreativitas',
+            'title'           => 'Program Kreativitas Mahasiswa – Kemahasiswaan Polsri',
+            'metaDescription' => 'Informasi pembinaan, pengajuan proposal, dan inovasi Program Kreativitas Mahasiswa (PKM) Politeknik Negeri Sriwijaya.',
+            'items'           => $items,
+            'siteLogo'        => 'img/logo-polsri.png',
+            'siteName'        => 'POLSRI Blog',
+            'activeNav'       => 'kreativitas',
         ]);
     }
 
@@ -901,11 +918,12 @@ class Home extends BaseController
         }
 
         return view('public/pengabdian', [
-            'title'     => 'Pengabdian Masyarakat',
-            'items'     => $items,
-            'siteLogo'  => 'img/logo-polsri.png',
-            'siteName'  => 'POLSRI Blog',
-            'activeNav' => 'pengabdian',
+            'title'           => 'Pengabdian Masyarakat Mahasiswa – Kemahasiswaan Polsri',
+            'metaDescription' => 'Dokumentasi dan program pengabdian masyarakat, desa binaan, serta bakti sosial mahasiswa Politeknik Negeri Sriwijaya.',
+            'items'           => $items,
+            'siteLogo'        => 'img/logo-polsri.png',
+            'siteName'        => 'POLSRI Blog',
+            'activeNav'       => 'pengabdian',
         ]);
     }
 
@@ -920,9 +938,10 @@ class Home extends BaseController
             ->findAll(100);
 
         return view('public/agenda', [
-            'title'     => 'Agenda & Event',
-            'events'    => $events,
-            'activeNav' => 'agenda',
+            'title'           => 'Agenda & Event Kemahasiswaan – Kemahasiswaan Polsri',
+            'metaDescription' => 'Jadwal agenda, seminar, perlombaan, dan kegiatan kemahasiswaan terbaru di Politeknik Negeri Sriwijaya.',
+            'events'          => $events,
+            'activeNav'       => 'agenda',
         ]);
     }
 
@@ -954,11 +973,12 @@ class Home extends BaseController
         }
 
         return view('public/umum', [
-            'title'     => 'Artikel Umum',
-            'items'     => $items,
-            'siteLogo'  => 'img/logo-polsri.png',
-            'siteName'  => 'POLSRI Blog',
-            'activeNav' => 'umum',
+            'title'           => 'Berita & Artikel Umum – Kemahasiswaan Polsri',
+            'metaDescription' => 'Kabar kampus, pengumuman resmi, dan artikel umum seputar kegiatan kemahasiswaan Politeknik Negeri Sriwijaya.',
+            'items'           => $items,
+            'siteLogo'        => 'img/logo-polsri.png',
+            'siteName'        => 'POLSRI Blog',
+            'activeNav'       => 'umum',
         ]);
     }
 }

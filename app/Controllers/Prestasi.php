@@ -101,9 +101,10 @@ class Prestasi extends BaseController
         }
 
         return view('public/prestasi/index', [
-            'title'     => 'Prestasi Mahasiswa',
-            'rows'      => $rows,
-            'activeNav' => 'prestasi'
+            'title'           => 'Direktori Prestasi Mahasiswa – Kemahasiswaan Polsri',
+            'metaDescription' => 'Rekam jejak prestasi akademik, lomba tingkat regional, nasional, dan internasional mahasiswa Politeknik Negeri Sriwijaya.',
+            'rows'            => $rows,
+            'activeNav'       => 'prestasi'
         ]);
     }
 
@@ -148,10 +149,11 @@ class Prestasi extends BaseController
         }
 
         return view('public/prestasi/show', [
-            'title'     => $row['title'],
-            'row'       => $row,
-            'related'   => $related,
-            'activeNav' => 'prestasi'
+            'title'           => format_title_case($row['title']) . ' – Prestasi Polsri',
+            'metaDescription' => safe_excerpt($row['excerpt'] ?? '', $row['content'] ?? '', 'Dokumentasi prestasi mahasiswa Politeknik Negeri Sriwijaya.'),
+            'row'             => $row,
+            'related'         => $related,
+            'activeNav'       => 'prestasi'
         ]);
     }
 }

@@ -151,15 +151,15 @@ bg-surface">
 <div class="max-w-7xl mx-auto px-margin pt-space-lg">
 <div class="flex items-center gap-space-xs 
 overflow-x-auto pb-space-sm scrollbar-none" role="tablist">
-<button class="filter-btn px-space-md py-space-sm 
+<button type="button" class="filter-btn min-h-[44px] px-space-md py-space-sm 
 font-label-lg text-label-lg rounded-full bg-primary-container text-on-primary-container font-bold shadow-sm 
 whitespace-nowrap transition-all flex items-center gap-space-xs" onclick="filterGallery('all', this)">
 <span 
 class="material-symbols-outlined text-[18px]">apps</span>
           Semua Kegiatan
         </button>
-<button 
-class="filter-btn px-space-md py-space-sm font-label-lg text-label-lg rounded-full bg-surface-container-lowest 
+<button type="button"
+class="filter-btn min-h-[44px] px-space-md py-space-sm font-label-lg text-label-lg rounded-full bg-surface-container-lowest 
 text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-semibold whitespace-nowrap 
 transition-all flex items-center gap-space-xs" onclick="filterGallery('prestasi', this)">
 <span 
@@ -167,7 +167,7 @@ class="material-symbols-outlined text-[18px]">emoji_events</span>
           Prestasi &amp; Kompetisi
         
 </button>
-<button class="filter-btn px-space-md py-space-sm font-label-lg text-label-lg rounded-full 
+<button type="button" class="filter-btn min-h-[44px] px-space-md py-space-sm font-label-lg text-label-lg rounded-full 
 bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-semibold 
 whitespace-nowrap transition-all flex items-center gap-space-xs" onclick="filterGallery('ormawa', this)">
 <span 
@@ -175,7 +175,7 @@ class="material-symbols-outlined text-[18px]">groups</span>
           Organisasi &amp; UKM
         
 </button>
-<button class="filter-btn px-space-md py-space-sm font-label-lg text-label-lg rounded-full 
+<button type="button" class="filter-btn min-h-[44px] px-space-md py-space-sm font-label-lg text-label-lg rounded-full 
 bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-semibold 
 whitespace-nowrap transition-all flex items-center gap-space-xs" onclick="filterGallery('seminar', this)">
 <span 
@@ -183,7 +183,7 @@ class="material-symbols-outlined text-[18px]">school</span>
           Seminar &amp; Kuliah Umum
         
 </button>
-<button class="filter-btn px-space-md py-space-sm font-label-lg text-label-lg rounded-full 
+<button type="button" class="filter-btn min-h-[44px] px-space-md py-space-sm font-label-lg text-label-lg rounded-full 
 bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-semibold 
 whitespace-nowrap transition-all flex items-center gap-space-xs" onclick="filterGallery('kampus', this)">
 <span 
@@ -232,7 +232,10 @@ class="material-symbols-outlined text-[18px]">flag</span>
               <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                    src="<?= esc($imgSrc) ?>"
                    alt="<?= esc($title) ?>"
-                   loading="lazy" />
+                   width="600"
+                   height="750"
+                   loading="lazy"
+                   decoding="async" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-85 group-hover:opacity-95 transition-opacity"></div>
               
               <div class="absolute top-3 left-3">
@@ -296,8 +299,8 @@ dokumentasi kemahasiswaan
 justify-center p-space-md" id="preview-modal">
 <div class="bg-surface-container-lowest rounded-2xl max-w-2xl 
 w-full p-space-xl shadow-2xl relative animate-in fade-in zoom-in duration-200">
-<button aria-label="Tutup Detail" 
-class="absolute top-4 right-4 w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high flex 
+<button type="button" aria-label="Tutup Detail" 
+class="absolute top-4 right-4 w-11 h-11 rounded-full bg-surface-container hover:bg-surface-container-high flex 
 items-center justify-center text-on-surface transition-colors" onclick="closeModal()">
 <span 
 class="material-symbols-outlined text-[20px]">close</span>

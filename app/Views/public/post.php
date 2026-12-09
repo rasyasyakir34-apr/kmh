@@ -23,15 +23,7 @@
 
 <?php
 $asset = function (string $path): string {
-    $p = ltrim($path, '/');
-    if ($p === '') return '';
-    if (str_starts_with($p, 'http://') || str_starts_with($p, 'https://')) return $p;
-    $root = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR;
-    $abs1 = $root . $p;
-    $abs2 = $root . 'public' . DIRECTORY_SEPARATOR . $p;
-    if (is_file($abs1)) return base_url($p);
-    if (is_file($abs2)) return base_url('public/'.$p);
-    return base_url($p);
+    return resolve_media_url($path);
 };
 
 $fmtDate = function($ts){
@@ -55,15 +47,15 @@ $readMinutes = function ($html) {
     return max(1, (int)ceil($words / 200));
 };
 
-$title    = $post['title'] ?? 'Dokumentasi & Berita Kemahasiswaan';
+$title    = format_title_case($post['title'] ?? 'Dokumentasi & Berita Kemahasiswaan');
 $slug     = $post['slug'] ?? '';
-$cover    = !empty($post['cover_image']) ? $asset($post['cover_image']) : null;
-$date     = $fmtDate($post['published_at'] ?? $post['created_at'] ?? 'now');
+$cover    = !empty($post['cover_image']) ? $asset($post['cover_image']) : '';
+$date     = $fmtDate($post['published_at'] ?? $post['created_at'] ?? '') ?: '-';
 $catName  = $post['category_name'] ?? 'Dokumentasi Kegiatan';
 $catSlug  = $post['category_slug'] ?? 'organisasi-kegiatan';
-$author   = $post['author_name'] ?? 'Humas & Kemahasiswaan Polsri';
-$views    = !empty($post['views']) ? number_format($post['views'], 0, ',', '.') : '1.240';
-$excerpt  = $post['excerpt'] ?? '';
+$author   = !empty($post['author_name']) ? $post['author_name'] : 'Humas & Kemahasiswaan Polsri';
+$views    = number_format((int) ($post['views'] ?? 0), 0, ',', '.');
+$excerpt  = safe_excerpt($post['excerpt'] ?? '', $post['content'] ?? '', '');
 $content  = $post['content'] ?? '';
 $readTime = $readMinutes($content);
 
@@ -109,28 +101,28 @@ $relatedItems = !empty($recent) ? $recent : [
 ];
 ?>
 
-<main class="w-full bg-[#faf8ff] min-h-[calc(100vh-80px)] text-[#131b2e]">
+<div class="w-full bg-[#faf8ff] min-h-[calc(100vh-80px)] text-[#131b2e]">
   <div class="flex flex-col w-full">
 
     <!-- Navigasi Breadcrumbs & Kembali -->
     <div class="w-full bg-white shadow-sm border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-2 text-slate-500 text-xs sm:text-sm">
-          <a class="hover:text-amber-600 transition-colors flex items-center gap-1" href="<?= base_url() ?>">
-            <span class="material-symbols-outlined text-[16px]">home</span>
+        <nav aria-label="Breadcrumb" class="flex items-center flex-wrap gap-2 text-slate-600 text-xs sm:text-sm">
+          <a class="hover:text-amber-700 transition-colors flex items-center gap-1 min-h-[44px]" href="<?= base_url() ?>">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">home</span>
             <span>Beranda</span>
           </a>
-          <span class="material-symbols-outlined text-[14px] text-slate-400">chevron_right</span>
+          <span class="material-symbols-outlined text-[14px] text-slate-500" aria-hidden="true">chevron_right</span>
           <?php if ($isOrmawa): ?>
-            <a class="hover:text-amber-600 transition-colors" href="<?= base_url('organisasi') ?>">Organisasi Mahasiswa</a>
+            <a class="hover:text-amber-700 transition-colors min-h-[44px] inline-flex items-center" href="<?= base_url('organisasi') ?>">Organisasi Mahasiswa</a>
           <?php else: ?>
-            <a class="hover:text-amber-600 transition-colors" href="<?= base_url('/?category=' . esc($catSlug)) ?>"><?= esc($catName) ?></a>
+            <a class="hover:text-amber-700 transition-colors min-h-[44px] inline-flex items-center" href="<?= base_url('/?category=' . esc($catSlug)) ?>"><?= esc($catName) ?></a>
           <?php endif; ?>
-          <span class="material-symbols-outlined text-[14px] text-slate-400">chevron_right</span>
+          <span class="material-symbols-outlined text-[14px] text-slate-500" aria-hidden="true">chevron_right</span>
           <span class="text-slate-900 font-semibold truncate max-w-xs md:max-w-md"><?= esc($title) ?></span>
         </nav>
-        <a class="inline-flex items-center gap-2 self-start md:self-auto px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-800 font-bold text-xs transition-all shadow-sm" href="<?= esc($backUrl) ?>">
-          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        <a class="inline-flex items-center gap-2 self-start md:self-auto min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-800 font-bold text-xs transition-all shadow-sm" href="<?= esc($backUrl) ?>">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
           <span><?= esc($backLabel) ?></span>
         </a>
       </div>
@@ -157,45 +149,45 @@ $relatedItems = !empty($recent) ? $recent : [
         </div>
 
         <!-- Judul Artikel -->
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight max-w-5xl">
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight max-w-5xl break-words">
           <?= esc($title) ?>
         </h1>
 
         <!-- Meta Data Bar & Social Share Bar -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-          <div class="flex flex-wrap items-center gap-y-2 gap-x-6 text-slate-500 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-y-2 gap-x-6 text-slate-600 text-xs sm:text-sm">
             <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[#005BAC] text-[18px]">calendar_today</span>
+              <span class="material-symbols-outlined text-[#005BAC] text-[18px]" aria-hidden="true">calendar_today</span>
               <span class="font-medium text-slate-800"><?= esc($date) ?></span>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[#005BAC] text-[18px]">account_balance</span>
+              <span class="material-symbols-outlined text-[#005BAC] text-[18px]" aria-hidden="true">account_balance</span>
               <span>Rilis: <strong class="text-slate-900 font-semibold"><?= esc($author) ?></strong></span>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[#005BAC] text-[18px]">visibility</span>
+              <span class="material-symbols-outlined text-[#005BAC] text-[18px]" aria-hidden="true">visibility</span>
               <span><?= esc($views) ?>x dibaca</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[#005BAC] text-[18px]">schedule</span>
+              <span class="material-symbols-outlined text-[#005BAC] text-[18px]" aria-hidden="true">schedule</span>
               <span><?= esc($readTime) ?> menit baca</span>
             </div>
           </div>
 
           <!-- Tombol Bagikan -->
           <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-500 uppercase font-bold tracking-wider mr-1">Bagikan:</span>
-            <button class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-all shadow-sm" id="copyLinkBtn" onclick="copyCurrentUrl()" title="Salin Tautan">
-              <span class="material-symbols-outlined text-[18px]">link</span>
+            <span class="text-xs text-slate-600 uppercase font-bold tracking-wider mr-1">Bagikan:</span>
+            <button type="button" aria-label="Salin tautan artikel" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-all shadow-sm" id="copyLinkBtn" onclick="copyCurrentUrl()" title="Salin Tautan">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">link</span>
             </button>
-            <a class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-all shadow-sm" href="https://api.whatsapp.com/send?text=<?= $encodedTitle ?>%20<?= $encodedUrl ?>" rel="noopener noreferrer" target="_blank" title="Bagikan ke WhatsApp">
-              <i class="fa-brands fa-whatsapp text-sm"></i>
+            <a aria-label="Bagikan artikel ke WhatsApp" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-all shadow-sm" href="https://api.whatsapp.com/send?text=<?= $encodedTitle ?>%20<?= $encodedUrl ?>" rel="noopener noreferrer" target="_blank" title="Bagikan ke WhatsApp">
+              <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
             </a>
-            <a class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-all shadow-sm" href="https://twitter.com/intent/tweet?text=<?= $encodedTitle ?>&url=<?= $encodedUrl ?>" rel="noopener noreferrer" target="_blank" title="Bagikan ke X">
-              <i class="fa-brands fa-x-twitter text-sm"></i>
+            <a aria-label="Bagikan artikel ke X" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-all shadow-sm" href="https://twitter.com/intent/tweet?text=<?= $encodedTitle ?>&url=<?= $encodedUrl ?>" rel="noopener noreferrer" target="_blank" title="Bagikan ke X">
+              <i class="fa-brands fa-x-twitter text-sm" aria-hidden="true"></i>
             </a>
-            <a class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-all shadow-sm" href="https://www.facebook.com/sharer/sharer.php?u=<?= $encodedUrl ?>" rel="noopener noreferrer" target="_blank" title="Bagikan ke Facebook">
-              <i class="fa-brands fa-facebook-f text-sm"></i>
+            <a aria-label="Bagikan artikel ke Facebook" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-all shadow-sm" href="https://www.facebook.com/sharer/sharer.php?u=<?= $encodedUrl ?>" rel="noopener noreferrer" target="_blank" title="Bagikan ke Facebook">
+              <i class="fa-brands fa-facebook-f text-sm" aria-hidden="true"></i>
             </a>
           </div>
         </div>
@@ -210,15 +202,15 @@ $relatedItems = !empty($recent) ? $recent : [
           <!-- Hero Cover Banner Card -->
           <div class="overflow-hidden rounded-3xl bg-white border border-slate-200 shadow-sm">
             <div class="relative w-full aspect-[16/10] sm:aspect-[16/9] bg-slate-100">
-              <?php if($cover): ?>
-                <img alt="<?= esc($title) ?>" class="w-full h-full object-cover" src="<?= esc($cover) ?>">
+              <?php if($cover !== ''): ?>
+                <img alt="<?= esc($title) ?>" width="960" height="540" decoding="async" class="w-full h-full object-cover" src="<?= esc($cover) ?>">
               <?php else: ?>
                 <div class="w-full h-full flex flex-col items-center justify-center bg-slate-100 p-8 text-center">
                   <div class="w-20 h-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mb-3 shadow-sm">
-                    <span class="material-symbols-outlined text-[44px] text-[#005BAC]"><?= $isOrmawa ? 'groups' : 'newspaper' ?></span>
+                    <span class="material-symbols-outlined text-[44px] text-[#005BAC]" aria-hidden="true"><?= $isOrmawa ? 'groups' : 'newspaper' ?></span>
                   </div>
                   <span class="text-sm font-extrabold text-slate-800">DOKUMENTASI RESMI POLSRI</span>
-                  <span class="text-xs text-slate-500 mt-1">Layanan Informasi &amp; Kemahasiswaan Terpadu</span>
+                  <span class="text-xs text-slate-600 mt-1">Layanan Informasi &amp; Kemahasiswaan Terpadu</span>
                 </div>
               <?php endif; ?>
               
@@ -243,8 +235,11 @@ $relatedItems = !empty($recent) ? $recent : [
 
             <!-- Paragraf Lengkap Artikel -->
             <div class="prose max-w-none text-slate-700 leading-relaxed text-sm sm:text-base space-y-4">
-              <?php if (!empty($content)): ?>
+              <?php if (mb_strlen(trim(strip_tags((string) $content)), 'UTF-8') >= 15): ?>
                 <?= $content ?>
+              <?php elseif (!empty($content)): ?>
+                <?= $content ?>
+                <p class="text-slate-600">Dokumentasi resmi mengenai informasi ini dihimpun oleh Bagian Kemahasiswaan Politeknik Negeri Sriwijaya.</p>
               <?php else: ?>
                 <p>Dokumentasi resmi mengenai kegiatan ini telah dihimpun dan diverifikasi oleh Bagian Kemahasiswaan Politeknik Negeri Sriwijaya.</p>
               <?php endif; ?>
@@ -284,13 +279,13 @@ $relatedItems = !empty($recent) ? $recent : [
                 <span class="material-symbols-outlined text-[28px]">campaign</span>
               </div>
               <div>
-                <h4 class="text-base font-bold text-slate-900">Punya Dokumentasi atau Rilis Berita?</h4>
+                <h2 class="text-base font-bold text-slate-900">Punya Dokumentasi atau Rilis Berita?</h2>
                 <p class="text-xs text-slate-600">Publikasikan kegiatan ormawa atau prestasi jurusanmu melalui portal resmi Kemahasiswaan Polsri.</p>
               </div>
             </div>
-            <a class="shrink-0 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition-all" href="<?= base_url('program') ?>">
+            <a class="shrink-0 min-h-[44px] px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition-all" href="<?= base_url('program') ?>">
               <span>Kirim Rilis</span>
-              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
             </a>
           </div>
 
@@ -302,37 +297,37 @@ $relatedItems = !empty($recent) ? $recent : [
           <!-- 1. Kartu Informasi Publikasi -->
           <div class="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col gap-4">
             <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
-              <span class="material-symbols-outlined text-[#005BAC] text-[22px]">info</span>
-              <h3 class="text-base font-bold text-slate-900">Informasi Publikasi</h3>
+              <span class="material-symbols-outlined text-[#005BAC] text-[22px]" aria-hidden="true">info</span>
+              <h2 class="text-base font-bold text-slate-900">Informasi Publikasi</h2>
             </div>
             
             <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <div class="w-11 h-11 rounded-xl bg-white p-1 border border-slate-200 shrink-0 flex items-center justify-center">
-                <img src="<?= base_url('img/logo-polsri.png') ?>" alt="Logo Polsri" class="w-8 h-8 object-contain">
+                <img src="<?= base_url('img/logo-polsri.png') ?>" alt="Logo Politeknik Negeri Sriwijaya" width="32" height="32" loading="lazy" decoding="async" class="w-8 h-8 object-contain">
               </div>
               <div class="flex flex-col min-w-0">
                 <span class="text-sm font-bold text-slate-900 truncate">Kemahasiswaan Polsri</span>
-                <span class="text-xs text-slate-500">Penerbit Dokumen Resmi</span>
+                <span class="text-xs text-slate-600">Penerbit Dokumen Resmi</span>
               </div>
             </div>
 
             <div class="flex flex-col gap-2 text-xs">
               <div class="flex justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">Kategori</span>
+                <span class="text-slate-600">Kategori</span>
                 <span class="font-semibold text-slate-900 text-right"><?= esc($catName) ?></span>
               </div>
               <div class="flex justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">Tanggal Rilis</span>
+                <span class="text-slate-600">Tanggal Rilis</span>
                 <span class="font-semibold text-slate-900 text-right"><?= esc($date) ?></span>
               </div>
               <div class="flex justify-between py-1.5 bg-slate-100 px-2.5 rounded-xl">
-                <span class="text-slate-600 font-medium">Status Dokumen</span>
+                <span class="text-slate-700 font-medium">Status Dokumen</span>
                 <span class="font-bold text-slate-900 text-right">Terpublikasi Resmi</span>
               </div>
               <div class="flex justify-between py-1.5">
-                <span class="text-slate-500">Akses Pembaca</span>
+                <span class="text-slate-600">Akses Pembaca</span>
                 <span class="inline-flex items-center gap-1 font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-full text-[11px]">
-                  <span class="material-symbols-outlined text-[14px] text-[#005BAC]">public</span> Terbuka Umum
+                  <span class="material-symbols-outlined text-[14px] text-[#005BAC]" aria-hidden="true">public</span> Terbuka Umum
                 </span>
               </div>
             </div>
@@ -342,8 +337,8 @@ $relatedItems = !empty($recent) ? $recent : [
           <div class="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col gap-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-[#005BAC] text-[22px]">article</span>
-                <h3 class="text-base font-bold text-slate-900">Dokumentasi Terkait</h3>
+                <span class="material-symbols-outlined text-[#005BAC] text-[22px]" aria-hidden="true">article</span>
+                <h2 class="text-base font-bold text-slate-900">Dokumentasi Terkait</h2>
               </div>
               <a class="text-xs text-[#005BAC] font-bold hover:underline" href="<?= base_url('organisasi') ?>">Lihat Semua</a>
             </div>
@@ -353,26 +348,27 @@ $relatedItems = !empty($recent) ? $recent : [
                 $rSlug = $rel['slug'] ?? '';
                 if ($rSlug === $slug) continue;
                 $rHref = base_url('post/' . $rSlug);
+                $rTitle= format_title_case($rel['title'] ?? '');
                 $rCat  = $rel['category_name'] ?? 'Dokumentasi';
                 $rDate = $fmtDate($rel['published_at'] ?? $rel['created_at'] ?? '');
-                $rCover= !empty($rel['cover_image']) ? $asset($rel['cover_image']) : null;
+                $rCover= !empty($rel['cover_image']) ? $asset($rel['cover_image']) : '';
               ?>
               <a class="group flex items-start gap-3 p-2 rounded-2xl hover:bg-slate-50 transition-colors" href="<?= esc($rHref) ?>">
                 <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200 flex items-center justify-center">
-                  <?php if(!empty($rCover)): ?>
-                    <img alt="<?= esc($rel['title']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="<?= esc($rCover) ?>">
+                  <?php if($rCover !== ''): ?>
+                    <img alt="<?= esc($rTitle) ?>" width="64" height="64" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="<?= esc($rCover) ?>">
                   <?php else: ?>
-                    <span class="material-symbols-outlined text-slate-400 text-2xl group-hover:scale-110 transition-transform">newspaper</span>
+                    <span class="material-symbols-outlined text-slate-500 text-2xl group-hover:scale-110 transition-transform" aria-hidden="true">newspaper</span>
                   <?php endif; ?>
                 </div>
                 <div class="flex flex-col min-w-0">
                   <span class="inline-flex self-start px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold uppercase mb-1">
                     <?= esc($rCat) ?>
                   </span>
-                  <h4 class="text-xs font-bold text-slate-800 group-hover:text-[#005BAC] transition-colors line-clamp-2 leading-snug">
-                    <?= esc($rel['title']) ?>
-                  </h4>
-                  <span class="text-[11px] text-slate-400 mt-1"><?= esc($rDate) ?></span>
+                  <h3 class="text-xs font-bold text-slate-800 group-hover:text-[#005BAC] transition-colors line-clamp-2 leading-snug">
+                    <?= esc($rTitle) ?>
+                  </h3>
+                  <span class="text-[11px] text-slate-600 mt-1"><?= esc($rDate) ?></span>
                 </div>
               </a>
               <?php endforeach; ?>
@@ -381,22 +377,22 @@ $relatedItems = !empty($recent) ? $recent : [
 
           <!-- 3. Tautan Cepat Layanan -->
           <div class="p-6 rounded-3xl bg-slate-900 text-white shadow-lg flex flex-col gap-3">
-            <h4 class="text-sm font-bold text-white uppercase tracking-wider">Akses Cepat Layanan</h4>
+            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Akses Cepat Layanan</h2>
             <p class="text-xs text-slate-300 leading-relaxed">
               Jelajahi informasi kemahasiswaan lainnya di portal resmi Polsri.
             </p>
             <div class="flex flex-col gap-2 mt-1">
-              <a href="<?= base_url('organisasi') ?>" class="inline-flex items-center justify-between p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+              <a href="<?= base_url('organisasi') ?>" class="inline-flex items-center justify-between min-h-[44px] p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
                 <span>Direktori Ormawa &amp; UKM</span>
-                <span class="material-symbols-outlined text-[16px] text-slate-300">arrow_forward</span>
+                <span class="material-symbols-outlined text-[16px] text-slate-300" aria-hidden="true">arrow_forward</span>
               </a>
-              <a href="<?= base_url('prestasi') ?>" class="inline-flex items-center justify-between p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+              <a href="<?= base_url('prestasi') ?>" class="inline-flex items-center justify-between min-h-[44px] p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
                 <span>Daftar Prestasi Mahasiswa</span>
-                <span class="material-symbols-outlined text-[16px] text-slate-300">arrow_forward</span>
+                <span class="material-symbols-outlined text-[16px] text-slate-300" aria-hidden="true">arrow_forward</span>
               </a>
-              <a href="<?= base_url('download') ?>" class="inline-flex items-center justify-between p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+              <a href="<?= base_url('download') ?>" class="inline-flex items-center justify-between min-h-[44px] p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
                 <span>Arsip &amp; Formulir SK</span>
-                <span class="material-symbols-outlined text-[16px] text-slate-300">arrow_forward</span>
+                <span class="material-symbols-outlined text-[16px] text-slate-300" aria-hidden="true">arrow_forward</span>
               </a>
             </div>
           </div>
@@ -406,7 +402,7 @@ $relatedItems = !empty($recent) ? $recent : [
       </div>
     </div>
   </div>
-</main>
+</div>
 
 <script>
   function copyCurrentUrl() {

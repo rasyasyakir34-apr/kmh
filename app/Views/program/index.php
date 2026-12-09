@@ -79,24 +79,24 @@
       <div class="w-full bg-white p-4 rounded-3xl shadow-sm border border-slate-200 flex flex-col md:flex-row items-center gap-4 mt-2">
         <div class="relative w-full flex items-center bg-slate-50 rounded-2xl px-4 py-2.5 border border-slate-100 focus-within:bg-white focus-within:border-[#005BAC] focus-within:ring-2 focus-within:ring-[#005BAC]/20 transition-all">
           <span class="material-symbols-outlined text-slate-400 text-[22px] mr-2.5">search</span>
-          <input class="w-full bg-transparent border-0 outline-none text-slate-900 placeholder:text-slate-400 text-sm focus:ring-0 p-0" id="serviceSearchInput" placeholder="Cari beasiswa KIP, formulir dispensasi, jadwal dokter poliklinik, atau proposal PKM..." type="text">
+          <input class="w-full bg-transparent border-0 outline-none text-slate-900 placeholder:text-slate-500 text-sm focus:ring-0 p-0" id="serviceSearchInput" aria-label="Cari layanan kemahasiswaan" placeholder="Cari beasiswa KIP, formulir dispensasi, jadwal dokter poliklinik, atau proposal PKM..." type="text">
           <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-bold">⌘K</span>
         </div>
 
         <div class="flex items-center gap-1.5 w-full md:w-auto shrink-0 overflow-x-auto pb-1 md:pb-0" id="categoryTabs">
-          <button class="cat-filter-btn px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs whitespace-nowrap shadow-sm transition-all" data-target="all">
+          <button type="button" class="cat-filter-btn min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs whitespace-nowrap shadow-sm transition-all" data-target="all">
             Semua Layanan
           </button>
-          <button class="cat-filter-btn px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="beasiswa">
+          <button type="button" class="cat-filter-btn min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="beasiswa">
             Beasiswa
           </button>
-          <button class="cat-filter-btn px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="pkm">
+          <button type="button" class="cat-filter-btn min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="pkm">
             Inovasi PKM
           </button>
-          <button class="cat-filter-btn px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="poliklinik">
+          <button type="button" class="cat-filter-btn min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="poliklinik">
             Poliklinik
           </button>
-          <button class="cat-filter-btn px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="arsip">
+          <button type="button" class="cat-filter-btn min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="arsip">
             Unduh Arsip
           </button>
         </div>
@@ -119,7 +119,7 @@
       </div>
 
       <div class="shrink-0 flex items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-100 shadow-inner">
-        <img alt="Logo Resmi Politeknik Negeri Sriwijaya" class="w-32 h-32 object-contain" src="<?= base_url('img/logo-polsri.png') ?>" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
+        <img alt="Logo Resmi Politeknik Negeri Sriwijaya" width="128" height="128" decoding="async" class="w-32 h-32 object-contain" src="<?= base_url('img/logo-polsri.png') ?>" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
       </div>
     </section>
 
@@ -380,7 +380,7 @@
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 font-extrabold uppercase">BEASISWA</span>
                 <span class="text-[11px] text-slate-400 font-semibold">Form-BS-01</span>
               </div>
-              <h4 class="text-base font-bold text-slate-900 mt-1">Formulir Pengajuan Surat Rekomendasi Beasiswa</h4>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Formulir Pengajuan Surat Rekomendasi Beasiswa</h3>
               <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Dokumen persyaratan wajib untuk pengajuan beasiswa mitra, KIP Kuliah pengganti, dan surat rekomendasi Wakil Direktur III.</p>
             </div>
           </div>
@@ -404,7 +404,7 @@
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 font-extrabold uppercase">PKM &amp; RISET</span>
                 <span class="text-[11px] text-slate-400 font-semibold">Polsri-PKM-26</span>
               </div>
-              <h4 class="text-base font-bold text-slate-900 mt-1">Template Penulisan Proposal PKM 2026</h4>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Template Penulisan Proposal PKM 2026</h3>
               <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Format baku sistematika penulisan proposal PKM 8 Bidang &amp; PKM AI/GT sesuai pedoman Balma Ditjen Diktiristek.</p>
             </div>
           </div>
@@ -428,7 +428,7 @@
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 font-extrabold uppercase">POLIKLINIK</span>
                 <span class="text-[11px] text-slate-400 font-semibold">Med-PK-04</span>
               </div>
-              <h4 class="text-base font-bold text-slate-900 mt-1">Blanko Pemeriksaan Kesehatan Mahasiswa Poliklinik</h4>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Blanko Pemeriksaan Kesehatan Mahasiswa Poliklinik</h3>
               <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Lembar isian rekam medis dasar &amp; surat permohonan penerbitan surat keterangan sehat untuk magang / lomba luar kampus.</p>
             </div>
           </div>
@@ -452,7 +452,7 @@
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 font-extrabold uppercase">ORMAWA</span>
                 <span class="text-[11px] text-slate-400 font-semibold">LPJ-KM-08</span>
               </div>
-              <h4 class="text-base font-bold text-slate-900 mt-1">Format Laporan Pertanggungjawaban (LPJ) Ormawa</h4>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Format Laporan Pertanggungjawaban (LPJ) Ormawa</h3>
               <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Buku panduan dan format baku laporan pertanggungjawaban anggaran kegiatan BEM, DPM, HMJ, dan UKM Polsri.</p>
             </div>
           </div>
@@ -476,7 +476,7 @@
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 font-extrabold uppercase">KEGIATAN KAMPUS</span>
                 <span class="text-[11px] text-slate-400 font-semibold">Izin-KG-02</span>
               </div>
-              <h4 class="text-base font-bold text-slate-900 mt-1">Formulir Permohonan Izin Kegiatan Kampus</h4>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Formulir Permohonan Izin Kegiatan Kampus</h3>
               <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Formulir perizinan pemakaian sarana &amp; prasarana kampus (Graha Pendidikan, Aula KPA, Lapangan Olahraga, dan Ruang Seminar).</p>
             </div>
           </div>
@@ -513,7 +513,7 @@
             <div class="flex items-start gap-3 bg-slate-800/80 backdrop-blur-sm p-3.5 rounded-2xl border border-slate-700/80">
               <span class="material-symbols-outlined text-slate-300 text-[24px] mt-0.5">location_on</span>
               <div>
-                <h5 class="text-xs font-bold text-white">Loket Kantor Pusat</h5>
+                <h3 class="text-xs font-bold text-white">Loket Kantor Pusat</h3>
                 <p class="text-[11px] text-slate-400 mt-0.5">Gedung KPA Lantai 2, Kampus Bukit Besar Polsri</p>
               </div>
             </div>
@@ -521,7 +521,7 @@
             <div class="flex items-start gap-3 bg-slate-800/80 backdrop-blur-sm p-3.5 rounded-2xl border border-slate-700/80">
               <span class="material-symbols-outlined text-slate-300 text-[24px] mt-0.5">schedule</span>
               <div>
-                <h5 class="text-xs font-bold text-white">Jam Operasional</h5>
+                <h3 class="text-xs font-bold text-white">Jam Operasional</h3>
                 <p class="text-[11px] text-slate-400 mt-0.5">Senin - Jumat: 08.00 - 16.00 WIB</p>
               </div>
             </div>

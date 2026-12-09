@@ -72,8 +72,8 @@
         <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 3v2.25M17.25 3v2.253 3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25zm.75-12h9v9h-9v-9z"/></svg>
         </div>
-        <h3 class="text-2xl font-black text-[#0F172A] mb-3">Belum ada agenda</h3>
-        <p class="text-slate-400 leading-relaxed">Saat ini tidak ada kegiatan atau event mendatang yang dijadwalkan. Silakan cek kembali nanti.</p>
+        <h2 class="text-2xl font-black text-[#0F172A] mb-3">Belum ada agenda</h2>
+        <p class="text-slate-600 leading-relaxed">Saat ini tidak ada kegiatan atau event mendatang yang dijadwalkan. Silakan cek kembali nanti.</p>
       </div>
     <?php endif; ?>
   </div>

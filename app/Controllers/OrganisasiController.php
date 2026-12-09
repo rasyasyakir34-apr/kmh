@@ -19,9 +19,10 @@ class OrganisasiController extends BaseController
             ->findAll();
 
         return view('organisasi/index', [
-            'title'     => 'Organisasi Mahasiswa (Ormawa)',
-            'activeNav' => 'organisasi',
-            'items'     => $items,
+            'title'           => 'Organisasi Mahasiswa (Ormawa) – Kemahasiswaan Polsri',
+            'metaDescription' => 'Direktori resmi organisasi mahasiswa Politeknik Negeri Sriwijaya: BEM, MPM, Himpunan Mahasiswa Jurusan (HMJ), dan Unit Kegiatan Mahasiswa (UKM).',
+            'activeNav'       => 'organisasi',
+            'items'           => $items,
         ]);
     }
 
@@ -63,10 +64,12 @@ class OrganisasiController extends BaseController
         }
 
         return view('organisasi/show', [
-            'title'    => $org['name'],
-            'org'      => $org,
-            'sections' => $sections,
-            'posts'    => $posts,
+            'title'           => $org['name'] . ' – Organisasi Mahasiswa Polsri',
+            'metaDescription' => safe_excerpt($org['description'] ?? '', $org['vision'] ?? '', 'Profil resmi organisasi mahasiswa ' . ($org['name'] ?? 'Polsri') . ' di Politeknik Negeri Sriwijaya.'),
+            'activeNav'       => 'organisasi',
+            'org'             => $org,
+            'sections'        => $sections,
+            'posts'           => $posts,
         ]);
     }
 
@@ -80,8 +83,10 @@ class OrganisasiController extends BaseController
             ->findAll();
 
         return view('organisasi/index', [
-            'title' => 'HMJ',
-            'items' => $items,
+            'title'           => 'Himpunan Mahasiswa Jurusan (HMJ) – Kemahasiswaan Polsri',
+            'metaDescription' => 'Daftar resmi Himpunan Mahasiswa Jurusan (HMJ) di lingkungan Politeknik Negeri Sriwijaya.',
+            'activeNav'       => 'organisasi',
+            'items'           => $items,
         ]);
     }
 

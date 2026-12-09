@@ -28,7 +28,7 @@ $heroActions = $heroActions ?? [];
 
   <div class="relative max-w-7xl mx-auto px-4 md:px-6 pt-8 md:pt-12 pb-12 md:pb-16">
     <!-- Breadcrumb -->
-    <nav class="mb-8 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 overflow-x-auto no-scrollbar whitespace-nowrap"
+    <nav class="mb-8 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 overflow-x-auto no-scrollbar whitespace-nowrap"
          aria-label="Breadcrumb">
       <a href="<?= base_url('/') ?>" class="hover:text-[#005BAC] transition">Beranda</a>
       <span aria-hidden="true">/</span>
@@ -51,7 +51,7 @@ $heroActions = $heroActions ?? [];
         </h1>
 
         <?php if ($heroIntro): ?>
-          <p data-lux-hero style="--lux-delay: 200ms;" class="text-base md:text-lg text-slate-500 leading-relaxed max-w-2xl font-medium">
+          <p data-lux-hero style="--lux-delay: 200ms;" class="text-base md:text-lg text-slate-600 leading-relaxed max-w-2xl font-medium">
             <?= esc($heroIntro) ?>
           </p>
         <?php endif; ?>
@@ -62,7 +62,7 @@ $heroActions = $heroActions ?? [];
               <?php if ($i > 0): ?><div class="hidden sm:block w-px h-10 bg-slate-200"></div><?php endif; ?>
               <div class="space-y-1">
                 <div class="text-2xl md:text-3xl font-black text-[#0F172A]"><?= esc($s['value'] ?? '') ?></div>
-                <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest"><?= esc($s['label'] ?? '') ?></div>
+                <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest"><?= esc($s['label'] ?? '') ?></div>
               </div>
             <?php endforeach; ?>
           </div>

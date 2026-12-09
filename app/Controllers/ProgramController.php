@@ -37,9 +37,10 @@ class ProgramController extends BaseController
         ];
 
         return view('program/index', [
-            'title'     => 'Pusat Layanan Mahasiswa Terpadu - Polsri',
-            'activeNav' => 'layanan',
-            'programs'  => $programs,
+            'title'           => 'Pusat Layanan Mahasiswa Terpadu – Kemahasiswaan Polsri',
+            'metaDescription' => 'Pusat layanan terpadu kemahasiswaan Politeknik Negeri Sriwijaya: beasiswa, Program Kreativitas Mahasiswa (PKM), poliklinik, dan arsip formulir.',
+            'activeNav'       => 'layanan',
+            'programs'        => $programs,
         ]);
     }
 
@@ -58,16 +59,18 @@ class ProgramController extends BaseController
         $specificView = 'program/' . $slug;
         if ($this->viewExists($specificView)) {
             return view($specificView, [
-                'title'     => $this->prettyTitle($slug),
-                'activeNav' => 'program',
-                'slug'      => $slug,
+                'title'           => $this->prettyTitle($slug) . ' – Layanan Kemahasiswaan Polsri',
+                'metaDescription' => 'Informasi layanan kemahasiswaan ' . $this->prettyTitle($slug) . ' Politeknik Negeri Sriwijaya.',
+                'activeNav'       => 'program',
+                'slug'            => $slug,
             ]);
         }
 
         return view('program/show', [
-            'title'     => $this->prettyTitle($slug),
-            'activeNav' => 'program',
-            'slug'      => $slug,
+            'title'           => $this->prettyTitle($slug) . ' – Layanan Kemahasiswaan Polsri',
+            'metaDescription' => 'Detail informasi layanan kemahasiswaan ' . $this->prettyTitle($slug) . ' Politeknik Negeri Sriwijaya.',
+            'activeNav'       => 'program',
+            'slug'            => $slug,
         ]);
     }
 

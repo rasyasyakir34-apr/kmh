@@ -164,7 +164,7 @@
           <span class="material-symbols-outlined text-[26px]">workspace_premium</span>
         </div>
         <div>
-          <h4 class="text-base font-bold text-slate-900">Legalisir Ijazah Online</h4>
+          <h3 class="text-base font-bold text-slate-900">Legalisir Ijazah Online</h3>
           <p class="text-xs text-slate-500 mt-1 leading-relaxed">
             Pengajuan verifikasi dan legalisir transkrip serta ijazah secara digital melalui loket akademik Polsri.
           </p>
@@ -176,7 +176,7 @@
           <span class="material-symbols-outlined text-[26px]">work</span>
         </div>
         <div>
-          <h4 class="text-base font-bold text-slate-900">Bursa Kerja &amp; Karir</h4>
+          <h3 class="text-base font-bold text-slate-900">Bursa Kerja &amp; Karir</h3>
           <p class="text-xs text-slate-500 mt-1 leading-relaxed">
             Akses informasi rekrutmen kerja eksklusif dari ratusan mitra industri terkemuka bersama UPT Karir Polsri.
           </p>
@@ -188,7 +188,7 @@
           <span class="material-symbols-outlined text-[26px]">diversity_3</span>
         </div>
         <div>
-          <h4 class="text-base font-bold text-slate-900">50.000+ Alumni</h4>
+          <h3 class="text-base font-bold text-slate-900">50.000+ Alumni</h3>
           <p class="text-xs text-slate-500 mt-1 leading-relaxed">
             Jejaring alumni tangguh yang tersebar di berbagai sektor industri nasional dan internasional.
           </p>
@@ -204,7 +204,7 @@
           <span class="material-symbols-outlined text-[32px]">support_agent</span>
         </div>
         <div>
-          <h3 class="text-lg font-bold text-white">Butuh Bantuan Seputar IKA atau Tracer Study?</h3>
+          <h2 class="text-lg font-bold text-white">Butuh Bantuan Seputar IKA atau Tracer Study?</h2>
           <p class="text-xs text-slate-300 mt-0.5">Hubungi Subbag Kemahasiswaan &amp; Alumni Politeknik Negeri Sriwijaya.</p>
         </div>
       </div>

@@ -53,9 +53,9 @@
         <!-- Logo -->
         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white p-3 border border-slate-200 flex items-center justify-center flex-shrink-0 shadow-sm">
           <?php if (!empty($org['logo'])): ?>
-            <img src="<?= esc(base_url($org['logo'])) ?>" alt="<?= esc($org['name']) ?>" class="w-full h-full object-contain">
+            <img src="<?= esc(base_url($org['logo'])) ?>" alt="Logo <?= esc($org['name']) ?>" width="88" height="88" decoding="async" class="w-full h-full object-contain">
           <?php else: ?>
-            <img src="<?= base_url('img/logo-polsri.png') ?>" alt="<?= esc($org['name']) ?>" class="w-full h-full object-contain" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
+            <img src="<?= base_url('img/logo-polsri.png') ?>" alt="Logo <?= esc($org['name']) ?>" width="88" height="88" decoding="async" class="w-full h-full object-contain" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
           <?php endif; ?>
         </div>
 
@@ -190,12 +190,12 @@
 
                     <h3 class="text-base font-extrabold text-slate-900 leading-snug line-clamp-2 hover:text-[#005BAC] transition-colors">
                       <a href="<?= base_url('berita/' . esc($p['slug'])) ?>" target="_blank" rel="noopener noreferrer">
-                        <?= esc($p['title']) ?>
+                        <?= esc(format_title_case($p['title'])) ?>
                       </a>
                     </h3>
 
-                    <p class="text-xs text-slate-500 leading-relaxed mt-2 line-clamp-3">
-                      <?= esc($p['excerpt'] ?: strip_tags($p['content'] ?? '')) ?>
+                    <p class="text-xs text-slate-600 leading-relaxed mt-2 line-clamp-3">
+                      <?= esc(safe_excerpt($p['excerpt'] ?? '', $p['content'] ?? '')) ?>
                     </p>
                   </div>
                 </div>
@@ -218,7 +218,7 @@
             <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
               <span class="material-symbols-outlined text-[28px]">article</span>
             </div>
-            <h4 class="text-base font-bold text-slate-800">Belum Ada Artikel Kegiatan</h4>
+            <h3 class="text-base font-bold text-slate-800">Belum Ada Artikel Kegiatan</h3>
             <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
               Akun resmi <?= esc($org['name']) ?> belum mengunggah rilis artikel atau dokumentasi kegiatan.
             </p>

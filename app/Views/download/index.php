@@ -38,8 +38,8 @@
               <?php if (! empty($r['description'])): ?>
                 <p class="mt-1 text-sm text-slate-500 line-clamp-1"><?= esc($r['description']) ?></p>
               <?php endif; ?>
-              <div class="mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
-                <span class="inline-flex items-center gap-1"><span class="font-bold text-slate-500"><?= esc($ext) ?></span></span>
+              <div class="mt-1.5 flex items-center gap-2 text-[11px] text-slate-600">
+                <span class="inline-flex items-center gap-1"><span class="font-bold text-slate-700"><?= esc($ext) ?></span></span>
                 <span aria-hidden="true">•</span>
                 <span><?= $size ?> KB</span>
                 <?php if ($date): ?>
@@ -62,8 +62,8 @@
         <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
         </div>
-        <h3 class="text-2xl font-black text-[#0F172A] mb-3">Belum ada dokumen</h3>
-        <p class="text-slate-400 leading-relaxed">Arsip dokumen belum tersedia. Silakan kembali lagi nanti.</p>
+        <h2 class="text-2xl font-black text-[#0F172A] mb-3">Belum ada dokumen</h2>
+        <p class="text-slate-600 leading-relaxed">Arsip dokumen belum tersedia. Silakan kembali lagi nanti.</p>
       </div>
     <?php endif; ?>
   </div>

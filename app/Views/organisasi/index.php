@@ -223,10 +223,10 @@
       <div class="relative w-full sm:w-auto flex justify-center">
         <div class="relative bg-white p-8 rounded-3xl border border-slate-200 shadow-xl flex flex-col items-center text-center max-w-sm">
           <div class="w-36 h-36 relative flex items-center justify-center mb-4 p-2 bg-slate-50 rounded-2xl border border-slate-200">
-            <img alt="Logo Resmi Polsri" class="w-28 h-28 object-contain drop-shadow-md" src="<?= base_url('img/logo-polsri.png') ?>" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
+            <img alt="Logo Resmi Polsri" width="112" height="112" decoding="async" class="w-28 h-28 object-contain drop-shadow-md" src="<?= base_url('img/logo-polsri.png') ?>" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
           </div>
           <span class="inline-block px-3 py-1 bg-slate-100 text-slate-800 text-[11px] font-bold uppercase rounded-full tracking-wider mb-2 border border-slate-200">Keluarga Besar Ormawa</span>
-          <h3 class="text-lg font-extrabold text-slate-900">Politeknik Negeri Sriwijaya</h3>
+          <h2 class="text-lg font-extrabold text-slate-900">Politeknik Negeri Sriwijaya</h2>
           <p class="text-xs text-slate-500 mt-1">Wadah Resmi Kolaborasi &amp; Pergerakan Mahasiswa Terpadu</p>
           <div class="mt-5 pt-4 border-t border-slate-100 w-full flex items-center justify-around text-xs font-bold text-slate-700">
             <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Legalitas SK</span>
@@ -258,19 +258,19 @@
 
       <!-- Filter Segmented Tabs -->
       <div class="inline-flex p-1.5 bg-slate-100 rounded-2xl max-w-full overflow-x-auto gap-1 border border-slate-200">
-        <button class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all bg-slate-900 text-white shadow-sm" data-filter="all">
+        <button type="button" class="filter-tab min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all bg-slate-900 text-white shadow-sm" data-filter="all">
           Semua
         </button>
-        <button class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900" data-filter="legislatif">
+        <button type="button" class="filter-tab min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900" data-filter="legislatif">
           BEM &amp; MPM
         </button>
-        <button class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900" data-filter="riset">
+        <button type="button" class="filter-tab min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900" data-filter="riset">
           UKM Penalaran &amp; Riset
         </button>
-        <button class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900" data-filter="olahraga-seni">
+        <button type="button" class="filter-tab min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900" data-filter="olahraga-seni">
           UKM Olahraga &amp; Seni
         </button>
-        <button class="filter-tab px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900" data-filter="hmj">
+        <button type="button" class="filter-tab min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900" data-filter="hmj">
           Himpunan Jurusan
         </button>
       </div>
@@ -294,9 +294,9 @@
             <div class="flex items-center gap-3.5 mb-4">
               <div class="w-14 h-14 rounded-2xl bg-slate-50 p-2 border border-slate-200 flex items-center justify-center flex-shrink-0">
                 <?php if (!empty($o['logo'])): ?>
-                  <img src="<?= esc(base_url($o['logo'])) ?>" alt="<?= esc($o['name']) ?>" class="w-full h-full object-contain">
+                  <img src="<?= esc(base_url($o['logo'])) ?>" alt="Logo <?= esc($o['name']) ?>" width="40" height="40" loading="lazy" decoding="async" class="w-full h-full object-contain">
                 <?php else: ?>
-                  <img src="<?= base_url('img/logo-polsri.png') ?>" alt="<?= esc($o['name']) ?>" class="w-full h-full object-contain" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
+                  <img src="<?= base_url('img/logo-polsri.png') ?>" alt="Logo <?= esc($o['name']) ?>" width="40" height="40" loading="lazy" decoding="async" class="w-full h-full object-contain" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
                 <?php endif; ?>
               </div>
               <div>
@@ -336,9 +336,9 @@
             <div class="flex items-center gap-3.5 mb-4">
               <div class="w-14 h-14 rounded-2xl bg-amber-50 p-2 border border-amber-100 flex items-center justify-center flex-shrink-0">
                 <?php if ($sc['icon']): ?>
-                  <span class="material-symbols-outlined text-[28px] text-amber-700"><?= esc($sc['icon']) ?></span>
+                  <span class="material-symbols-outlined text-[28px] text-amber-700" aria-hidden="true"><?= esc($sc['icon']) ?></span>
                 <?php else: ?>
-                  <img alt="<?= esc($sc['name']) ?>" class="w-full h-full object-contain" src="<?= base_url('img/logo-polsri.png') ?>" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
+                  <img alt="Logo <?= esc($sc['name']) ?>" width="40" height="40" loading="lazy" decoding="async" class="w-full h-full object-contain" src="<?= base_url('img/logo-polsri.png') ?>" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/e/e0/Logo_Politeknik_Negeri_Sriwijaya.png'">
                 <?php endif; ?>
               </div>
               <div>
@@ -395,7 +395,7 @@
       <!-- Article Card 1 -->
       <article class="clean-card overflow-hidden flex flex-col group">
         <div class="relative w-full h-52 overflow-hidden bg-slate-100">
-          <img alt="Pelantikan resmi serentak pengurus Ormawa Polsri" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80">
+          <img alt="Pelantikan resmi serentak pengurus Ormawa Polsri" width="640" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80">
           <div class="absolute top-3.5 left-3.5">
             <span class="px-3 py-1 rounded-full bg-slate-900/90 backdrop-blur-sm text-white font-extrabold text-[10px] uppercase tracking-wider">
               LEGISLATIF &amp; EKSEKUTIF
@@ -426,7 +426,7 @@
       <!-- Article Card 2 -->
       <article class="clean-card overflow-hidden flex flex-col group">
         <div class="relative w-full h-52 overflow-hidden bg-slate-100">
-          <img alt="Pelatihan kepemimpinan LKMM-TM Polsri" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80">
+          <img alt="Pelatihan kepemimpinan LKMM-TM Polsri" width="640" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80">
           <div class="absolute top-3.5 left-3.5">
             <span class="px-3 py-1 rounded-full bg-slate-900/90 backdrop-blur-sm text-white font-extrabold text-[10px] uppercase tracking-wider">
               KEPEMIMPINAN
@@ -457,7 +457,7 @@
       <!-- Article Card 3 -->
       <article class="clean-card overflow-hidden flex flex-col group">
         <div class="relative w-full h-52 overflow-hidden bg-slate-100">
-          <img alt="Rapat koordinasi pimpinan ormawa Polsri" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80">
+          <img alt="Rapat koordinasi pimpinan ormawa Polsri" width="640" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80">
           <div class="absolute top-3.5 left-3.5">
             <span class="px-3 py-1 rounded-full bg-slate-900/90 backdrop-blur-sm text-white font-extrabold text-[10px] uppercase tracking-wider">
               KONSOLIDASI
