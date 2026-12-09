@@ -107,17 +107,16 @@ class SertifikatController extends BaseController
     {
         $user     = $this->currentUser();
         $isOrmawa = ($user['role'] ?? '') === 'mahasiswa';
-        $orgs     = [];
-
         if (! $isOrmawa) {
-            $orgs = (new OrganizationModel())->orderBy('type', 'ASC')->orderBy('name', 'ASC')->findAll();
+            return redirect()->to(base_url('admin/sertifikat'))
+                ->with('error', 'Pengajuan sertifikat & LPJ hanya dilakukan oleh akun Ormawa.');
         }
 
         return view('admin/sertifikat/create', [
             'title'     => 'Ajukan Sertifikat (Upload LPJ Proker)',
             'activeNav' => 'sertifikat',
-            'isOrmawa'  => $isOrmawa,
-            'orgs'      => $orgs,
+            'isOrmawa'  => true,
+            'orgs'      => [],
         ]);
     }
 
@@ -125,7 +124,11 @@ class SertifikatController extends BaseController
     {
         $user     = $this->currentUser();
         $isOrmawa = ($user['role'] ?? '') === 'mahasiswa';
-        $orgId    = $isOrmawa ? (int) ($user['organization_id'] ?? 0) : (int) $this->request->getPost('organization_id');
+        if (! $isOrmawa) {
+            return redirect()->to(base_url('admin/sertifikat'))
+                ->with('error', 'Pengajuan sertifikat & LPJ hanya dilakukan oleh akun Ormawa.');
+        }
+        $orgId    = (int) ($user['organization_id'] ?? 0);
 
         if ($orgId <= 0) {
             return redirect()->back()->withInput()->with('error', 'Akun Anda belum tertaut ke organisasi mahasiswa.');
@@ -307,6 +310,11 @@ class SertifikatController extends BaseController
      */
     public function replyRevision(int $id)
     {
+        $user = $this->currentUser();
+        if (($user['role'] ?? '') !== 'mahasiswa') {
+            return redirect()->to(base_url("admin/sertifikat/{$id}"))->with('error', 'Balasan revisi hanya dilakukan oleh akun Ormawa.');
+        }
+
         $row = $this->authorizeRequest($id);
         if ($row === null) {
             return redirect()->to(base_url('admin/sertifikat'))->with('error', 'Akses ditolak.');
@@ -376,6 +384,11 @@ class SertifikatController extends BaseController
      */
     public function uploadExcel(int $id)
     {
+        $user = $this->currentUser();
+        if (($user['role'] ?? '') !== 'mahasiswa') {
+            return redirect()->to(base_url("admin/sertifikat/{$id}"))->with('error', 'Upload daftar nama Excel hanya dilakukan oleh akun Ormawa.');
+        }
+
         $row = $this->authorizeRequest($id);
         if ($row === null) {
             return redirect()->to(base_url('admin/sertifikat'))->with('error', 'Akses ditolak.');

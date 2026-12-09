@@ -186,8 +186,15 @@
       </div>
     <?php endif; ?>
 
+    <!-- INFO ORMAWA SAAT LPJ MENUNGGU REVIEW -->
+    <?php if ($isOrmawa && $status === 'lpj_pending'): ?>
+      <div class="bg-amber-50 rounded-2xl border border-amber-200 p-5 text-sm text-amber-900">
+        <strong>Menunggu Verifikasi Admin:</strong> LPJ program kerja Anda sedang ditinjau oleh admin. Setelah di-ACC admin, form upload Excel daftar nama sertifikat akan terbuka otomatis.
+      </div>
+    <?php endif; ?>
+
     <!-- AKSI ORMAWA: Balas Revisi & Upload Ulang LPJ -->
-    <?php if ($status === 'revision_needed' && ($isOrmawa || $isAdmin)): ?>
+    <?php if ($isOrmawa && $status === 'revision_needed'): ?>
       <div class="bg-rose-50 rounded-2xl border border-rose-200 p-6 shadow-sm space-y-4">
         <div>
           <div class="text-xs font-bold uppercase tracking-wider text-rose-700">Catatan Revisi dari Admin</div>
@@ -217,7 +224,7 @@
     <?php endif; ?>
 
     <!-- AKSI ORMAWA: Upload Excel Daftar Nama Sertifikat setelah LPJ ACC -->
-    <?php if (in_array($status, ['lpj_approved', 'excel_submitted'], true)): ?>
+    <?php if ($isOrmawa && in_array($status, ['lpj_approved', 'excel_submitted'], true)): ?>
       <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -245,6 +252,20 @@
       </div>
     <?php endif; ?>
 
+    <!-- INFO ADMIN SAAT MENUNGGU EXCEL ORMAWA -->
+    <?php if ($isAdmin && $status === 'lpj_approved'): ?>
+      <div class="bg-sky-50 rounded-2xl border border-sky-200 p-5 text-sm text-sky-900">
+        <strong>LPJ Sudah Di-ACC:</strong> Menunggu pihak Ormawa mengunggah file Excel daftar nama penerima sertifikat.
+      </div>
+    <?php endif; ?>
+
+    <!-- INFO ORMAWA SAAT EXCEL SUDAH DIKIRIM & MENUNGGU GENERATE ADMIN -->
+    <?php if ($isOrmawa && $status === 'excel_submitted'): ?>
+      <div class="bg-indigo-50 rounded-2xl border border-indigo-200 p-5 text-sm text-indigo-900">
+        <strong>Menunggu Generate Admin:</strong> Daftar nama Excel sudah terkirim. Tombol generate sertifikat + TTD Digital Direktur akan diproses oleh Admin.
+      </div>
+    <?php endif; ?>
+
     <!-- AKSI ADMIN: Tombol Generate Sertifikat + Validasi PIN Keamanan -->
     <?php if ($isAdmin && in_array($status, ['excel_submitted', 'generated'], true)): ?>
       <div class="bg-indigo-50/80 rounded-2xl border border-indigo-200 p-6 shadow-sm space-y-4">
@@ -265,7 +286,7 @@
           <div class="flex-1">
             <label class="block text-xs font-bold text-slate-700 mb-1">Sandi PIN Keamanan Admin <span class="text-rose-500">*</span></label>
             <input type="password" name="security_pin" required autocomplete="off"
-                   placeholder="Masukkan PIN keamanan admin (default awal: 123456)"
+                   placeholder="Masukkan PIN keamanan admin"
                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <button type="submit"

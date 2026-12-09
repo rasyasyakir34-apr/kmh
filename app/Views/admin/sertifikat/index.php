@@ -29,16 +29,17 @@
   </div>
 
   <div class="flex flex-wrap items-center gap-2.5">
-    <?php if (! $isOrmawa): ?>
+    <?php if ($isOrmawa): ?>
+      <a href="<?= base_url('admin/sertifikat/create') ?>"
+         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polsri hover:opacity-95 text-white text-sm font-semibold shadow-sm transition">
+        + Ajukan Sertifikat (Upload LPJ)
+      </a>
+    <?php else: ?>
       <a href="<?= base_url('admin/sertifikat/settings') ?>"
          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold shadow-sm transition">
         Pengaturan TTD Direktur &amp; PIN
       </a>
     <?php endif; ?>
-    <a href="<?= base_url('admin/sertifikat/create') ?>"
-       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polsri hover:opacity-95 text-white text-sm font-semibold shadow-sm transition">
-      + Ajukan Sertifikat (Upload LPJ)
-    </a>
   </div>
 </div>
 
@@ -91,7 +92,11 @@
         <?php if (empty($items)): ?>
           <tr>
             <td colspan="6" class="px-5 py-10 text-center text-slate-500">
-              Belum ada pengajuan sertifikat. Klik tombol <strong>+ Ajukan Sertifikat (Upload LPJ)</strong> untuk memulai.
+              <?php if ($isOrmawa): ?>
+                Belum ada pengajuan sertifikat. Klik tombol <strong>+ Ajukan Sertifikat (Upload LPJ)</strong> untuk memulai.
+              <?php else: ?>
+                Belum ada pengajuan sertifikat &amp; LPJ yang masuk dari Ormawa.
+              <?php endif; ?>
             </td>
           </tr>
         <?php else: ?>

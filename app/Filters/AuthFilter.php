@@ -57,7 +57,8 @@ class AuthFilter implements FilterInterface
             } elseif (str_starts_with($path, 'admin/posts')) {
                 $isAllowed = true;
             } elseif (str_starts_with($path, 'admin/sertifikat')) {
-                $isAllowed = true;
+                $blockedForOrmawa = (bool) preg_match('#^admin/sertifikat/(settings|\d+/(approve|revision|generate))(/|$)#', $path);
+                $isAllowed = ! $blockedForOrmawa;
             } elseif ($orgId > 0 && preg_match('#^admin/organisasi/' . $orgId . '(/.*)?$#', $path)) {
                 $isAllowed = true;
             }
