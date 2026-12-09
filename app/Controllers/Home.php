@@ -139,94 +139,116 @@ class Home extends BaseController
     }
 
     /**
-     * Ambil 5 artikel terbaru dari gabungan kategori Umum, Beasiswa, dan Events
-     * untuk hero carousel homepage. Cache singkat agar responsif.
+     * Ambil maksimal 5 artikel terbaru yang dipublikasikan (dari semua kategori
+     * dan semua penulis, baik admin maupun ormawa) untuk hero carousel homepage.
+     * Artikel ke-6+ otomatis menggantikan artikel terlama, dan jika seluruh
+     * artikel berada dalam periode terbaru yang sama, diurutkan mulai dari yang duluan upload.
      */
     private function getHeroSlidesCached(int $limit = 5): array
     {
-        $cache = cache();
-        $key = $this->safeCacheKey('home_hero_slides_v2', ['limit' => $limit]);
-        $cached = $cache->get($key);
-        if ($cached !== null) return (array) $cached;
-
         $now = $this->now();
         $slides = [];
 
-        // 1. Ambil posts terbaru dari kategori umum & beasiswa (published)
+        // 1. Ambil maksimal $limit artikel terbaru yang sudah terbit (semua kategori, admin & ormawa)
         try {
-            $catModel = new CategoryModel();
-            $catSlugs = ['umum', 'beasiswa'];
-            $catIds = [];
-            foreach ($catSlugs as $slug) {
-                $cat = $catModel->where('slug', $slug)->first();
-                if ($cat) $catIds[] = (int) $cat['id'];
-            }
+            $postModel = new PostModel();
+            $posts = $postModel
+                ->select('posts.*, categories.name AS category_name, categories.slug AS category_slug, users.name AS author_name')
+                ->join('categories', 'categories.id = posts.category_id', 'left')
+                ->join('users', 'users.id = posts.user_id', 'left')
+                ->where('posts.is_published', 1)
+                ->groupStart()
+                    ->where('posts.published_at', null)
+                    ->orWhere('posts.published_at <=', $now)
+                ->groupEnd()
+                ->orderBy('COALESCE(posts.published_at, posts.created_at)', 'DESC', false)
+                ->orderBy('posts.id', 'DESC')
+                ->findAll($limit);
 
-            if (!empty($catIds)) {
-                $postModel = new PostModel();
-                $posts = $postModel
-                    ->select('posts.*, categories.name AS category_name, categories.slug AS category_slug')
-                    ->join('categories', 'categories.id = posts.category_id', 'left')
-                    ->where('posts.is_published', 1)
-                    ->whereIn('posts.category_id', $catIds)
-                    ->groupStart()
-                        ->where('posts.published_at', null)
-                        ->orWhere('posts.published_at <=', $now)
-                    ->groupEnd()
-                    ->orderBy('posts.published_at', 'DESC')
-                    ->findAll(10);
-
-                foreach ($posts as $p) {
-                    $slides[] = [
-                        'id'            => $p['id'],
-                        'slug'          => $p['slug'],
-                        'title'         => $p['title'],
-                        'excerpt'       => $p['excerpt'] ?? '',
-                        'cover_image'   => $p['cover_image'] ?? '',
-                        'category_name' => $p['category_name'] ?? '',
-                        'published_at'  => $p['published_at'],
-                        'source'        => 'post',
-                    ];
-                }
+            foreach ($posts as $p) {
+                $slides[] = [
+                    'id'            => (int) ($p['id'] ?? 0),
+                    'slug'          => $p['slug'] ?? '',
+                    'title'         => $p['title'] ?? '',
+                    'excerpt'       => $p['excerpt'] ?? '',
+                    'content'       => $p['content'] ?? '',
+                    'cover_image'   => $p['cover_image'] ?? '',
+                    'category_name' => $p['category_name'] ?? '',
+                    'category_slug' => $p['category_slug'] ?? '',
+                    'author_name'   => $p['author_name'] ?? '',
+                    'published_at'  => $p['published_at'] ?? ($p['created_at'] ?? null),
+                    'created_at'    => $p['created_at'] ?? ($p['published_at'] ?? null),
+                    'source'        => 'post',
+                ];
             }
         } catch (\Throwable $e) {
             // ignore
         }
 
-        // 2. Ambil events terbaru
-        try {
-            $eventModel = new EventModel();
-            $events = $eventModel
-                ->select('id, title, slug, summary, starts_at')
-                ->orderBy('starts_at', 'DESC')
-                ->findAll(5);
+        // 2. Fallback dari events terbaru hanya jika jumlah artikel terbit masih kurang dari $limit
+        if (count($slides) < $limit) {
+            try {
+                $eventModel = new EventModel();
+                $needed = $limit - count($slides);
+                $events = $eventModel
+                    ->select('id, title, slug, summary, starts_at, created_at')
+                    ->orderBy('starts_at', 'DESC')
+                    ->findAll($needed);
 
-            foreach ($events as $ev) {
-                $slides[] = [
-                    'id'            => $ev['id'],
-                    'slug'          => $ev['slug'] ?? null,
-                    'title'         => $ev['title'],
-                    'excerpt'       => $ev['summary'] ?? '',
-                    'cover_image'   => $ev['cover_image'] ?? '',
-                    'category_name' => 'Agenda / Event',
-                    'published_at'  => $ev['starts_at'] ?? null,
-                    'source'        => 'event',
-                ];
+                foreach ($events as $ev) {
+                    $slides[] = [
+                        'id'            => (int) ($ev['id'] ?? 0),
+                        'slug'          => $ev['slug'] ?? null,
+                        'title'         => $ev['title'] ?? '',
+                        'excerpt'       => $ev['summary'] ?? '',
+                        'cover_image'   => $ev['cover_image'] ?? '',
+                        'category_name' => 'Agenda / Event',
+                        'published_at'  => $ev['starts_at'] ?? ($ev['created_at'] ?? null),
+                        'created_at'    => $ev['created_at'] ?? ($ev['starts_at'] ?? null),
+                        'source'        => 'event',
+                    ];
+                }
+            } catch (\Throwable $e) {
+                // ignore
             }
-        } catch (\Throwable $e) {
-            // ignore - events table might not have cover_image
         }
 
-        // 3. Sort by date descending, take top $limit
-        usort($slides, function ($a, $b) {
-            $ta = strtotime($a['published_at'] ?? '') ?: 0;
-            $tb = strtotime($b['published_at'] ?? '') ?: 0;
-            return $tb <=> $ta;
-        });
-
+        // 3. Batasi max $limit dan urutkan:
+        //    - Jika semua slide berada pada rentang terbaru (<= 24 jam) -> urutkan yang duluan upload tampil pertama (ASC)
+        //    - Jika berbeda hari/periode -> hari terbaru di depan (DESC), dan di dalam hari yang sama duluan upload (ASC)
         $slides = array_slice($slides, 0, $limit);
+        if (count($slides) > 1) {
+            $pubTs = static function (array $row): int {
+                return strtotime((string) ($row['published_at'] ?: ($row['created_at'] ?? ''))) ?: 0;
+            };
+            $uploadTs = static function (array $row): int {
+                return strtotime((string) ($row['created_at'] ?: ($row['published_at'] ?? ''))) ?: 0;
+            };
 
-        $cache->save($key, $slides, 60); // TTL singkat: 60 detik
+            $allPubTs = array_map($pubTs, $slides);
+            $maxPub   = max($allPubTs);
+            $minPub   = min($allPubTs);
+            $allRecentSameWindow = ($maxPub - $minPub) <= 86400;
+
+            usort($slides, static function (array $a, array $b) use ($pubTs, $uploadTs, $allRecentSameWindow): int {
+                if (! $allRecentSameWindow) {
+                    $dayA = date('Y-m-d', $pubTs($a));
+                    $dayB = date('Y-m-d', $pubTs($b));
+                    if ($dayA !== $dayB) {
+                        return $dayB <=> $dayA;
+                    }
+                }
+
+                $ua = $uploadTs($a);
+                $ub = $uploadTs($b);
+                if ($ua !== $ub) {
+                    return $ua <=> $ub;
+                }
+
+                return ((int) ($a['id'] ?? 0)) <=> ((int) ($b['id'] ?? 0));
+            });
+        }
+
         return $slides;
     }
 
@@ -584,8 +606,9 @@ class Home extends BaseController
 
         $posts = $builderPaginate->paginate(self::PER_PAGE, self::PAGER_GROUP);
 
-        // gabungkan shell + paginate
+        // gabungkan shell + paginate (+ heroSlides live agar perubahan admin/ormawa langsung tampil)
         $data = $shell;
+        $data['heroSlides'] = $this->getHeroSlidesCached(5);
         $data['posts'] = $posts;
         $data['pager'] = $postModel->pager;
 

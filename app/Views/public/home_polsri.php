@@ -169,7 +169,7 @@ if ($hero && count($latestPosts) > 1) {
 
         <!-- Carousel Dots Navigation / Indicators -->
         <div role="group" aria-label="Navigasi Slide Utama" class="flex items-center gap-1 mt-8 pt-2" id="hero-dots" data-lux-hero style="--lux-delay: 380ms;">
-          <?php foreach(array_slice($slides, 0, 4) as $idx => $s): ?>
+          <?php foreach(array_slice($slides, 0, 5) as $idx => $s): ?>
             <button type="button" onclick="goToHeroSlide(<?= $idx ?>)" aria-label="Slide <?= $idx + 1 ?>" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full">
               <span class="hero-dot block h-2 <?= $idx === 0 ? 'w-8 bg-amber-500 shadow-sm shadow-amber-500/40' : 'w-2 bg-slate-300 hover:bg-slate-400' ?> rounded-full transition-all duration-300"></span>
             </button>
@@ -181,7 +181,7 @@ if ($hero && count($latestPosts) > 1) {
       <div class="relative lg:col-span-6 min-w-0" data-lux-hero style="--lux-delay: 180ms;">
         <div class="swiper" id="heroFeaturedSwiper">
           <div class="swiper-wrapper">
-            <?php foreach(array_slice($slides, 0, 4) as $idx => $s):
+            <?php foreach(array_slice($slides, 0, 5) as $idx => $s):
               $slideCover = !empty($s['cover_image']) ? $asset($s['cover_image']) : '';
               $slideBadge = stripos($s['category_name'] ?? '', 'prestasi') !== false ? 'Unggulan' : 'Terkini';
             ?>
@@ -468,7 +468,7 @@ if ($hero && count($latestPosts) > 1) {
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // 1. Initialize Hero Swiper
-    const slidesData = <?= json_encode(array_slice($slides, 0, 4)) ?>;
+    const slidesData = <?= json_encode(array_slice($slides, 0, 5)) ?>;
     const heroMainTitle = document.getElementById('hero-main-title');
     const heroMainDesc = document.getElementById('hero-main-desc');
     const heroMainBtn = document.getElementById('hero-main-btn');
