@@ -69,9 +69,20 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Tailwind CSS CDN -->
+  <script>
+    (() => {
+      try {
+        if (localStorage.getItem('polsri_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -177,6 +188,144 @@
     ::-webkit-scrollbar-track { background: #F1F5F9; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+
+    /* ==========================================================
+       Dark Mode Support (html.dark)
+       ========================================================== */
+    html.dark body {
+      background-color: #0B1120 !important;
+      color: #E2E8F0 !important;
+    }
+
+    html.dark .glass-nav {
+      background: rgba(15, 23, 42, 0.9) !important;
+      border-bottom-color: #1E293B !important;
+    }
+
+    html.dark header.glass-nav.is-scrolled {
+      background: rgba(15, 23, 42, 0.96) !important;
+      border-bottom-color: #334155 !important;
+    }
+
+    html.dark #mobile-nav {
+      background: rgba(15, 23, 42, 0.98) !important;
+      border-top-color: #1E293B !important;
+    }
+
+    html.dark #mobile-nav a:hover {
+      background-color: #1E293B !important;
+    }
+
+    html.dark .bg-watermark-text {
+      -webkit-text-stroke: 1.5px rgba(226, 232, 240, 0.06);
+    }
+
+    html.dark .glass-card,
+    html.dark .service-card,
+    html.dark .news-card,
+    html.dark .pcard {
+      background-color: #111827 !important;
+      border-color: #243247 !important;
+    }
+
+    html.dark main > div.bg-white,
+    html.dark main > section.bg-white,
+    html.dark main > div[class*="bg-slate-50"],
+    html.dark main > section[class*="bg-slate-50"],
+    html.dark main > section[class*="bg-[#F8FAFC]"],
+    html.dark main > section[class*="from-slate-50"] {
+      background-color: #0B1120 !important;
+      background-image: none !important;
+    }
+
+    html.dark main [class*="bg-white"]:not(.bg-amber-500):not(.bg-amber-400) {
+      background-color: #111827 !important;
+    }
+
+    html.dark main [class*="bg-slate-50"],
+    html.dark main [class*="bg-[#F8FAFC]"] {
+      background-color: #162033 !important;
+    }
+
+    html.dark main [class*="bg-slate-100"],
+    html.dark header [class*="bg-slate-100"] {
+      background-color: #1E293B !important;
+    }
+
+    html.dark main [class*="bg-blue-50"],
+    html.dark main [class*="bg-indigo-50"] {
+      background-color: rgba(59, 130, 246, 0.14) !important;
+    }
+
+    html.dark header [class*="bg-amber-50"],
+    html.dark main [class*="bg-amber-50"] {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+    }
+
+    html.dark main [class*="bg-emerald-50"] {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/90,
+    html.dark .border-slate-300,
+    html.dark .border-blue-100,
+    html.dark .border-amber-200,
+    html.dark .border-amber-300,
+    html.dark .ring-slate-100 {
+      border-color: #243247 !important;
+      --tw-ring-color: #243247 !important;
+    }
+
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1E293B !important;
+    }
+
+    html.dark .text-slate-900:not(.bg-amber-500):not(.bg-amber-400):not(.bg-white),
+    html.dark .text-\[\#0F172A\] {
+      color: #F8FAFC !important;
+    }
+
+    html.dark .text-slate-800 {
+      color: #E2E8F0 !important;
+    }
+
+    html.dark .text-slate-700 {
+      color: #CBD5E1 !important;
+    }
+
+    html.dark .text-slate-600 {
+      color: #94A3B8 !important;
+    }
+
+    html.dark .text-slate-500 {
+      color: #94A3B8 !important;
+    }
+
+    html.dark .text-\[\#005BAC\] {
+      color: #60A5FA !important;
+    }
+
+    html.dark .text-amber-700,
+    html.dark .text-amber-800 {
+      color: #FBBF24 !important;
+    }
+
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      color: #F1F5F9 !important;
+    }
+
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #94A3B8 !important;
+    }
+
+    html.dark ::-webkit-scrollbar-track { background: #0F172A; }
+    html.dark ::-webkit-scrollbar-thumb { background: #334155; }
   </style>
 
   <!-- Luxury Motion System -->
@@ -211,44 +360,44 @@
 
         <!-- Desktop Navigation Links -->
         <nav class="hidden xl:flex items-center gap-1 font-semibold text-sm text-slate-700" aria-label="Navigasi utama">
-          <a class="px-3.5 py-2.5 rounded-xl <?= $isActive('home') ? 'text-amber-700 font-bold bg-amber-50/80' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isActive('home') ? 'aria-current="page"' : '' ?> href="<?= base_url() ?>">HOME</a>
+          <a class="px-3.5 py-2.5 rounded-xl whitespace-nowrap <?= $isActive('home') ? 'text-amber-700 font-bold bg-amber-50/80' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isActive('home') ? 'aria-current="page"' : '' ?> href="<?= base_url() ?>">HOME</a>
           
-          <a class="px-3.5 py-2.5 rounded-xl <?= $isActive('prestasi') ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all flex items-center gap-1.5" <?= $isActive('prestasi') ? 'aria-current="page"' : '' ?> href="<?= base_url('prestasi') ?>">
+          <a class="px-3.5 py-2.5 rounded-xl whitespace-nowrap <?= $isActive('prestasi') ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all flex items-center gap-1.5" <?= $isActive('prestasi') ? 'aria-current="page"' : '' ?> href="<?= base_url('prestasi') ?>">
             PRESTASI
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" aria-hidden="true"></span>
           </a>
 
           <!-- Organisasi Link (Tanpa dropdown) -->
-          <a class="px-3.5 py-2.5 rounded-xl <?= $isActive('organisasi') ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isActive('organisasi') ? 'aria-current="page"' : '' ?> href="<?= base_url('organisasi') ?>">ORGANISASI MAHASISWA</a>
+          <a class="px-3.5 py-2.5 rounded-xl whitespace-nowrap <?= $isActive('organisasi') ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isActive('organisasi') ? 'aria-current="page"' : '' ?> href="<?= base_url('organisasi') ?>">ORGANISASI MAHASISWA</a>
 
           <!-- Layanan Link (Tanpa dropdown) -->
-          <a class="px-3.5 py-2.5 rounded-xl <?= $isLayananActive ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isLayananActive ? 'aria-current="page"' : '' ?> href="<?= base_url('layanan') ?>">LAYANAN</a>
+          <a class="px-3.5 py-2.5 rounded-xl whitespace-nowrap <?= $isLayananActive ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isLayananActive ? 'aria-current="page"' : '' ?> href="<?= base_url('layanan') ?>">LAYANAN</a>
 
-          <a class="px-3.5 py-2.5 rounded-xl <?= $isActive('alumni') ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isActive('alumni') ? 'aria-current="page"' : '' ?> href="<?= base_url('alumni') ?>">ALUMNI</a>
-          <a class="px-3.5 py-2.5 rounded-xl <?= $isActive('galeri') ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isActive('galeri') ? 'aria-current="page"' : '' ?> href="<?= base_url('galeri') ?>">GALERI</a>
+          <a class="px-3.5 py-2.5 rounded-xl whitespace-nowrap <?= $isActive('alumni') ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isActive('alumni') ? 'aria-current="page"' : '' ?> href="<?= base_url('alumni') ?>">ALUMNI</a>
+          <a class="px-3.5 py-2.5 rounded-xl whitespace-nowrap <?= $isActive('galeri') ? 'text-amber-700 bg-amber-50/80 font-bold' : 'text-slate-700 hover:text-amber-700 hover:bg-slate-100' ?> transition-all" <?= $isActive('galeri') ? 'aria-current="page"' : '' ?> href="<?= base_url('galeri') ?>">GALERI</a>
         </nav>
 
         <!-- Right Side Utility Controls & CTA -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5">
           <!-- Sleek Search Input -->
-          <form action="<?= base_url('search') ?>" method="get" class="relative hidden sm:block w-48 md:w-56 focus-within:w-64 transition-all duration-300">
-            <input name="q" value="<?= esc(service('request')->getGet('q') ?? '') ?>" aria-label="Cari informasi kemahasiswaan" class="w-full h-11 pl-9 pr-4 text-xs bg-slate-100/90 border border-slate-200 rounded-full text-slate-800 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-400/20 transition-all" placeholder="Cari informasi..." type="text"/>
+          <form action="<?= base_url('search') ?>" method="get" class="relative hidden sm:block w-44 md:w-52 focus-within:w-60 transition-all duration-300">
+            <input name="q" value="<?= esc(service('request')->getGet('q') ?? '') ?>" aria-label="Cari informasi kemahasiswaan" class="w-full h-10 pl-9 pr-4 text-xs bg-slate-100/90 border border-slate-200 rounded-full text-slate-800 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-400/20 transition-all" placeholder="Cari informasi..." type="text"/>
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none" aria-hidden="true"></i>
           </form>
 
           <!-- Quick Theme Toggle Button -->
-          <button aria-label="Ganti Tema" title="Ganti tema tampilan" onclick="toggleTheme()" class="w-11 h-11 rounded-full flex items-center justify-center border border-slate-200 bg-slate-100/80 text-slate-600 hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50 transition" type="button">
+          <button id="themeToggleBtn" aria-label="Ganti Tema" aria-pressed="false" title="Ganti ke mode gelap" onclick="toggleTheme()" class="w-10 h-10 rounded-full flex items-center justify-center border border-slate-200 bg-slate-100/80 text-slate-600 hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50 transition shrink-0" type="button">
             <i class="fa-solid fa-moon text-sm" aria-hidden="true"></i>
           </button>
 
-          <!-- Masuk Portal Button -->
+          <!-- Masuk Portal Link (teks saja, ringkas) -->
           <?php if(session('user')): ?>
-            <a href="<?= base_url('admin') ?>" class="lux-sheen hidden sm:inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full font-semibold text-xs tracking-wide uppercase bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 active:scale-95 transition-all">Admin</a>
-            <a href="<?= base_url('logout') ?>" class="hidden sm:inline-flex items-center min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Logout</a>
+            <a href="<?= base_url('admin') ?>" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-slate-700 hover:text-amber-700 whitespace-nowrap transition-colors">Admin</a>
+            <a href="<?= base_url('logout') ?>" class="hidden sm:inline-flex items-center px-2 py-1 text-xs font-medium text-slate-500 hover:text-rose-600 whitespace-nowrap transition-colors">Logout</a>
           <?php else: ?>
-            <a href="<?= base_url('login') ?>" title="Masuk untuk Admin Kemahasiswaan dan Pengurus Ormawa" aria-label="Masuk Portal Admin dan Pengurus Ormawa" class="lux-sheen hidden sm:inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full font-bold text-xs tracking-wide uppercase bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 active:scale-95 transition-all">
-              <span>Portal Admin &amp; Ormawa</span>
-              <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+            <a href="<?= base_url('login') ?>" title="Masuk Portal Admin &amp; Ormawa" aria-label="Login Portal Admin dan Ormawa" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold text-slate-700 hover:text-amber-700 whitespace-nowrap transition-colors">
+              <i class="fa-regular fa-user text-[11px]" aria-hidden="true"></i>
+              <span>Login</span>
             </a>
           <?php endif; ?>
 
@@ -282,7 +431,10 @@
             <a href="<?= base_url('admin') ?>" class="flex items-center min-h-[44px] py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-700 transition">Admin</a>
             <a href="<?= base_url('logout') ?>" class="flex items-center min-h-[44px] py-2.5 px-3 rounded-xl text-slate-700 hover:bg-slate-50 hover:text-amber-700 transition">Logout</a>
           <?php else: ?>
-            <a href="<?= base_url('login') ?>" class="flex items-center min-h-[44px] py-2.5 px-3 rounded-xl text-amber-700 font-semibold hover:bg-amber-50 transition">Portal Admin &amp; Ormawa</a>
+            <a href="<?= base_url('login') ?>" class="flex items-center gap-2 min-h-[44px] py-2.5 px-3 text-slate-700 font-semibold hover:text-amber-700 transition">
+              <i class="fa-regular fa-user text-xs" aria-hidden="true"></i>
+              <span>Login</span>
+            </a>
           <?php endif; ?>
         </div>
       </div>
@@ -484,9 +636,29 @@
       });
     }
 
-    // 3. Theme toggle
+    // 3. Theme toggle (persisted in localStorage)
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const syncThemeBtn = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      if (themeBtn) {
+        themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        themeBtn.setAttribute('title', isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
+        const icon = themeBtn.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('fa-moon', !isDark);
+          icon.classList.toggle('fa-sun', isDark);
+        }
+      }
+    };
+    syncThemeBtn();
+
     window.toggleTheme = () => {
-      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('polsri_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+      syncThemeBtn();
     };
 
     // 4. Scroll-Triggered Luxury Reveal & Pointer Spotlight
