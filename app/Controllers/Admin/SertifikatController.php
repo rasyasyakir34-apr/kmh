@@ -101,7 +101,7 @@ class SertifikatController extends BaseController
             'isOrmawa'        => $isOrmawa,
             'isSuperAdmin'    => ($user['role'] ?? '') === 'admin',
             'activeStatus'    => $status,
-            'sheetLinks'      => CertificateService::googleSheetLinks(),
+            'sheetLinks'      => $isOrmawa ? CertificateService::googleSheetLinks() : [],
         ]);
     }
 
@@ -257,7 +257,7 @@ class SertifikatController extends BaseController
             'recipients' => $recipients,
             'isOrmawa'   => $isOrmawa,
             'isAdmin'    => $this->isAdminRole(),
-            'sheetLinks' => CertificateService::googleSheetLinks(),
+            'sheetLinks' => $isOrmawa ? CertificateService::googleSheetLinks() : [],
             'director'   => [
                 'name'    => $sec['director_name'] ?? '',
                 'nip'     => $sec['director_nip'] ?? '',

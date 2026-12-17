@@ -277,8 +277,8 @@
       </div>
     <?php endif; ?>
 
-    <!-- LINK 3 SPREADSHEET GOOGLE SHEETS (untuk pengisian/upload data Excel) -->
-    <?php if (! empty($sheetLinks)): ?>
+    <!-- LINK 3 SPREADSHEET GOOGLE SHEETS (Khusus Akun Ormawa) -->
+    <?php if ($isOrmawa && ! empty($sheetLinks)): ?>
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
@@ -316,7 +316,7 @@
         <div>
           <h2 class="text-lg font-bold text-slate-900">Upload Excel Daftar Nama Sertifikat (Maks. 3 File)</h2>
           <p class="text-xs text-slate-600 mt-0.5">
-            Proposal/LPJ sudah disetujui! Unggah 1 hingga 3 file <strong>.xlsx</strong> atau <strong>.csv</strong> berisi kolom: <em>Nama Lengkap, Sebagai / Peran, NIM / Instansi</em>.
+            Proposal/LPJ sudah disetujui! Unggah 1 hingga 3 file <strong>.xlsx</strong> atau <strong>.csv</strong> sesuai template (kolom: <em>No., Nama Lengkap, NPM, Keterangan</em>).
           </p>
         </div>
 

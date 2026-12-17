@@ -657,38 +657,94 @@ class CertificateService
             throw new RuntimeException('File Excel kosong atau tidak memiliki baris data.');
         }
 
-        $nameCol = 0;
-        $roleCol = 1;
-        $idCol   = 2;
-        $start   = 0;
+        $headerRowIdx = 0;
+        $noCol        = -1;
+        $nameCol      = 0;
+        $roleCol      = 1;
+        $idCol        = 2;
+        $hasHeader    = false;
 
-        $firstRow = array_map(static fn ($v) => strtolower(trim((string) $v)), $rows[0]);
-        $hasHeader = false;
-        foreach ($firstRow as $idx => $cell) {
-            if (in_array($cell, ['nama', 'nama lengkap', 'name', 'peserta'], true) || str_contains($cell, 'nama')) {
-                $nameCol   = $idx;
-                $hasHeader = true;
-            } elseif (in_array($cell, ['peran', 'sebagai', 'jabatan', 'kategori', 'role'], true) || str_contains($cell, 'peran') || str_contains($cell, 'sebagai')) {
-                $roleCol   = $idx;
-                $hasHeader = true;
-            } elseif (in_array($cell, ['nim', 'npm', 'nis', 'instansi', 'prodi', 'keterangan', 'no_id', 'id'], true) || str_contains($cell, 'nim') || str_contains($cell, 'instansi')) {
-                $idCol     = $idx;
-                $hasHeader = true;
+        $scanLimit = min(25, count($rows));
+        for ($rIdx = 0; $rIdx < $scanLimit; $rIdx++) {
+            $candidate = array_map(static fn ($v) => strtolower(trim((string) $v)), $rows[$rIdx]);
+            $foundName = -1;
+            $foundRole = -1;
+            $foundId   = -1;
+            $foundNo   = -1;
+
+            foreach ($candidate as $idx => $cell) {
+                if ($cell === '') {
+                    continue;
+                }
+                if (in_array($cell, ['no', 'no.', 'nomor'], true)) {
+                    $foundNo = $idx;
+                } elseif (in_array($cell, ['nama', 'nama lengkap', 'name', 'peserta'], true) || str_contains($cell, 'nama lengkap')) {
+                    $foundName = $idx;
+                } elseif (in_array($cell, ['npm', 'nim', 'nis', 'no_id', 'id'], true) || str_contains($cell, 'nim') || str_contains($cell, 'npm')) {
+                    $foundId = $idx;
+                } elseif (
+                    in_array($cell, ['keterangan', 'peran', 'sebagai', 'jabatan', 'kategori', 'role'], true)
+                    || str_contains($cell, 'peran')
+                    || str_contains($cell, 'sebagai')
+                    || str_contains($cell, 'keterangan')
+                ) {
+                    $foundRole = $idx;
+                }
+            }
+
+            if ($foundName !== -1 && ($foundRole !== -1 || $foundId !== -1 || $foundNo !== -1)) {
+                $headerRowIdx = $rIdx;
+                $noCol        = $foundNo;
+                $nameCol      = $foundName;
+                $roleCol      = $foundRole !== -1 ? $foundRole : ($foundName + 2);
+                $idCol        = $foundId !== -1 ? $foundId : ($foundName + 1);
+                $hasHeader    = true;
+                break;
             }
         }
-        if ($hasHeader) {
-            $start = 1;
+
+        if (! $hasHeader) {
+            $firstRow = array_map(static fn ($v) => strtolower(trim((string) $v)), $rows[0]);
+            foreach ($firstRow as $idx => $cell) {
+                if (in_array($cell, ['nama', 'nama lengkap', 'name', 'peserta'], true) || str_contains($cell, 'nama')) {
+                    $nameCol   = $idx;
+                    $hasHeader = true;
+                } elseif (in_array($cell, ['peran', 'sebagai', 'jabatan', 'kategori', 'role', 'keterangan'], true) || str_contains($cell, 'peran') || str_contains($cell, 'sebagai')) {
+                    $roleCol   = $idx;
+                    $hasHeader = true;
+                } elseif (in_array($cell, ['nim', 'npm', 'nis', 'instansi', 'no_id', 'id'], true) || str_contains($cell, 'nim') || str_contains($cell, 'npm') || str_contains($cell, 'instansi')) {
+                    $idCol     = $idx;
+                    $hasHeader = true;
+                }
+            }
         }
 
+        $start      = $hasHeader ? ($headerRowIdx + 1) : 0;
         $recipients = [];
+
         for ($i = $start, $n = count($rows); $i < $n; $i++) {
-            $r    = $rows[$i];
-            $name = trim((string) ($r[$nameCol] ?? ''));
+            $r     = $rows[$i];
+            $noVal = $noCol >= 0 ? trim((string) ($r[$noCol] ?? '')) : '';
+            $name  = trim((string) ($r[$nameCol] ?? ''));
+            $role  = trim((string) ($r[$roleCol] ?? ''));
+            $ident = trim((string) ($r[$idCol] ?? ''));
+
+            // Baris lanjutan dari sel yang ter-wrap (kolom No. dan NPM kosong)
+            if ($noCol >= 0 && $noVal === '' && $ident === '' && ! empty($recipients)) {
+                $lastIdx = count($recipients) - 1;
+                if ($name !== '') {
+                    $recipients[$lastIdx]['recipient_name'] = mb_substr(trim($recipients[$lastIdx]['recipient_name'] . ' ' . $name), 0, 180);
+                }
+                if ($role !== '') {
+                    $prevRole = $recipients[$lastIdx]['role_label'] === 'Peserta' ? '' : $recipients[$lastIdx]['role_label'];
+                    $recipients[$lastIdx]['role_label'] = mb_substr(trim($prevRole . ' ' . $role), 0, 120) ?: 'Peserta';
+                }
+                continue;
+            }
+
             if ($name === '') {
                 continue;
             }
-            $role = trim((string) ($r[$roleCol] ?? ''));
-            $ident = trim((string) ($r[$idCol] ?? ''));
 
             $recipients[] = [
                 'recipient_name' => mb_substr($name, 0, 180),
@@ -836,27 +892,60 @@ class CertificateService
     }
 
     /**
-     * Buat file template .xlsx minimal siap isi untuk Ormawa.
+     * Buat file template .xlsx standar Polsri ("Daftar Usulan Nama Penerima Piagam Penghargaan") siap isi untuk Ormawa.
      */
     public static function buildTemplateXlsxBytes(): string
     {
-        $sampleRows = [
-            ['Nama Lengkap', 'Sebagai / Peran', 'NIM / Instansi'],
-            ['Budi Santoso', 'Peserta', '062240830001 - Polsri'],
-            ['Siti Aminah', 'Panitia', '062240830002 - Polsri'],
-        ];
+        $cellXml = static function (string $ref, string $val, int $styleIdx): string {
+            $escaped = htmlspecialchars($val, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            return '<c r="' . $ref . '" s="' . $styleIdx . '" t="inlineStr"><is><t>' . $escaped . '</t></is></c>';
+        };
 
-        $sheetRowsXml = '';
-        $cols         = ['A', 'B', 'C'];
-        foreach ($sampleRows as $rIdx => $row) {
-            $rNum = $rIdx + 1;
-            $sheetRowsXml .= '<row r="' . $rNum . '">';
-            foreach ($row as $cIdx => $val) {
-                $cellRef = $cols[$cIdx] . $rNum;
-                $escaped = htmlspecialchars($val, ENT_XML1 | ENT_QUOTES, 'UTF-8');
-                $sheetRowsXml .= '<c r="' . $cellRef . '" t="inlineStr"><is><t>' . $escaped . '</t></is></c>';
-            }
-            $sheetRowsXml .= '</row>';
+        $rowsXml = '';
+
+        // Baris 2: Judul Utama (merged A2:D2)
+        $rowsXml .= '<row r="2" ht="22" customHeight="1">'
+            . $cellXml('A2', 'DAFTAR USULAN NAMA PENERIMA PIAGAM PENGHARGAAN', 1)
+            . '<c r="B2" s="1"/><c r="C2" s="1"/><c r="D2" s="1"/>'
+            . '</row>';
+
+        // Baris 4-7: Blok Informasi Ormawa & Kepengurusan
+        $metaRows = [
+            4 => ['Nama Ormawa', ': [Isi Nama Ormawa / HMJ / UKM]'],
+            5 => ['Masa Kepengurusan', ': [Contoh: 01 April 2026 - 20 Februari 2027]'],
+            6 => ['Tahun Kepengurusan', ': ' . date('Y')],
+            7 => ['Jumlah Penerima Piagam Penghargaan', ': [Isi Jumlah Penerima]'],
+        ];
+        foreach ($metaRows as $rNum => [$label, $val]) {
+            $rowsXml .= '<row r="' . $rNum . '">'
+                . $cellXml('A' . $rNum, $label, 2)
+                . '<c r="B' . $rNum . '" s="2"/>'
+                . $cellXml('C' . $rNum, $val, 2)
+                . '<c r="D' . $rNum . '" s="2"/>'
+                . '</row>';
+        }
+
+        // Baris 9: Header Tabel
+        $rowsXml .= '<row r="9" ht="20" customHeight="1">'
+            . $cellXml('A9', 'No.', 3)
+            . $cellXml('B9', 'Nama Lengkap', 3)
+            . $cellXml('C9', 'NPM', 3)
+            . $cellXml('D9', 'Keterangan', 3)
+            . '</row>';
+
+        // Baris 10-12: Contoh Baris Isian
+        $sampleRows = [
+            10 => ['1.', 'Ahmad Fauzi', '062330901001', 'Ketua Umum'],
+            11 => ['2.', 'Siti Nurhaliza', '062330901002', 'Sekretaris Umum'],
+            12 => ['3.', 'Budi Santoso', '062430901003', 'Anggota Divisi / Peserta'],
+        ];
+        foreach ($sampleRows as $rNum => $cols) {
+            $rowsXml .= '<row r="' . $rNum . '">'
+                . $cellXml('A' . $rNum, $cols[0], 4)
+                . $cellXml('B' . $rNum, $cols[1], 5)
+                . $cellXml('C' . $rNum, $cols[2], 4)
+                . $cellXml('D' . $rNum, $cols[3], 5)
+                . '</row>';
         }
 
         $contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -864,6 +953,7 @@ class CertificateService
             . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             . '<Default Extension="xml" ContentType="application/xml"/>'
             . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
             . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
             . '</Types>';
 
@@ -875,17 +965,52 @@ class CertificateService
         $wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
             . '</Relationships>';
+
+        $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<fonts count="3">'
+            . '<font><sz val="11"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="12"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="11"/><name val="Calibri"/></font>'
+            . '</fonts>'
+            . '<fills count="3">'
+            . '<fill><patternFill patternType="none"/></fill>'
+            . '<fill><patternFill patternType="gray125"/></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/><bgColor indexed="64"/></patternFill></fill>'
+            . '</fills>'
+            . '<borders count="2">'
+            . '<border><left/><right/><top/><bottom/><diagonal/></border>'
+            . '<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>'
+            . '</borders>'
+            . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+            . '<cellXfs count="6">'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            . '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
+            . '</cellXfs>'
+            . '</styleSheet>';
 
         $workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
             . 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            . '<sheets><sheet name="Daftar Sertifikat" sheetId="1" r:id="rId1"/></sheets>'
+            . '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>'
             . '</workbook>';
 
         $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . '<sheetData>' . $sheetRowsXml . '</sheetData>'
+            . '<cols>'
+            . '<col min="1" max="1" width="7" customWidth="1"/>'
+            . '<col min="2" max="2" width="32" customWidth="1"/>'
+            . '<col min="3" max="3" width="20" customWidth="1"/>'
+            . '<col min="4" max="4" width="38" customWidth="1"/>'
+            . '</cols>'
+            . '<sheetData>' . $rowsXml . '</sheetData>'
+            . '<mergeCells count="1"><mergeCell ref="A2:D2"/></mergeCells>'
             . '</worksheet>';
 
         $tmp = tempnam(sys_get_temp_dir(), 'tpl_xlsx_');
@@ -896,6 +1021,7 @@ class CertificateService
         $zip->addFromString('[Content_Types].xml', $contentTypes);
         $zip->addFromString('_rels/.rels', $rels);
         $zip->addFromString('xl/_rels/workbook.xml.rels', $wbRels);
+        $zip->addFromString('xl/styles.xml', $styles);
         $zip->addFromString('xl/workbook.xml', $workbook);
         $zip->addFromString('xl/worksheets/sheet1.xml', $sheet);
         $zip->close();

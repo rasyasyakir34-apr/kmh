@@ -25,7 +25,7 @@
     <p class="text-sm text-slate-500 mt-1">
       <?= $isOrmawa
         ? 'Ajukan Proposal & LPJ program kerja, pantau revisi & notifikasi admin, unggah hingga 3 Excel daftar nama, dan unduh sertifikat resmi.'
-        : 'Tinjau Proposal & LPJ ormawa (ACC atau beri catatan revisi), akses 3 link Excel, lalu generate sertifikat otomatis via Dompdf dengan TTD digital & PIN.' ?>
+        : 'Tinjau Proposal & LPJ ormawa (ACC atau beri catatan revisi), lalu generate sertifikat otomatis via Dompdf dengan TTD digital & PIN.' ?>
     </p>
   </div>
 
@@ -55,8 +55,8 @@
   </div>
 <?php endif; ?>
 
-<!-- Link 3 Spreadsheet Excel (Google Sheets) -->
-<?php if (! empty($sheetLinks)): ?>
+<!-- Link 3 Spreadsheet Excel (Google Sheets) - Khusus Akun Ormawa -->
+<?php if ($isOrmawa && ! empty($sheetLinks)): ?>
   <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
       <div>
