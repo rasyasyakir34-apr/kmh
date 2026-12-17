@@ -35,10 +35,16 @@ class CertificateService
             . '`program_name` VARCHAR(200) NOT NULL,'
             . '`event_date` DATE NULL,'
             . '`description` TEXT NULL,'
+            . '`proposal_file_path` VARCHAR(255) NULL,'
+            . '`proposal_original_name` VARCHAR(255) NULL,'
             . '`lpj_file_path` VARCHAR(255) NULL,'
             . '`lpj_original_name` VARCHAR(255) NULL,'
             . '`excel_file_path` VARCHAR(255) NULL,'
             . '`excel_original_name` VARCHAR(255) NULL,'
+            . '`excel_2_file_path` VARCHAR(255) NULL,'
+            . '`excel_2_original_name` VARCHAR(255) NULL,'
+            . '`excel_3_file_path` VARCHAR(255) NULL,'
+            . '`excel_3_original_name` VARCHAR(255) NULL,'
             . '`status` VARCHAR(40) NOT NULL DEFAULT \'lpj_pending\','
             . '`revision_section` VARCHAR(200) NULL,'
             . '`admin_notes` TEXT NULL,'
@@ -92,7 +98,61 @@ class CertificateService
             . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
         );
 
+        // Pastikan kolom tambahan proposal & 3 excel tersedia pada tabel existing
+        try {
+            $existingCols = [];
+            foreach ($db->query('SHOW COLUMNS FROM `certificate_requests`')->getResultArray() as $col) {
+                $existingCols[] = (string) ($col['Field'] ?? '');
+            }
+            $alterCols = [
+                'proposal_file_path'     => 'ADD COLUMN `proposal_file_path` VARCHAR(255) NULL AFTER `description`',
+                'proposal_original_name' => 'ADD COLUMN `proposal_original_name` VARCHAR(255) NULL AFTER `proposal_file_path`',
+                'excel_2_file_path'      => 'ADD COLUMN `excel_2_file_path` VARCHAR(255) NULL AFTER `excel_original_name`',
+                'excel_2_original_name'  => 'ADD COLUMN `excel_2_original_name` VARCHAR(255) NULL AFTER `excel_2_file_path`',
+                'excel_3_file_path'      => 'ADD COLUMN `excel_3_file_path` VARCHAR(255) NULL AFTER `excel_2_original_name`',
+                'excel_3_original_name'  => 'ADD COLUMN `excel_3_original_name` VARCHAR(255) NULL AFTER `excel_3_file_path`',
+            ];
+            foreach ($alterCols as $colName => $sql) {
+                if (! in_array($colName, $existingCols, true)) {
+                    $db->query('ALTER TABLE `certificate_requests` ' . $sql);
+                }
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'ensureSchema alter certificate_requests failed: ' . $e->getMessage());
+        }
+
+        NotificationService::ensureSchema();
+
         self::$schemaReady = true;
+    }
+
+    /**
+     * Daftar 3 tautan Google Sheets Excel untuk pengisian & upload data sertifikat.
+     *
+     * @return list<array{label: string, subtitle: string, edit_url: string, export_xlsx_url: string}>
+     */
+    public static function googleSheetLinks(): array
+    {
+        return [
+            [
+                'label'           => 'Link Excel 1 (Google Sheets)',
+                'subtitle'        => 'Spreadsheet Data Sertifikat 1',
+                'edit_url'        => 'https://docs.google.com/spreadsheets/d/1JO8EC6ZRPqMO7AoSnwAhEzPsulqmJNaAw86CeM55Ni0/edit?gid=1439494324#gid=1439494324',
+                'export_xlsx_url' => 'https://docs.google.com/spreadsheets/d/1JO8EC6ZRPqMO7AoSnwAhEzPsulqmJNaAw86CeM55Ni0/export?format=xlsx&gid=1439494324',
+            ],
+            [
+                'label'           => 'Link Excel 2 (Google Sheets)',
+                'subtitle'        => 'Spreadsheet Data Sertifikat 2',
+                'edit_url'        => 'https://docs.google.com/spreadsheets/d/1NWABsIVoULEUHtzjF-xSAhJRLTLbfmHtFJ1_esh38Uw/edit?gid=2137414524#gid=2137414524',
+                'export_xlsx_url' => 'https://docs.google.com/spreadsheets/d/1NWABsIVoULEUHtzjF-xSAhJRLTLbfmHtFJ1_esh38Uw/export?format=xlsx&gid=2137414524',
+            ],
+            [
+                'label'           => 'Link Excel 3 (Google Sheets)',
+                'subtitle'        => 'Spreadsheet Data Sertifikat 3',
+                'edit_url'        => 'https://docs.google.com/spreadsheets/d/1TzEZQIc8eMdst2NhBFzWS2hzAr_n4okUJ7ibO3LaXPU/edit?pli=1&gid=677069117#gid=677069117',
+                'export_xlsx_url' => 'https://docs.google.com/spreadsheets/d/1TzEZQIc8eMdst2NhBFzWS2hzAr_n4okUJ7ibO3LaXPU/export?format=xlsx&gid=677069117',
+            ],
+        ];
     }
 
     /**

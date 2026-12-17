@@ -4,6 +4,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
 use App\Libraries\CertificateService;
+use App\Libraries\NotificationService;
 use App\Models\CertificateRecipientModel;
 use App\Models\CertificateRequestModel;
 use App\Models\CertificateRevisionModel;
@@ -93,13 +94,14 @@ class SertifikatController extends BaseController
         }
 
         return view('admin/sertifikat/index', [
-            'title'           => $isOrmawa ? 'Pengajuan Sertifikat & LPJ Ormawa' : 'Verifikasi LPJ & Generate Sertifikat',
+            'title'           => $isOrmawa ? 'Pengajuan Sertifikat, Proposal & LPJ Ormawa' : 'Verifikasi Proposal, LPJ & Generate Sertifikat',
             'activeNav'       => 'sertifikat',
             'items'           => $items,
             'recipientCounts' => $counts,
             'isOrmawa'        => $isOrmawa,
             'isSuperAdmin'    => ($user['role'] ?? '') === 'admin',
             'activeStatus'    => $status,
+            'sheetLinks'      => CertificateService::googleSheetLinks(),
         ]);
     }
 
@@ -109,14 +111,15 @@ class SertifikatController extends BaseController
         $isOrmawa = ($user['role'] ?? '') === 'mahasiswa';
         if (! $isOrmawa) {
             return redirect()->to(base_url('admin/sertifikat'))
-                ->with('error', 'Pengajuan sertifikat & LPJ hanya dilakukan oleh akun Ormawa.');
+                ->with('error', 'Pengajuan sertifikat, Proposal & LPJ hanya dilakukan oleh akun Ormawa.');
         }
 
         return view('admin/sertifikat/create', [
-            'title'     => 'Ajukan Sertifikat (Upload LPJ Proker)',
-            'activeNav' => 'sertifikat',
-            'isOrmawa'  => true,
-            'orgs'      => [],
+            'title'      => 'Ajukan Sertifikat (Upload Proposal & LPJ)',
+            'activeNav'  => 'sertifikat',
+            'isOrmawa'   => true,
+            'orgs'       => [],
+            'sheetLinks' => CertificateService::googleSheetLinks(),
         ]);
     }
 
@@ -126,60 +129,100 @@ class SertifikatController extends BaseController
         $isOrmawa = ($user['role'] ?? '') === 'mahasiswa';
         if (! $isOrmawa) {
             return redirect()->to(base_url('admin/sertifikat'))
-                ->with('error', 'Pengajuan sertifikat & LPJ hanya dilakukan oleh akun Ormawa.');
+                ->with('error', 'Pengajuan sertifikat, Proposal & LPJ hanya dilakukan oleh akun Ormawa.');
         }
-        $orgId    = (int) ($user['organization_id'] ?? 0);
+        $orgId = (int) ($user['organization_id'] ?? 0);
 
         if ($orgId <= 0) {
             return redirect()->back()->withInput()->with('error', 'Akun Anda belum tertaut ke organisasi mahasiswa.');
         }
 
         $rules = [
-            'program_name' => 'required|min_length[3]|max_length[200]',
-            'event_date'   => 'permit_empty|valid_date[Y-m-d]',
-            'description'  => 'permit_empty|max_length[2000]',
-            'lpj_file'     => 'uploaded[lpj_file]|max_size[lpj_file,10240]|ext_in[lpj_file,pdf,doc,docx]',
+            'program_name'  => 'required|min_length[3]|max_length[200]',
+            'event_date'    => 'permit_empty|valid_date[Y-m-d]',
+            'description'   => 'permit_empty|max_length[2000]',
+            'proposal_file' => 'permit_empty|max_size[proposal_file,10240]|ext_in[proposal_file,pdf,doc,docx]',
+            'lpj_file'      => 'permit_empty|max_size[lpj_file,10240]|ext_in[lpj_file,pdf,doc,docx]',
         ];
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $file     = $this->request->getFile('lpj_file');
-        $origName = $file ? $file->getClientName() : '';
-        $saved    = save_uploaded_media($file, 'sertifikat_lpj');
-        if (! $saved) {
-            return redirect()->back()->withInput()->with('error', 'Gagal mengunggah file LPJ.');
+        $proposalFile = $this->request->getFile('proposal_file');
+        $lpjFile      = $this->request->getFile('lpj_file');
+        $hasProposal  = $proposalFile && $proposalFile->isValid() && ! $proposalFile->hasMoved();
+        $hasLpj       = $lpjFile && $lpjFile->isValid() && ! $lpjFile->hasMoved();
+
+        if (! $hasProposal && ! $hasLpj) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Harap unggah minimal satu berkas: Proposal Kegiatan dan/atau LPJ Program Kerja (PDF/DOC/DOCX).');
         }
 
-        $now      = date('Y-m-d H:i:s');
-        $reqModel = new CertificateRequestModel();
+        $proposalPath = null;
+        $proposalName = null;
+        if ($hasProposal) {
+            $proposalName = $proposalFile->getClientName();
+            $proposalPath = save_uploaded_media($proposalFile, 'sertifikat_proposal');
+            if (! $proposalPath) {
+                return redirect()->back()->withInput()->with('error', 'Gagal mengunggah file Proposal.');
+            }
+        }
+
+        $lpjPath = null;
+        $lpjName = null;
+        if ($hasLpj) {
+            $lpjName = $lpjFile->getClientName();
+            $lpjPath = save_uploaded_media($lpjFile, 'sertifikat_lpj');
+            if (! $lpjPath) {
+                return redirect()->back()->withInput()->with('error', 'Gagal mengunggah file LPJ.');
+            }
+        }
+
+        $programName = trim((string) $this->request->getPost('program_name'));
+        $now         = date('Y-m-d H:i:s');
+        $reqModel    = new CertificateRequestModel();
         $reqModel->insert([
-            'organization_id'   => $orgId,
-            'user_id'           => (int) ($user['id'] ?? 0),
-            'program_name'      => trim((string) $this->request->getPost('program_name')),
-            'event_date'        => $this->request->getPost('event_date') ?: null,
-            'description'       => trim((string) ($this->request->getPost('description') ?? '')),
-            'lpj_file_path'     => $saved,
-            'lpj_original_name' => $origName,
-            'status'            => 'lpj_pending',
+            'organization_id'        => $orgId,
+            'user_id'                => (int) ($user['id'] ?? 0),
+            'program_name'           => $programName,
+            'event_date'             => $this->request->getPost('event_date') ?: null,
+            'description'            => trim((string) ($this->request->getPost('description') ?? '')),
+            'proposal_file_path'     => $proposalPath,
+            'proposal_original_name' => $proposalName,
+            'lpj_file_path'          => $lpjPath,
+            'lpj_original_name'      => $lpjName,
+            'status'                 => 'lpj_pending',
         ]);
         $reqId = (int) $reqModel->getInsertID();
+
+        $uploadedLabels = [];
+        if ($proposalPath) $uploadedLabels[] = 'Proposal';
+        if ($lpjPath)      $uploadedLabels[] = 'LPJ';
+        $labelStr = implode(' & ', $uploadedLabels);
 
         (new CertificateRevisionModel())->insert([
             'request_id'      => $reqId,
             'sender_user_id'  => (int) ($user['id'] ?? 0),
             'sender_role'     => (string) ($user['role'] ?? 'mahasiswa'),
             'action_type'     => 'submit_lpj',
-            'section_note'    => 'Pengajuan Awal LPJ',
-            'message'         => 'LPJ laporan program kerja telah diunggah untuk diverifikasi admin.',
-            'attachment_path' => $saved,
-            'attachment_name' => $origName,
+            'section_note'    => 'Pengajuan Awal (' . $labelStr . ')',
+            'message'         => 'Berkas ' . $labelStr . ' program kerja telah diunggah untuk diverifikasi admin.',
+            'attachment_path' => $lpjPath ?: $proposalPath,
+            'attachment_name' => $lpjName ?: $proposalName,
             'created_at'      => $now,
         ]);
 
+        $orgLabel = trim((string) ($user['org_name'] ?? $user['name'] ?? 'Ormawa'));
+        NotificationService::notifyAdmins(
+            'sertifikat_submit',
+            'Pengajuan Sertifikat Baru (' . $labelStr . ')',
+            $orgLabel . ' mengajukan ' . $labelStr . ' untuk kegiatan "' . $programName . '".',
+            'admin/sertifikat/' . $reqId
+        );
+
         return redirect()->to(base_url("admin/sertifikat/{$reqId}"))
-            ->with('success', 'Pengajuan sertifikat & LPJ berhasil dikirim. Menunggu review admin.');
+            ->with('success', 'Pengajuan sertifikat (' . $labelStr . ') berhasil dikirim. Menunggu review admin.');
     }
 
     public function show(int $id)
@@ -214,6 +257,7 @@ class SertifikatController extends BaseController
             'recipients' => $recipients,
             'isOrmawa'   => $isOrmawa,
             'isAdmin'    => $this->isAdminRole(),
+            'sheetLinks' => CertificateService::googleSheetLinks(),
             'director'   => [
                 'name'    => $sec['director_name'] ?? '',
                 'nip'     => $sec['director_nip'] ?? '',
@@ -240,7 +284,7 @@ class SertifikatController extends BaseController
         (new CertificateRequestModel())->update($id, [
             'status'           => 'lpj_approved',
             'revision_section' => null,
-            'admin_notes'      => $note !== '' ? $note : 'LPJ disetujui. Silakan lanjut unggah file Excel daftar nama penerima sertifikat.',
+            'admin_notes'      => $note !== '' ? $note : 'Proposal/LPJ disetujui. Silakan lanjut unggah file Excel daftar nama penerima sertifikat.',
             'reviewed_by'      => (int) ($user['id'] ?? 0),
             'reviewed_at'      => $now,
         ]);
@@ -250,13 +294,21 @@ class SertifikatController extends BaseController
             'sender_user_id' => (int) ($user['id'] ?? 0),
             'sender_role'    => (string) ($user['role'] ?? 'admin'),
             'action_type'    => 'approve_lpj',
-            'section_note'   => 'LPJ Disetujui (ACC)',
-            'message'        => $note !== '' ? $note : 'LPJ disetujui oleh admin. Ormawa dapat mengunggah daftar nama peserta (.xlsx/.csv).',
+            'section_note'   => 'Proposal & LPJ Disetujui (ACC)',
+            'message'        => $note !== '' ? $note : 'Berkas Proposal/LPJ disetujui oleh admin. Ormawa dapat mengunggah daftar nama peserta (.xlsx/.csv).',
             'created_at'     => $now,
         ]);
 
+        NotificationService::notifyOrmawa(
+            (int) ($row['organization_id'] ?? 0),
+            'sertifikat_approved',
+            'Proposal & LPJ Disetujui (ACC)',
+            'Pengajuan "' . ($row['program_name'] ?? '') . '" telah disetujui admin. Silakan lanjut unggah daftar nama Excel.',
+            'admin/sertifikat/' . $id
+        );
+
         return redirect()->to(base_url("admin/sertifikat/{$id}"))
-            ->with('success', 'LPJ berhasil di-ACC. Ormawa kini dapat mengirim Excel daftar nama.');
+            ->with('success', 'Proposal/LPJ berhasil di-ACC. Ormawa kini dapat mengirim Excel daftar nama.');
     }
 
     /**
@@ -265,10 +317,10 @@ class SertifikatController extends BaseController
     public function requestRevision(int $id)
     {
         if (! $this->isAdminRole()) {
-            return redirect()->to(base_url("admin/sertifikat/{$id}"))->with('error', 'Hanya admin yang dapat meminta revisi LPJ.');
+            return redirect()->to(base_url("admin/sertifikat/{$id}"))->with('error', 'Hanya admin yang dapat meminta revisi.');
         }
 
-        $this->authorizeRequest($id);
+        $row = $this->authorizeRequest($id);
 
         $rules = [
             'revision_section' => 'required|min_length[2]|max_length[200]',
@@ -301,12 +353,20 @@ class SertifikatController extends BaseController
             'created_at'     => $now,
         ]);
 
+        NotificationService::notifyOrmawa(
+            (int) ($row['organization_id'] ?? 0),
+            'sertifikat_revision',
+            'Revisi Diperlukan: ' . $section,
+            'Admin meminta revisi pada "' . ($row['program_name'] ?? '') . '": ' . $notes,
+            'admin/sertifikat/' . $id
+        );
+
         return redirect()->to(base_url("admin/sertifikat/{$id}"))
             ->with('success', 'Catatan revisi berhasil dikirim ke Ormawa.');
     }
 
     /**
-     * Ormawa membalas revisi admin dengan mengunggah ulang LPJ perbaikan + pesan balasan.
+     * Ormawa membalas revisi admin / melengkapi berkas Proposal & LPJ perbaikan.
      */
     public function replyRevision(int $id)
     {
@@ -322,6 +382,7 @@ class SertifikatController extends BaseController
 
         $rules = [
             'reply_message' => 'required|min_length[3]|max_length[3000]',
+            'proposal_file' => 'permit_empty|max_size[proposal_file,10240]|ext_in[proposal_file,pdf,doc,docx]',
             'lpj_file'      => 'permit_empty|max_size[lpj_file,10240]|ext_in[lpj_file,pdf,doc,docx]',
         ];
         if (! $this->validate($rules)) {
@@ -338,14 +399,27 @@ class SertifikatController extends BaseController
         $attachPath = null;
         $attachName = null;
 
-        $file = $this->request->getFile('lpj_file');
-        if ($file && $file->isValid() && ! $file->hasMoved()) {
-            $attachName = $file->getClientName();
-            $saved      = save_uploaded_media($file, 'sertifikat_lpj', $row['lpj_file_path'] ?? null);
-            if ($saved) {
-                $attachPath                    = $saved;
-                $updateData['lpj_file_path']     = $saved;
-                $updateData['lpj_original_name'] = $attachName;
+        $proposalFile = $this->request->getFile('proposal_file');
+        if ($proposalFile && $proposalFile->isValid() && ! $proposalFile->hasMoved()) {
+            $propName = $proposalFile->getClientName();
+            $savedProp = save_uploaded_media($proposalFile, 'sertifikat_proposal', $row['proposal_file_path'] ?? null);
+            if ($savedProp) {
+                $updateData['proposal_file_path']     = $savedProp;
+                $updateData['proposal_original_name'] = $propName;
+                $attachPath                           = $savedProp;
+                $attachName                           = $propName;
+            }
+        }
+
+        $lpjFile = $this->request->getFile('lpj_file');
+        if ($lpjFile && $lpjFile->isValid() && ! $lpjFile->hasMoved()) {
+            $lpjName  = $lpjFile->getClientName();
+            $savedLpj = save_uploaded_media($lpjFile, 'sertifikat_lpj', $row['lpj_file_path'] ?? null);
+            if ($savedLpj) {
+                $updateData['lpj_file_path']     = $savedLpj;
+                $updateData['lpj_original_name'] = $lpjName;
+                $attachPath                      = $savedLpj;
+                $attachName                      = $lpjName;
             }
         }
 
@@ -356,15 +430,23 @@ class SertifikatController extends BaseController
             'sender_user_id'  => (int) ($user['id'] ?? 0),
             'sender_role'     => (string) ($user['role'] ?? 'mahasiswa'),
             'action_type'     => 'reply_revision',
-            'section_note'    => $row['revision_section'] ?? 'Perbaikan LPJ',
+            'section_note'    => $row['revision_section'] ?? 'Perbaikan Proposal / LPJ',
             'message'         => $message,
             'attachment_path' => $attachPath,
             'attachment_name' => $attachName,
             'created_at'      => $now,
         ]);
 
+        $orgLabel = trim((string) ($row['org_name'] ?? $user['org_name'] ?? 'Ormawa'));
+        NotificationService::notifyAdmins(
+            'sertifikat_reply',
+            'Balasan Revisi dari Ormawa',
+            $orgLabel . ' mengirim perbaikan Proposal/LPJ untuk "' . ($row['program_name'] ?? '') . '".',
+            'admin/sertifikat/' . $id
+        );
+
         return redirect()->to(base_url("admin/sertifikat/{$id}"))
-            ->with('success', 'Balasan revisi & LPJ perbaikan berhasil dikirim ke admin.');
+            ->with('success', 'Balasan & berkas perbaikan Proposal/LPJ berhasil dikirim ke admin.');
     }
 
     /**
@@ -400,32 +482,65 @@ class SertifikatController extends BaseController
         }
 
         $rules = [
-            'excel_file' => 'uploaded[excel_file]|max_size[excel_file,5120]|ext_in[excel_file,xlsx,csv]',
+            'excel_file'   => 'uploaded[excel_file]|max_size[excel_file,5120]|ext_in[excel_file,xlsx,csv]',
+            'excel_file_2' => 'permit_empty|max_size[excel_file_2,5120]|ext_in[excel_file_2,xlsx,csv]',
+            'excel_file_3' => 'permit_empty|max_size[excel_file_3,5120]|ext_in[excel_file_3,xlsx,csv]',
         ];
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $file     = $this->request->getFile('excel_file');
-        $origName = $file->getClientName();
-        $ext      = strtolower($file->getExtension() ?: pathinfo($origName, PATHINFO_EXTENSION));
-        $tmpPath  = $file->getTempName();
+        $excelInputs = [
+            'excel_file'   => ['path_col' => 'excel_file_path', 'name_col' => 'excel_original_name'],
+            'excel_file_2' => ['path_col' => 'excel_2_file_path', 'name_col' => 'excel_2_original_name'],
+            'excel_file_3' => ['path_col' => 'excel_3_file_path', 'name_col' => 'excel_3_original_name'],
+        ];
 
-        try {
-            $parsed = CertificateService::parseSpreadsheetRecipients($tmpPath, $ext);
-        } catch (Throwable $e) {
-            return redirect()->back()->with('error', 'Gagal membaca file Excel: ' . $e->getMessage());
+        $parsedAll   = [];
+        $updateExcel = ['status' => 'excel_submitted'];
+        $firstSaved  = null;
+        $firstOrig   = null;
+        $uploadedCnt = 0;
+
+        foreach ($excelInputs as $field => $cols) {
+            $file = $this->request->getFile($field);
+            if (! $file || ! $file->isValid() || $file->hasMoved()) {
+                continue;
+            }
+            $origName = $file->getClientName();
+            $ext      = strtolower($file->getExtension() ?: pathinfo($origName, PATHINFO_EXTENSION));
+            $tmpPath  = $file->getTempName();
+
+            try {
+                $parsed = CertificateService::parseSpreadsheetRecipients($tmpPath, $ext);
+            } catch (Throwable $e) {
+                return redirect()->back()->with('error', 'Gagal membaca ' . $origName . ': ' . $e->getMessage());
+            }
+
+            $parsedAll = array_merge($parsedAll, $parsed);
+            $saved     = save_uploaded_media($file, 'sertifikat_excel', $row[$cols['path_col']] ?? null);
+            $updateExcel[$cols['path_col']] = $saved ?: ($row[$cols['path_col']] ?? null);
+            $updateExcel[$cols['name_col']] = $origName;
+
+            if ($firstSaved === null) {
+                $firstSaved = $saved;
+                $firstOrig  = $origName;
+            }
+            $uploadedCnt++;
         }
 
-        $savedExcel = save_uploaded_media($file, 'sertifikat_excel', $row['excel_file_path'] ?? null);
-        $now        = date('Y-m-d H:i:s');
-        $user       = $this->currentUser();
+        if (empty($parsedAll)) {
+            return redirect()->back()->with('error', 'Tidak ada data penerima sertifikat yang terbaca dari file Excel.');
+        }
+
+        $now  = date('Y-m-d H:i:s');
+        $user = $this->currentUser();
 
         $recModel = new CertificateRecipientModel();
         $recModel->where('request_id', $id)->delete();
 
         $batch = [];
-        foreach ($parsed as $p) {
+        foreach ($parsedAll as $p) {
             $batch[] = [
                 'request_id'        => $id,
                 'recipient_name'    => $p['recipient_name'],
@@ -439,26 +554,30 @@ class SertifikatController extends BaseController
         }
         $recModel->insertBatch($batch);
 
-        (new CertificateRequestModel())->update($id, [
-            'excel_file_path'     => $savedExcel ?: ($row['excel_file_path'] ?? null),
-            'excel_original_name' => $origName,
-            'status'              => 'excel_submitted',
-        ]);
+        (new CertificateRequestModel())->update($id, $updateExcel);
 
         (new CertificateRevisionModel())->insert([
             'request_id'      => $id,
             'sender_user_id'  => (int) ($user['id'] ?? 0),
             'sender_role'     => (string) ($user['role'] ?? 'mahasiswa'),
             'action_type'     => 'submit_excel',
-            'section_note'    => 'Upload Daftar Nama Sertifikat',
-            'message'         => 'File daftar nama (' . count($parsed) . ' penerima) berhasil diajukan untuk di-generate admin.',
-            'attachment_path' => $savedExcel,
-            'attachment_name' => $origName,
+            'section_note'    => 'Upload Daftar Nama Sertifikat (' . $uploadedCnt . ' File Excel)',
+            'message'         => $uploadedCnt . ' file Excel daftar nama (' . count($parsedAll) . ' penerima) berhasil diajukan untuk di-generate admin.',
+            'attachment_path' => $firstSaved,
+            'attachment_name' => $firstOrig,
             'created_at'      => $now,
         ]);
 
+        $orgLabel = trim((string) ($row['org_name'] ?? $user['org_name'] ?? 'Ormawa'));
+        NotificationService::notifyAdmins(
+            'sertifikat_excel',
+            'Daftar Nama Excel Diunggah',
+            $orgLabel . ' mengunggah ' . $uploadedCnt . ' file Excel (' . count($parsedAll) . ' penerima) untuk "' . ($row['program_name'] ?? '') . '". Siap di-generate.',
+            'admin/sertifikat/' . $id
+        );
+
         return redirect()->to(base_url("admin/sertifikat/{$id}"))
-            ->with('success', 'Daftar nama berhasil diunggah (' . count($parsed) . ' peserta). Menunggu admin menekan tombol Generate dengan PIN keamanan.');
+            ->with('success', 'Daftar nama dari ' . $uploadedCnt . ' file Excel berhasil diunggah (' . count($parsedAll) . ' peserta). Menunggu admin menekan Generate.');
     }
 
     /**
@@ -543,6 +662,14 @@ class SertifikatController extends BaseController
             'message'        => count($recipients) . ' sertifikat berhasil di-generate menggunakan Dompdf dengan tanda tangan digital direktur dan terverifikasi QR.',
             'created_at'     => $signedAt,
         ]);
+
+        NotificationService::notifyOrmawa(
+            (int) ($row['organization_id'] ?? 0),
+            'sertifikat_generated',
+            'Sertifikat Telah Terbit',
+            count($recipients) . ' sertifikat untuk "' . ($row['program_name'] ?? '') . '" telah di-generate & ditandatangani digital. Silakan unduh.',
+            'admin/sertifikat/' . $id
+        );
 
         return redirect()->to(base_url("admin/sertifikat/{$id}"))
             ->with('success', count($recipients) . ' sertifikat berhasil di-generate & ditandatangani secara digital.');
@@ -649,12 +776,21 @@ class SertifikatController extends BaseController
         $relPath  = null;
         $origName = null;
 
-        if ($kind === 'lpj') {
+        if ($kind === 'proposal') {
+            $relPath  = $row['proposal_file_path'] ?? null;
+            $origName = $row['proposal_original_name'] ?: 'Proposal_Program_Kerja.pdf';
+        } elseif ($kind === 'lpj') {
             $relPath  = $row['lpj_file_path'] ?? null;
             $origName = $row['lpj_original_name'] ?: 'LPJ_Program_Kerja.pdf';
         } elseif ($kind === 'excel') {
             $relPath  = $row['excel_file_path'] ?? null;
-            $origName = $row['excel_original_name'] ?: 'Daftar_Peserta.xlsx';
+            $origName = $row['excel_original_name'] ?: 'Daftar_Peserta_1.xlsx';
+        } elseif ($kind === 'excel2') {
+            $relPath  = $row['excel_2_file_path'] ?? null;
+            $origName = $row['excel_2_original_name'] ?: 'Daftar_Peserta_2.xlsx';
+        } elseif ($kind === 'excel3') {
+            $relPath  = $row['excel_3_file_path'] ?? null;
+            $origName = $row['excel_3_original_name'] ?: 'Daftar_Peserta_3.xlsx';
         } elseif ($kind === 'rev') {
             $revId = (int) ($this->request->getGet('rev_id') ?? 0);
             $rev   = (new CertificateRevisionModel())->where('id', $revId)->where('request_id', $id)->first();

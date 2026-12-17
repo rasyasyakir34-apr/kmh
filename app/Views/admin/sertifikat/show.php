@@ -7,6 +7,7 @@
   $recipients = $recipients ?? [];
   $isOrmawa   = ! empty($isOrmawa);
   $isAdmin    = ! empty($isAdmin);
+  $sheetLinks = $sheetLinks ?? [];
   $director   = $director ?? ['name' => '', 'nip' => '', 'title' => '', 'has_ttd' => false];
 
   $id     = (int) ($row['id'] ?? 0);
@@ -21,9 +22,9 @@
   };
 
   $statusBadge = match ($status) {
-    'lpj_pending'     => ['Menunggu Review LPJ Admin', 'bg-amber-50 text-amber-800 border-amber-200'],
-    'revision_needed' => ['Perlu Revisi LPJ', 'bg-rose-50 text-rose-700 border-rose-200'],
-    'lpj_approved'    => ['LPJ Disetujui — Silakan Upload Excel', 'bg-sky-50 text-sky-700 border-sky-200'],
+    'lpj_pending'     => ['Menunggu Review Proposal & LPJ Admin', 'bg-amber-50 text-amber-800 border-amber-200'],
+    'revision_needed' => ['Perlu Revisi Proposal / LPJ', 'bg-rose-50 text-rose-700 border-rose-200'],
+    'lpj_approved'    => ['Proposal & LPJ Disetujui — Silakan Upload Excel', 'bg-sky-50 text-sky-700 border-sky-200'],
     'excel_submitted' => ['Daftar Excel Terkirim — Siap Generate Admin', 'bg-indigo-50 text-indigo-700 border-indigo-200'],
     'generated'       => ['Sertifikat Selesai Digenerate & TTD Digital', 'bg-emerald-50 text-emerald-700 border-emerald-200'],
     default           => ['Diproses', 'bg-slate-100 text-slate-700 border-slate-200'],
@@ -74,7 +75,7 @@
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
     <?php
       $steps = [
-        1 => '1. Upload LPJ Proker',
+        1 => '1. Upload Proposal & LPJ',
         2 => '2. Review / Revisi Admin',
         3 => '3. Upload Excel Nama',
         4 => '4. Generate + TTD Digital',
@@ -102,7 +103,7 @@
   <!-- Kolom Kiri: Info & Aksi Utama -->
   <div class="lg:col-span-2 space-y-6">
 
-    <!-- Ringkasan Berkas LPJ & Excel -->
+    <!-- Ringkasan Berkas Proposal, LPJ & Excel -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
       <h2 class="text-lg font-bold text-slate-900">Informasi Kegiatan &amp; Dokumen</h2>
       <div class="grid sm:grid-cols-2 gap-4 text-sm">
@@ -125,23 +126,44 @@
       <?php endif; ?>
 
       <div class="flex flex-wrap gap-3 pt-1">
+        <?php if (! empty($row['proposal_file_path'])): ?>
+          <a href="<?= base_url("admin/sertifikat/{$id}/file/proposal") ?>"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polsri hover:opacity-95 text-white text-xs font-semibold transition">
+            Download Proposal (<?= esc($row['proposal_original_name'] ?: 'Proposal') ?>)
+          </a>
+        <?php endif; ?>
+
         <?php if (! empty($row['lpj_file_path'])): ?>
           <a href="<?= base_url("admin/sertifikat/{$id}/file/lpj") ?>"
              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-            Download File LPJ (<?= esc($row['lpj_original_name'] ?: 'LPJ') ?>)
+            Download LPJ (<?= esc($row['lpj_original_name'] ?: 'LPJ') ?>)
           </a>
         <?php endif; ?>
 
         <?php if (! empty($row['excel_file_path'])): ?>
           <a href="<?= base_url("admin/sertifikat/{$id}/file/excel") ?>"
              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
-            Download File Excel (<?= esc($row['excel_original_name'] ?: 'Excel') ?>)
+            Download Excel 1 (<?= esc($row['excel_original_name'] ?: 'Excel 1') ?>)
+          </a>
+        <?php endif; ?>
+
+        <?php if (! empty($row['excel_2_file_path'])): ?>
+          <a href="<?= base_url("admin/sertifikat/{$id}/file/excel2") ?>"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
+            Download Excel 2 (<?= esc($row['excel_2_original_name'] ?: 'Excel 2') ?>)
+          </a>
+        <?php endif; ?>
+
+        <?php if (! empty($row['excel_3_file_path'])): ?>
+          <a href="<?= base_url("admin/sertifikat/{$id}/file/excel3") ?>"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
+            Download Excel 3 (<?= esc($row['excel_3_original_name'] ?: 'Excel 3') ?>)
           </a>
         <?php endif; ?>
       </div>
     </div>
 
-    <!-- AKSI ADMIN: Review LPJ (ACC Langsung / Revisi Per Bagian) -->
+    <!-- AKSI ADMIN: Review Proposal & LPJ (ACC Langsung / Revisi Per Bagian) -->
     <?php if ($isAdmin && in_array($status, ['lpj_pending', 'revision_needed'], true)): ?>
       <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <h2 class="text-lg font-bold text-slate-900">Tindakan Verifikasi Admin</h2>
@@ -151,13 +173,13 @@
           <form method="post" action="<?= base_url("admin/sertifikat/{$id}/approve") ?>"
                 class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
             <?= csrf_field() ?>
-            <div class="font-bold text-emerald-900 text-sm">ACC Langsung LPJ</div>
-            <p class="text-xs text-emerald-800">Setujui LPJ agar Ormawa dapat lanjut mengirim Excel nama penerima sertifikat.</p>
+            <div class="font-bold text-emerald-900 text-sm">ACC Proposal &amp; LPJ</div>
+            <p class="text-xs text-emerald-800">Setujui Proposal/LPJ agar Ormawa dapat lanjut mengirim daftar nama Excel sertifikat.</p>
             <textarea name="admin_notes" rows="2" placeholder="Catatan persetujuan (opsional)..."
                       class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             <button type="submit"
                     class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-              ✓ ACC Langsung LPJ
+              ✓ ACC Proposal &amp; LPJ
             </button>
           </form>
 
@@ -165,10 +187,10 @@
           <form method="post" action="<?= base_url("admin/sertifikat/{$id}/revision") ?>"
                 class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3">
             <?= csrf_field() ?>
-            <div class="font-bold text-rose-900 text-sm">Minta Revisi LPJ</div>
+            <div class="font-bold text-rose-900 text-sm">Minta Revisi Proposal / LPJ</div>
             <div>
               <label class="block text-[11px] font-semibold text-rose-900 mb-1">Bagian yang Direvisi <span class="text-rose-600">*</span></label>
-              <input type="text" name="revision_section" required placeholder="Contoh: BAB III Anggaran / Lampiran Dokumentasi"
+              <input type="text" name="revision_section" required placeholder="Contoh: Proposal BAB II / LPJ Anggaran"
                      value="<?= esc(old('revision_section')) ?>"
                      class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white text-xs outline-none focus:ring-2 focus:ring-rose-500">
             </div>
@@ -186,14 +208,39 @@
       </div>
     <?php endif; ?>
 
-    <!-- INFO ORMAWA SAAT LPJ MENUNGGU REVIEW -->
+    <!-- INFO ORMAWA SAAT MENUNGGU REVIEW (+ Opsi Lengkapi Proposal/LPJ) -->
     <?php if ($isOrmawa && $status === 'lpj_pending'): ?>
-      <div class="bg-amber-50 rounded-2xl border border-amber-200 p-5 text-sm text-amber-900">
-        <strong>Menunggu Verifikasi Admin:</strong> LPJ program kerja Anda sedang ditinjau oleh admin. Setelah di-ACC admin, form upload Excel daftar nama sertifikat akan terbuka otomatis.
+      <div class="bg-amber-50 rounded-2xl border border-amber-200 p-5 space-y-4">
+        <div class="text-sm text-amber-900">
+          <strong>Menunggu Verifikasi Admin:</strong> Berkas Proposal/LPJ program kerja Anda sedang ditinjau admin. Setelah di-ACC admin, form upload Excel daftar nama sertifikat akan terbuka otomatis.
+        </div>
+
+        <form method="post" action="<?= base_url("admin/sertifikat/{$id}/reply") ?>" enctype="multipart/form-data"
+              class="bg-white rounded-xl border border-amber-200 p-4 space-y-3">
+          <?= csrf_field() ?>
+          <div class="text-xs font-bold text-slate-900">Perbarui / Lengkapi Berkas Proposal &amp; LPJ</div>
+          <input type="hidden" name="reply_message" value="Melengkapi atau memperbarui berkas Proposal/LPJ.">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload / Ganti Proposal (PDF/DOC/DOCX)</label>
+              <input type="file" name="proposal_file" accept=".pdf,.doc,.docx"
+                     class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload / Ganti LPJ (PDF/DOC/DOCX)</label>
+              <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
+                     class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
+            </div>
+          </div>
+          <button type="submit"
+                  class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            Simpan Perubahan Berkas
+          </button>
+        </form>
       </div>
     <?php endif; ?>
 
-    <!-- AKSI ORMAWA: Balas Revisi & Upload Ulang LPJ -->
+    <!-- AKSI ORMAWA: Balas Revisi & Upload Ulang Proposal / LPJ -->
     <?php if ($isOrmawa && $status === 'revision_needed'): ?>
       <div class="bg-rose-50 rounded-2xl border border-rose-200 p-6 shadow-sm space-y-4">
         <div>
@@ -207,13 +254,20 @@
         <form method="post" action="<?= base_url("admin/sertifikat/{$id}/reply") ?>" enctype="multipart/form-data"
               class="bg-white rounded-xl border border-rose-200 p-4 space-y-3">
           <?= csrf_field() ?>
-          <div class="font-bold text-slate-900 text-sm">Balas Revisi &amp; Kirim LPJ Perbaikan</div>
+          <div class="font-bold text-slate-900 text-sm">Balas Revisi &amp; Kirim Perbaikan Proposal / LPJ</div>
           <textarea name="reply_message" rows="3" required placeholder="Jelaskan bagian yang sudah Anda perbaiki..."
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-blue-500"><?= esc(old('reply_message')) ?></textarea>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Upload File LPJ Hasil Revisi (PDF/DOC/DOCX)</label>
-            <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
-                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Proposal Hasil Revisi (PDF/DOC/DOCX)</label>
+              <input type="file" name="proposal_file" accept=".pdf,.doc,.docx"
+                     class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Upload LPJ Hasil Revisi (PDF/DOC/DOCX)</label>
+              <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
+                     class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
+            </div>
           </div>
           <button type="submit"
                   class="px-5 py-2.5 rounded-xl bg-polsri text-white text-xs font-bold hover:opacity-95 transition">
@@ -223,27 +277,69 @@
       </div>
     <?php endif; ?>
 
-    <!-- AKSI ORMAWA: Upload Excel Daftar Nama Sertifikat setelah LPJ ACC -->
-    <?php if ($isOrmawa && in_array($status, ['lpj_approved', 'excel_submitted'], true)): ?>
-      <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <!-- LINK 3 SPREADSHEET GOOGLE SHEETS (untuk pengisian/upload data Excel) -->
+    <?php if (! empty($sheetLinks)): ?>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Upload Excel Daftar Nama Sertifikat</h2>
-            <p class="text-xs text-slate-600 mt-0.5">
-              LPJ sudah disetujui! Unggah file <strong>.xlsx</strong> atau <strong>.csv</strong> berisi kolom: <em>Nama Lengkap, Sebagai / Peran, NIM / Instansi</em>.
-            </p>
+            <h2 class="text-sm font-bold text-slate-900">Link Upload 3 Spreadsheet Excel (Google Sheets)</h2>
+            <p class="text-xs text-slate-500">Isi atau unduh file Excel dari 3 tautan resmi berikut sebelum mengunggah berkas ke sistem:</p>
           </div>
           <a href="<?= base_url('admin/sertifikat/template-excel') ?>"
-             class="self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-sky-300 text-sky-800 hover:bg-sky-100 text-xs font-bold transition">
-            ↓ Download Template Excel (.xlsx)
+             class="self-start text-xs font-semibold text-sky-700 hover:underline shrink-0">
+            ↓ Template Lokal (.xlsx)
           </a>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-2.5">
+          <?php foreach ($sheetLinks as $sl): ?>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-xs font-bold text-slate-900"><?= esc($sl['label']) ?></div>
+              <div class="flex items-center gap-1.5">
+                <a href="<?= esc($sl['edit_url']) ?>" target="_blank" rel="noopener noreferrer"
+                   class="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">
+                  Buka Sheet ↗
+                </a>
+                <a href="<?= esc($sl['export_xlsx_url']) ?>" target="_blank" rel="noopener noreferrer"
+                   class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition">
+                  .XLSX
+                </a>
+              </div>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    <?php endif; ?>
+
+    <!-- AKSI ORMAWA: Upload Hingga 3 File Excel Daftar Nama Sertifikat setelah Proposal & LPJ ACC -->
+    <?php if ($isOrmawa && in_array($status, ['lpj_approved', 'excel_submitted'], true)): ?>
+      <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Upload Excel Daftar Nama Sertifikat (Maks. 3 File)</h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Proposal/LPJ sudah disetujui! Unggah 1 hingga 3 file <strong>.xlsx</strong> atau <strong>.csv</strong> berisi kolom: <em>Nama Lengkap, Sebagai / Peran, NIM / Instansi</em>.
+          </p>
         </div>
 
         <form method="post" action="<?= base_url("admin/sertifikat/{$id}/upload-excel") ?>" enctype="multipart/form-data"
               class="bg-white rounded-xl border border-sky-200 p-4 space-y-3">
           <?= csrf_field() ?>
-          <input type="file" name="excel_file" accept=".xlsx,.csv" required
-                 class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white border border-slate-200 rounded-xl p-1.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">File Excel 1 (Wajib) <span class="text-rose-500">*</span></label>
+            <input type="file" name="excel_file" accept=".xlsx,.csv" required
+                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white border border-slate-200 rounded-xl p-1.5">
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">File Excel 2 (Opsional)</label>
+              <input type="file" name="excel_file_2" accept=".xlsx,.csv"
+                     class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white border border-slate-200 rounded-xl p-1">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">File Excel 3 (Opsional)</label>
+              <input type="file" name="excel_file_3" accept=".xlsx,.csv"
+                     class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white border border-slate-200 rounded-xl p-1">
+            </div>
+          </div>
           <button type="submit"
                   class="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
             <?= $status === 'excel_submitted' ? 'Perbarui File Excel Daftar Nama' : 'Ajukan Daftar Nama Excel ke Admin' ?>
@@ -255,7 +351,7 @@
     <!-- INFO ADMIN SAAT MENUNGGU EXCEL ORMAWA -->
     <?php if ($isAdmin && $status === 'lpj_approved'): ?>
       <div class="bg-sky-50 rounded-2xl border border-sky-200 p-5 text-sm text-sky-900">
-        <strong>LPJ Sudah Di-ACC:</strong> Menunggu pihak Ormawa mengunggah file Excel daftar nama penerima sertifikat.
+        <strong>Proposal &amp; LPJ Sudah Di-ACC:</strong> Menunggu pihak Ormawa mengunggah file Excel daftar nama penerima sertifikat.
       </div>
     <?php endif; ?>
 

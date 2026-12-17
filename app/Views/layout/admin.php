@@ -70,6 +70,7 @@
       'settings' => '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.7l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.7-.3 1.6 1.6 0 0 0-1 1.5V22a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.7.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 4.6 15a1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.7l-.1-.1A2 2 0 1 1 7 4.4l.1.1A1.6 1.6 0 0 0 9 4.6 1.6 1.6 0 0 0 10.5 3V3a2 2 0 1 1 4 0v.1A1.6 1.6 0 0 0 15 4.6a1.6 1.6 0 0 0 1.7-.3l.1-.1A2 2 0 1 1 20 7l-.1.1A1.6 1.6 0 0 0 19.4 9c0 .6.3 1.2.9 1.5H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
       'users' => '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
       'sertifikat' => '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 8h10M7 12h6"/><circle cx="17" cy="14" r="3"/><path d="M15.5 16.5L15 21l2-1 2 1-.5-4.5"/></svg>',
+      'notifikasi' => '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
       default => '<span class="w-5 h-5 inline-block"></span>'
     };
   };
@@ -78,6 +79,18 @@
   $me = session()->get('user');
   $isOrmawa = ($me['role'] ?? '') === 'mahasiswa';
 
+  $notifUnread = 0;
+  $notifLatest = [];
+  if (! empty($me)) {
+      try {
+          $notifUnread = \App\Libraries\NotificationService::unreadCount((array) $me);
+          $notifLatest = \App\Libraries\NotificationService::getForUser((array) $me, 8);
+      } catch (\Throwable $e) {
+          $notifUnread = 0;
+          $notifLatest = [];
+      }
+  }
+
   if ($isOrmawa) {
       $myOrgId    = (int) ($me['organization_id'] ?? 0);
       $orgEditUrl = $myOrgId > 0 ? base_url("admin/organisasi/{$myOrgId}/edit") : base_url('admin');
@@ -85,6 +98,7 @@
 
       $adminMenus = [
           ['key'=>'dashboard','label'=>'Dashboard Ormawa','url'=>base_url('admin'),'icon'=>'dashboard'],
+          ['key'=>'notifikasi','label'=>'Notifikasi','url'=>base_url('admin/notifikasi'),'icon'=>'notifikasi','badge'=>$notifUnread],
           ['key'=>'organisasi','label'=>'Profil Organisasi','url'=>$orgEditUrl,'icon'=>'organisasi'],
           ['key'=>'sections','label'=>'Struktur & Divisi','url'=>$orgSecUrl,'icon'=>'sections'],
           ['key'=>'posts','label'=>'Artikel Kegiatan','url'=>base_url('admin/posts'),'icon'=>'posts'],
@@ -93,6 +107,7 @@
   } else {
       $adminMenus = [
           ['key'=>'dashboard','label'=>'Dashboard','url'=>base_url('admin'),'icon'=>'dashboard'],
+          ['key'=>'notifikasi','label'=>'Notifikasi','url'=>base_url('admin/notifikasi'),'icon'=>'notifikasi','badge'=>$notifUnread],
           ['key'=>'categories','label'=>'Kategori','url'=>base_url('admin/categories'),'icon'=>'categories'],
           ['key'=>'widgets','label'=>'Widget Sidebar','url'=>base_url('admin/widgets'),'icon'=>'widgets'],
           ['key'=>'menus','label'=>'Menu Navigasi','url'=>base_url('admin/menus'),'icon'=>'menus'],
@@ -108,7 +123,7 @@
           ['key'=>'organisasi','label'=>'Organisasi Mahasiswa','url'=>base_url('admin/organisasi'),'icon'=>'organisasi'],
 
           ['key'=>'downloads','label'=>'Dokumen & Unduhan','url'=>base_url('admin/downloads'),'icon'=>'downloads'],
-          ['key'=>'sertifikat','label'=>'Sertifikat & LPJ','url'=>base_url('admin/sertifikat'),'icon'=>'sertifikat'],
+          ['key'=>'sertifikat','label'=>'Sertifikat, Proposal & LPJ','url'=>base_url('admin/sertifikat'),'icon'=>'sertifikat'],
           ['key'=>'prestasi','label'=>'Prestasi Mahasiswa','url'=>base_url('admin/prestasi'),'icon'=>'prestasi'],
           ['key'=>'galeri','label'=>'Galeri','url'=>base_url('admin/galeri'),'icon'=>'galeri'],
           // ['key'=>'carousel','label'=>'Carousel Beranda','url'=>base_url('admin/carousel'),'icon'=>'carousel'],
@@ -168,7 +183,11 @@
             </span>
             <span class="font-medium sidebar-label"><?= esc($m['label']) ?></span>
 
-            <?php if($active): ?>
+            <?php if (! empty($m['badge'])): ?>
+              <span class="ml-auto px-2 py-0.5 rounded-full text-[11px] font-bold sidebar-label <?= $active ? 'bg-white text-slate-900' : 'bg-rose-600 text-white' ?>">
+                <?= (int) $m['badge'] ?>
+              </span>
+            <?php elseif($active): ?>
               <span class="ml-auto w-2 h-2 rounded-full bg-white/90 sidebar-label"></span>
             <?php endif; ?>
           </a>
@@ -307,6 +326,11 @@
               <?= $icon($m['icon']) ?>
             </span>
             <span class="font-medium"><?= esc($m['label']) ?></span>
+            <?php if (! empty($m['badge'])): ?>
+              <span class="ml-auto px-2 py-0.5 rounded-full text-[11px] font-bold <?= $active ? 'bg-white text-slate-900' : 'bg-rose-600 text-white' ?>">
+                <?= (int) $m['badge'] ?>
+              </span>
+            <?php endif; ?>
           </a>
         </li>
         <?php endforeach; ?>
@@ -410,6 +434,63 @@
             <?php endif; ?>
           <?php endif; ?>
 
+          <!-- Lonceng Notifikasi -->
+          <div class="relative" id="adminNotifWrapper">
+            <button type="button" id="adminNotifBtn" aria-label="Notifikasi" aria-expanded="false"
+                    class="relative w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center transition">
+              <?= $icon('notifikasi') ?>
+              <span id="adminNotifBadge"
+                    class="<?= $notifUnread > 0 ? '' : 'hidden' ?> absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                <?= $notifUnread > 99 ? '99+' : $notifUnread ?>
+              </span>
+            </button>
+
+            <div id="adminNotifDropdown"
+                 class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Notifikasi</span>
+                <div class="flex items-center gap-2">
+                  <?php if ($notifUnread > 0): ?>
+                    <form method="post" action="<?= base_url('admin/notifikasi/read-all') ?>">
+                      <?= csrf_field() ?>
+                      <button type="submit" class="text-[11px] font-semibold text-[#005BAC] hover:underline">
+                        Tandai semua dibaca
+                      </button>
+                    </form>
+                  <?php endif; ?>
+                  <a href="<?= base_url('admin/notifikasi') ?>" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900">
+                    Semua →
+                  </a>
+                </div>
+              </div>
+
+              <div id="adminNotifList" class="divide-y divide-slate-100 overflow-y-auto" style="max-height: 22rem;">
+                <?php if (empty($notifLatest)): ?>
+                  <div class="p-6 text-center text-xs text-slate-500">Belum ada notifikasi.</div>
+                <?php else: ?>
+                  <?php foreach ($notifLatest as $nf): ?>
+                    <?php $nfRead = (int) ($nf['is_read'] ?? 0) === 1; ?>
+                    <a href="<?= base_url('admin/notifikasi/' . (int) $nf['id'] . '/open') ?>"
+                       class="block px-4 py-3 hover:bg-slate-50 transition <?= $nfRead ? 'bg-white' : 'bg-sky-50/50' ?>">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                          <?php if (! $nfRead): ?>
+                            <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+                          <?php endif; ?>
+                          <span><?= esc($nf['title']) ?></span>
+                        </span>
+                        <span class="text-[10px] text-slate-400 shrink-0">
+                          <?= ! empty($nf['created_at']) ? esc(date('d M H:i', strtotime((string) $nf['created_at']))) : '' ?>
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-1 line-clamp-2"><?= esc($nf['message']) ?></p>
+                    </a>
+                  <?php endforeach; ?>
+                <?php endif; ?>
+              </div>
+            </div>
+          </div>
+
           <a href="<?= base_url('logout') ?>"
              class="inline-flex items-center px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm">
             Keluar
@@ -476,6 +557,68 @@
   openBtn?.addEventListener('click', openMobile);
   closeBtn?.addEventListener('click', closeMobile);
   overlay?.addEventListener('click', closeMobile);
+
+  // ===== Dropdown & Live Polling Notifikasi =====
+  (function () {
+    const wrapper = document.getElementById('adminNotifWrapper');
+    const btn     = document.getElementById('adminNotifBtn');
+    const drop    = document.getElementById('adminNotifDropdown');
+    const badge   = document.getElementById('adminNotifBadge');
+    const listEl  = document.getElementById('adminNotifList');
+    if (!wrapper || !btn || !drop) return;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = drop.classList.contains('hidden');
+      drop.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrapper.contains(e.target)) {
+        drop.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    function escHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    async function pollNotifications() {
+      try {
+        const res = await fetch('<?= base_url('admin/notifikasi/poll') ?>', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const cnt = Number(data.unreadCount || 0);
+        if (badge) {
+          badge.textContent = cnt > 99 ? '99+' : String(cnt);
+          badge.classList.toggle('hidden', cnt <= 0);
+        }
+        if (listEl && Array.isArray(data.items)) {
+          if (data.items.length === 0) {
+            listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Belum ada notifikasi.</div>';
+          } else {
+            listEl.innerHTML = data.items.map((nf) => {
+              const dot = nf.is_read ? '' : '<span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>';
+              const bg  = nf.is_read ? 'bg-white' : 'bg-sky-50/50';
+              return '<a href="' + escHtml(nf.open_url) + '" class="block px-4 py-3 hover:bg-slate-50 transition ' + bg + '">'
+                + '<div class="flex items-center justify-between gap-2">'
+                + '<span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">' + dot + '<span>' + escHtml(nf.title) + '</span></span>'
+                + '<span class="text-[10px] text-slate-400 shrink-0">' + escHtml(nf.time_label) + '</span>'
+                + '</div>'
+                + '<p class="text-xs text-slate-600 mt-1 line-clamp-2">' + escHtml(nf.message) + '</p>'
+                + '</a>';
+            }).join('');
+          }
+        }
+      } catch (err) {}
+    }
+
+    setInterval(pollNotifications, 30000);
+  })();
 </script>
 
 <!-- Modal Konfirmasi Hapus -->

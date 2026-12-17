@@ -423,7 +423,14 @@ $routes->group('admin', [
     $routes->post('prestasi/delete/(:num)',  'PrestasiController::delete/$1',  ['as' => 'admin.prestasi.delete']);
     $routes->post('prestasi/toggle/(:num)',  'PrestasiController::toggle/$1',  ['as' => 'admin.prestasi.toggle']);
 
-    // Sertifikat & LPJ Proker (Ormawa & Admin)
+    // Notifikasi (Admin & Ormawa)
+    $routes->get('notifikasi',              'NotificationController::index',       ['as' => 'admin.notifikasi.index']);
+    $routes->get('notifikasi/poll',         'NotificationController::poll',        ['as' => 'admin.notifikasi.poll']);
+    $routes->get('notifikasi/(:num)/open',  'NotificationController::open/$1',     ['as' => 'admin.notifikasi.open']);
+    $routes->post('notifikasi/(:num)/read', 'NotificationController::markRead/$1', ['as' => 'admin.notifikasi.read']);
+    $routes->post('notifikasi/read-all',    'NotificationController::markAllRead', ['as' => 'admin.notifikasi.read_all']);
+
+    // Sertifikat, Proposal & LPJ Proker (Ormawa & Admin)
     $routes->get('sertifikat',                        'SertifikatController::index',                 ['as' => 'admin.sertifikat.index']);
     $routes->get('sertifikat/create',                 'SertifikatController::create',                ['as' => 'admin.sertifikat.create']);
     $routes->post('sertifikat/store',                 'SertifikatController::store',                 ['as' => 'admin.sertifikat.store']);

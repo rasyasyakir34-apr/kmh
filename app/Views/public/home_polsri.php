@@ -87,36 +87,45 @@ elseif (!empty($featuredRaw))       $slidesRaw = $featuredRaw;
 elseif (!empty($carouselRaw))       $slidesRaw = $carouselRaw;
 elseif (!empty($postsRaw))          $slidesRaw = array_slice($postsRaw, 0, 8);
 
-$posts    = array_map($normalize, $postsRaw);
-$featured = array_map($normalize, $featuredRaw);
-$slides   = array_map($normalize, $slidesRaw);
+$posts     = array_map($normalize, $postsRaw);
+$featured  = array_map($normalize, $featuredRaw);
+$dynSlides = array_map($normalize, $slidesRaw);
 
-/* DB fresh and empty: no dummy slides */
-if (empty($slides)) {
-    $slides = [];
-}
+$welcomeSlide = [
+    'slug'          => '',
+    'id'            => null,
+    'url'           => base_url('layanan'),
+    'href'          => base_url('layanan'),
+    'title'         => 'Selamat Datang di Portal Kemahasiswaan Polsri',
+    'excerpt'       => 'Pusat informasi dan layanan terpadu mahasiswa Politeknik Negeri Sriwijaya: beasiswa, organisasi mahasiswa (Ormawa), prestasi, agenda kampus, serta arsip dokumen resmi.',
+    'cover_image'   => 'images/polsri-hero.jpeg',
+    'category_name' => 'Portal Resmi',
+    'category_slug' => 'welcome',
+    'badge_label'   => 'Selamat Datang',
+    'card_badge'    => 'Polsri 2026',
+    'date_label'    => 'Kampus Palembang',
+    'cta_label'     => 'Jelajahi Layanan',
+    'published_at'  => null,
+    'views'         => 0,
+    'author_name'   => 'Kemahasiswaan Polsri',
+    'link'          => null,
+    'image'         => null,
+    'is_welcome'    => true,
+];
 
-$hero        = $slides[0] ?? null;
-$heroHref    = $hero ? $linkFor($hero) : base_url('layanan');
-$heroTitle   = $hero['title'] ?? 'Pusat Layanan Kemahasiswaan & Alumni';
-$heroExcerpt = $hero['excerpt'] ?? 'Portal resmi layanan administrasi kemahasiswaan, pengembangan prestasi, beasiswa, dan organisasi Politeknik Negeri Sriwijaya.';
-$heroCatName = $hero['category_name'] ?? '';
-$heroBadgeLabel = !$hero
-    ? 'Layanan Terpadu'
-    : (stripos($heroCatName, 'prestasi') !== false ? 'Prestasi Unggulan' : 'Sorotan Utama');
+// Slide pertama selalu Welcome Web permanen, diikuti maksimal 4 sorotan terbaru
+$slides = array_merge([$welcomeSlide], array_slice($dynSlides, 0, 4));
 
-/* Latest Posts: normalisasi & hindari duplikasi langsung dari item hero utama jika ada berita lain */
+$hero           = $slides[0];
+$heroHref       = $hero['href'];
+$heroTitle      = $hero['title'];
+$heroExcerpt    = $hero['excerpt'];
+$heroCatName    = $hero['category_name'];
+$heroBadgeLabel = $hero['badge_label'];
+$heroCtaLabel   = $hero['cta_label'];
+
+/* Latest Posts: normalisasi berita terbaru untuk grid di bawah */
 $latestPosts = array_map($normalize, (array) ($latestPosts ?? $postsRaw));
-if ($hero && count($latestPosts) > 1) {
-    $heroKey = (string) ($hero['slug'] ?? $hero['id'] ?? '');
-    $filteredLatest = array_values(array_filter($latestPosts, static function (array $item) use ($heroKey): bool {
-        $itemKey = (string) ($item['slug'] ?? $item['id'] ?? '');
-        return $heroKey === '' || $itemKey !== $heroKey;
-    }));
-    if (!empty($filteredLatest)) {
-        $latestPosts = $filteredLatest;
-    }
-}
 ?>
 
 <!-- BEGIN: MainContent (Hero Section) -->
@@ -124,7 +133,7 @@ if ($hero && count($latestPosts) > 1) {
   <!-- Large Graphic Text Watermark in Background -->
   <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center pointer-events-none -z-10 select-none overflow-hidden" aria-hidden="true">
     <span class="inline-block lux-float-slow text-[12vw] font-black uppercase tracking-widest bg-watermark-text opacity-40 leading-none">
-      <?= esc(!empty($hero['title']) ? explode(' ', $hero['title'])[0] : 'POLSRI') ?>
+      POLSRI
     </span>
   </div>
 
@@ -158,7 +167,7 @@ if ($hero && count($latestPosts) > 1) {
         <!-- Primary & Secondary CTA Buttons -->
         <div class="flex flex-wrap items-center gap-4 w-full sm:w-auto" data-lux-hero style="--lux-delay: 300ms;">
           <a id="hero-main-btn" class="lux-sheen inline-flex items-center justify-center gap-3 min-h-[44px] px-8 py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 group" href="<?= esc($heroHref) ?>">
-            <span>Lihat Selengkapnya</span>
+            <span id="hero-main-btn-label"><?= esc($heroCtaLabel) ?></span>
             <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform" aria-hidden="true"></i>
           </a>
           <a class="inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 font-semibold text-sm sm:text-base border border-slate-300 shadow-sm hover:border-slate-400 hover:-translate-y-0.5 transition-all duration-200" href="<?= base_url('prestasi') ?>">
@@ -183,20 +192,22 @@ if ($hero && count($latestPosts) > 1) {
           <div class="swiper-wrapper">
             <?php foreach(array_slice($slides, 0, 5) as $idx => $s):
               $slideCover = !empty($s['cover_image']) ? $asset($s['cover_image']) : '';
-              $slideBadge = stripos($s['category_name'] ?? '', 'prestasi') !== false ? 'Unggulan' : 'Terkini';
+              $isWelcome  = !empty($s['is_welcome']);
+              $slideBadge = $s['card_badge'] ?? (stripos($s['category_name'] ?? '', 'prestasi') !== false ? 'Unggulan' : 'Terkini');
+              $slideMeta  = $s['date_label'] ?? $fmtDate($s['published_at']);
             ?>
             <div class="swiper-slide">
               <div class="relative glass-card rounded-3xl p-4 sm:p-5 shadow-xl shadow-slate-200/60 border border-slate-200/90 transition-all duration-300 hover:border-amber-300 group flex flex-col sm:flex-row gap-5 items-stretch bg-white">
                 <!-- Picture Frame Container -->
                 <div class="relative overflow-hidden rounded-2xl w-full sm:w-5/12 h-[220px] sm:h-auto min-h-[220px] bg-slate-100 border border-slate-200 shadow-inner flex-shrink-0 flex items-center justify-center">
                   <?php if($slideCover !== ''): ?>
-                    <?= $imgTag($s['cover_image'], $s['title'], 'w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out', $idx > 0) ?>
+                    <?= $imgTag($s['cover_image'], $s['title'], 'w-full h-full object-cover ' . ($isWelcome ? 'object-center' : 'object-top') . ' group-hover:scale-105 transition-transform duration-700 ease-out', $idx > 0) ?>
                   <?php else: ?>
                     <img alt="Ilustrasi <?= esc($s['title']) ?> - Politeknik Negeri Sriwijaya" width="160" height="160" <?= $idx > 0 ? 'loading="lazy"' : 'fetchpriority="high"' ?> decoding="async" class="w-full h-full max-w-[160px] max-h-[160px] object-contain p-6 group-hover:scale-105 transition-transform duration-700 ease-out" src="<?= esc($logoUrl) ?>"/>
                   <?php endif; ?>
                   <!-- Top Floating Badges on Image -->
                   <div class="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold tracking-wide bg-white/95 backdrop-blur-md text-amber-800 border border-amber-300 shadow-md">
-                    <i class="fa-solid fa-medal text-amber-600 text-xs" aria-hidden="true"></i>
+                    <i class="fa-solid <?= $isWelcome ? 'fa-building-columns' : 'fa-medal' ?> text-amber-600 text-xs" aria-hidden="true"></i>
                     <span><?= esc($slideBadge) ?></span>
                   </div>
                 </div>
@@ -207,10 +218,12 @@ if ($hero && count($latestPosts) > 1) {
                     <!-- Category & Date Row -->
                     <div class="flex items-center justify-between text-xs text-slate-600 font-medium mb-3 gap-2">
                       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-800 tracking-wider uppercase"><?= esc($s['category_name'] ?: 'Umum') ?></span>
-                      <span class="flex items-center gap-1.5 text-slate-600 font-medium">
-                        <i class="fa-regular fa-calendar text-[11px]" aria-hidden="true"></i>
-                        <?= esc($fmtDate($s['published_at'])) ?>
-                      </span>
+                      <?php if ($slideMeta !== ''): ?>
+                        <span class="flex items-center gap-1.5 text-slate-600 font-medium">
+                          <i class="fa-regular <?= $isWelcome ? 'fa-compass' : 'fa-calendar' ?> text-[11px]" aria-hidden="true"></i>
+                          <?= esc($slideMeta) ?>
+                        </span>
+                      <?php endif; ?>
                     </div>
 
                     <!-- Title and Subtitle -->
@@ -472,6 +485,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const heroMainTitle = document.getElementById('hero-main-title');
     const heroMainDesc = document.getElementById('hero-main-desc');
     const heroMainBtn = document.getElementById('hero-main-btn');
+    const heroMainBtnLabel = document.getElementById('hero-main-btn-label');
     const heroBadgeLabel = document.getElementById('hero-badge-label');
     const heroCatLabel = document.getElementById('hero-cat-label');
 
@@ -511,10 +525,11 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                     }, 180);
                     if (heroMainBtn && s.href) heroMainBtn.href = s.href;
+                    if (heroMainBtnLabel) heroMainBtnLabel.textContent = s.cta_label || 'Lihat Selengkapnya';
                     if (heroCatLabel) heroCatLabel.textContent = s.category_name || 'Polsri 2026';
                     if (heroBadgeLabel) {
                         const isPrestasi = (s.category_name || '').toLowerCase().includes('prestasi');
-                        heroBadgeLabel.textContent = isPrestasi ? 'Prestasi Unggulan' : 'Sorotan Utama';
+                        heroBadgeLabel.textContent = s.badge_label || (isPrestasi ? 'Prestasi Unggulan' : 'Sorotan Utama');
                     }
                 }
             }
