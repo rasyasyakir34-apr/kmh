@@ -69,20 +69,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Tailwind CSS CDN -->
-  <script>
-    (() => {
-      try {
-        if (localStorage.getItem('polsri_theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-          document.documentElement.style.colorScheme = 'dark';
-        }
-      } catch (e) {}
-    })();
-  </script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -188,144 +177,6 @@
     ::-webkit-scrollbar-track { background: #F1F5F9; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
-
-    /* ==========================================================
-       Dark Mode Support (html.dark)
-       ========================================================== */
-    html.dark body {
-      background-color: #0B1120 !important;
-      color: #E2E8F0 !important;
-    }
-
-    html.dark .glass-nav {
-      background: rgba(15, 23, 42, 0.9) !important;
-      border-bottom-color: #1E293B !important;
-    }
-
-    html.dark header.glass-nav.is-scrolled {
-      background: rgba(15, 23, 42, 0.96) !important;
-      border-bottom-color: #334155 !important;
-    }
-
-    html.dark #mobile-nav {
-      background: rgba(15, 23, 42, 0.98) !important;
-      border-top-color: #1E293B !important;
-    }
-
-    html.dark #mobile-nav a:hover {
-      background-color: #1E293B !important;
-    }
-
-    html.dark .bg-watermark-text {
-      -webkit-text-stroke: 1.5px rgba(226, 232, 240, 0.06);
-    }
-
-    html.dark .glass-card,
-    html.dark .service-card,
-    html.dark .news-card,
-    html.dark .pcard {
-      background-color: #111827 !important;
-      border-color: #243247 !important;
-    }
-
-    html.dark main > div.bg-white,
-    html.dark main > section.bg-white,
-    html.dark main > div[class*="bg-slate-50"],
-    html.dark main > section[class*="bg-slate-50"],
-    html.dark main > section[class*="bg-[#F8FAFC]"],
-    html.dark main > section[class*="from-slate-50"] {
-      background-color: #0B1120 !important;
-      background-image: none !important;
-    }
-
-    html.dark main [class*="bg-white"]:not(.bg-amber-500):not(.bg-amber-400) {
-      background-color: #111827 !important;
-    }
-
-    html.dark main [class*="bg-slate-50"],
-    html.dark main [class*="bg-[#F8FAFC]"] {
-      background-color: #162033 !important;
-    }
-
-    html.dark main [class*="bg-slate-100"],
-    html.dark header [class*="bg-slate-100"] {
-      background-color: #1E293B !important;
-    }
-
-    html.dark main [class*="bg-blue-50"],
-    html.dark main [class*="bg-indigo-50"] {
-      background-color: rgba(59, 130, 246, 0.14) !important;
-    }
-
-    html.dark header [class*="bg-amber-50"],
-    html.dark main [class*="bg-amber-50"] {
-      background-color: rgba(245, 158, 11, 0.14) !important;
-    }
-
-    html.dark main [class*="bg-emerald-50"] {
-      background-color: rgba(16, 185, 129, 0.14) !important;
-    }
-
-    html.dark .border-slate-100,
-    html.dark .border-slate-200,
-    html.dark .border-slate-200\/80,
-    html.dark .border-slate-200\/90,
-    html.dark .border-slate-300,
-    html.dark .border-blue-100,
-    html.dark .border-amber-200,
-    html.dark .border-amber-300,
-    html.dark .ring-slate-100 {
-      border-color: #243247 !important;
-      --tw-ring-color: #243247 !important;
-    }
-
-    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-      border-color: #1E293B !important;
-    }
-
-    html.dark .text-slate-900:not(.bg-amber-500):not(.bg-amber-400):not(.bg-white),
-    html.dark .text-\[\#0F172A\] {
-      color: #F8FAFC !important;
-    }
-
-    html.dark .text-slate-800 {
-      color: #E2E8F0 !important;
-    }
-
-    html.dark .text-slate-700 {
-      color: #CBD5E1 !important;
-    }
-
-    html.dark .text-slate-600 {
-      color: #94A3B8 !important;
-    }
-
-    html.dark .text-slate-500 {
-      color: #94A3B8 !important;
-    }
-
-    html.dark .text-\[\#005BAC\] {
-      color: #60A5FA !important;
-    }
-
-    html.dark .text-amber-700,
-    html.dark .text-amber-800 {
-      color: #FBBF24 !important;
-    }
-
-    html.dark input,
-    html.dark select,
-    html.dark textarea {
-      color: #F1F5F9 !important;
-    }
-
-    html.dark input::placeholder,
-    html.dark textarea::placeholder {
-      color: #94A3B8 !important;
-    }
-
-    html.dark ::-webkit-scrollbar-track { background: #0F172A; }
-    html.dark ::-webkit-scrollbar-thumb { background: #334155; }
   </style>
 
   <!-- Luxury Motion System -->
@@ -384,11 +235,6 @@
             <input name="q" value="<?= esc(service('request')->getGet('q') ?? '') ?>" aria-label="Cari informasi kemahasiswaan" class="w-full h-10 pl-9 pr-4 text-xs bg-slate-100/90 border border-slate-200 rounded-full text-slate-800 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-400/20 transition-all" placeholder="Cari informasi..." type="text"/>
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none" aria-hidden="true"></i>
           </form>
-
-          <!-- Quick Theme Toggle Button -->
-          <button id="themeToggleBtn" aria-label="Ganti Tema" aria-pressed="false" title="Ganti ke mode gelap" onclick="toggleTheme()" class="w-10 h-10 rounded-full flex items-center justify-center border border-slate-200 bg-slate-100/80 text-slate-600 hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50 transition shrink-0" type="button">
-            <i class="fa-solid fa-moon text-sm" aria-hidden="true"></i>
-          </button>
 
           <!-- Masuk Portal Link (teks saja, ringkas) -->
           <?php if(session('user')): ?>
@@ -636,32 +482,7 @@
       });
     }
 
-    // 3. Theme toggle (persisted in localStorage)
-    const themeBtn = document.getElementById('themeToggleBtn');
-    const syncThemeBtn = () => {
-      const isDark = document.documentElement.classList.contains('dark');
-      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
-      if (themeBtn) {
-        themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-        themeBtn.setAttribute('title', isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
-        const icon = themeBtn.querySelector('i');
-        if (icon) {
-          icon.classList.toggle('fa-moon', !isDark);
-          icon.classList.toggle('fa-sun', isDark);
-        }
-      }
-    };
-    syncThemeBtn();
-
-    window.toggleTheme = () => {
-      const isDark = document.documentElement.classList.toggle('dark');
-      try {
-        localStorage.setItem('polsri_theme', isDark ? 'dark' : 'light');
-      } catch (e) {}
-      syncThemeBtn();
-    };
-
-    // 4. Scroll-Triggered Luxury Reveal & Pointer Spotlight
+    // 3. Scroll-Triggered Luxury Reveal & Pointer Spotlight
     if (!prefersReduced) {
       // Auto-tag common cards/sections if not explicitly tagged
       const autoSelectors = [
