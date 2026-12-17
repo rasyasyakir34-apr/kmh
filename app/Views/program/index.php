@@ -90,8 +90,8 @@
           <button type="button" class="cat-filter-btn min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="beasiswa">
             Beasiswa
           </button>
-          <button type="button" class="cat-filter-btn min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="pkm">
-            Inovasi PKM
+          <button type="button" class="cat-filter-btn min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="karir">
+            Karir &amp; Wirausaha
           </button>
           <button type="button" class="cat-filter-btn min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs whitespace-nowrap transition-colors" data-target="poliklinik">
             Poliklinik
@@ -191,54 +191,50 @@
           </div>
         </article>
 
-        <!-- Core Service 2: Program Kreativitas Mahasiswa -->
-        <article class="service-card group bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 hover:border-[#005BAC]/40 hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden" data-category="pkm">
+        <!-- Core Service 2: UPA Pengembangan Karir dan Kewirausahaan -->
+        <article class="service-card group bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 hover:border-[#005BAC]/40 hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden" data-category="karir">
           <div class="flex flex-col gap-4">
             <div class="flex items-start justify-between">
               <div class="w-14 h-14 rounded-2xl bg-slate-100 text-[#005BAC] border border-slate-200 flex items-center justify-center shadow-sm">
-                <span class="material-symbols-outlined text-[32px]">science</span>
+                <span class="material-symbols-outlined text-[32px]">business_center</span>
               </div>
               <span class="px-3.5 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200 text-[11px] font-extrabold uppercase tracking-wide">
-                Riset, Inovasi &amp; PIMNAS
+                Karir, Magang &amp; Wirausaha
               </span>
             </div>
 
             <div>
               <h3 class="text-xl font-bold text-slate-900 group-hover:text-[#005BAC] transition-colors">
-                Program Kreativitas Mahasiswa
+                UPA Pengembangan Karir dan Kewirausahaan
               </h3>
               <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                Wadah pembinaan, bimbingan proposal, pengajuan insentif, dan pendampingan tim PKM Polsri menuju ajang nasional PIMNAS.
+                Layanan pengembangan karir, pusat informasi lowongan kerja (JCDC), tracer study alumni, serta inkubasi Program Mahasiswa Wirausaha (PMW) Polsri.
               </p>
             </div>
 
             <!-- Quick Links Chips -->
             <div class="flex flex-wrap gap-1.5 pt-1">
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
-                <span class="material-symbols-outlined text-[14px]">co_present</span>
-                Bimbingan Proposal
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="https://jcdc.polsri.ac.id/" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-outlined text-[14px]">work</span>
+                JCDC Polsri
               </a>
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
-                <span class="material-symbols-outlined text-[14px]">description</span>
-                Template PKM 2026
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="https://uptpkk.polsri.ac.id/" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-outlined text-[14px]">language</span>
+                Portal UPA PKK
               </a>
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
-                <span class="material-symbols-outlined text-[14px]">calendar_month</span>
-                Jadwal Unggah
-              </a>
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
-                <span class="material-symbols-outlined text-[14px]">supervisor_account</span>
-                Daftar Pembimbing
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="https://uptpkk.polsri.ac.id/pmw2024/" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-outlined text-[14px]">storefront</span>
+                PMW 2024
               </a>
             </div>
           </div>
 
           <div class="pt-6 mt-4 border-t border-slate-100 flex items-center justify-between">
             <span class="text-xs text-slate-500">
-              Agenda: <strong class="text-slate-900 font-bold">Review Internal Tahap I</strong>
+              Unit: <strong class="text-slate-900 font-bold">JCDC &amp; UPT PKK Polsri</strong>
             </span>
-            <a class="px-4 py-2.5 rounded-xl bg-[#005BAC] text-white font-bold text-xs hover:bg-[#004D91] transition-colors shadow-sm inline-flex items-center gap-2 group-hover:gap-3" href="<?= base_url('kreativitas') ?>">
-              <span>Akses Layanan PKM</span>
+            <a class="px-4 py-2.5 rounded-xl bg-[#005BAC] text-white font-bold text-xs hover:bg-[#004D91] transition-colors shadow-sm inline-flex items-center gap-2 group-hover:gap-3" href="https://uptpkk.polsri.ac.id/" target="_blank" rel="noopener noreferrer">
+              <span>Akses Layanan Karir</span>
               <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </a>
           </div>
