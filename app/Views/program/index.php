@@ -152,30 +152,32 @@
 
             <div>
               <h3 class="text-xl font-bold text-slate-900 group-hover:text-[#005BAC] transition-colors">
-                Beasiswa
+                <a href="<?= base_url('beasiswa') ?>" target="_blank" rel="noopener noreferrer" class="hover:underline decoration-[#005BAC]/40 underline-offset-4">
+                  Beasiswa
+                </a>
               </h3>
               <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                Informasi dan pendaftaran beasiswa KIP Kuliah, Beasiswa Prestasi, Beasiswa Mitra Industri (Djarum, BSI, BAZNAS, Bank Indonesia, dll).
+                Informasi lengkap Beasiswa Internal &amp; Pemerintah (BeaSmart Polsri), Beasiswa Mitra &amp; Lembaga Eksternal, hingga Beasiswa Studi Lanjut &amp; Internasional.
               </p>
             </div>
 
             <!-- Quick Links Chips -->
             <div class="flex flex-wrap gap-1.5 pt-1">
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
-                <span class="material-symbols-outlined text-[14px]">link</span>
-                KIP-Kuliah
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="<?= base_url('beasiswa#beasiswa-internal') ?>" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-outlined text-[14px]">school</span>
+                Internal &amp; KIP Kuliah
               </a>
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="<?= base_url('beasiswa#beasiswa-mitra') ?>" target="_blank" rel="noopener noreferrer">
                 <span class="material-symbols-outlined text-[14px]">corporate_fare</span>
                 Beasiswa Mitra
               </a>
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
-                <span class="material-symbols-outlined text-[14px]">menu_book</span>
-                Panduan Seleksi
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="<?= base_url('beasiswa#beasiswa-internasional') ?>" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-outlined text-[14px]">public</span>
+                Studi Lanjut &amp; Internasional
               </a>
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
-                <span class="material-symbols-outlined text-[14px]">checklist</span>
-                Cek Status Penerima
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="https://beasiswa.polsri.ac.id/" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-outlined text-[14px]">link</span>
+                Portal BeaSmart
               </a>
             </div>
           </div>
@@ -184,9 +186,9 @@
             <span class="text-xs text-slate-500">
               Status: <strong class="text-slate-900 font-bold">Pendaftaran Aktif</strong>
             </span>
-            <a class="px-4 py-2.5 rounded-xl bg-[#005BAC] text-white font-bold text-xs hover:bg-[#004D91] transition-colors shadow-sm inline-flex items-center gap-2 group-hover:gap-3" href="<?= base_url('beasiswa') ?>">
+            <a class="px-4 py-2.5 rounded-xl bg-[#005BAC] text-white font-bold text-xs hover:bg-[#004D91] transition-colors shadow-sm inline-flex items-center gap-2 group-hover:gap-3" href="<?= base_url('beasiswa') ?>" target="_blank" rel="noopener noreferrer">
               <span>Akses Layanan Beasiswa</span>
-              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              <span class="material-symbols-outlined text-[18px]">open_in_new</span>
             </a>
           </div>
         </article>
