@@ -180,9 +180,10 @@ if (class_exists(\App\Controllers\Home::class) && method_exists(\App\Controllers
 if (class_exists(\App\Controllers\DownloadsController::class)) {
 
     $routes->group('download', ['namespace' => 'App\Controllers'], static function (RouteCollection $routes) {
-        $routes->get('/',               'DownloadsController::index',   ['as' => 'download.list']);
-        $routes->get('file/(:segment)', 'DownloadsController::file/$1', ['as' => 'download.file']);
-        $routes->get('(:segment)',      'DownloadsController::show/$1', ['as' => 'download.show']);
+        $routes->get('/',                   'DownloadsController::index',    ['as' => 'download.list']);
+        $routes->get('file/(:segment)',     'DownloadsController::file/$1',  ['as' => 'download.file']);
+        $routes->get('template/(:segment)', 'DownloadsController::template/$1', ['as' => 'download.template']);
+        $routes->get('(:segment)',          'DownloadsController::show/$1',  ['as' => 'download.show']);
     });
 
 } else {

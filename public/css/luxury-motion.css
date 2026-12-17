@@ -244,6 +244,7 @@ header.glass-nav nav.xl\:flex > a:hover::after {
 }
 
 .hero-blob {
+  pointer-events: none;
   animation: luxAuraFloat 16s ease-in-out infinite alternate;
   will-change: transform;
 }

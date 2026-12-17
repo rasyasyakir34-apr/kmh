@@ -318,19 +318,19 @@
 
             <!-- Quick Links Chips -->
             <div class="flex flex-wrap gap-1.5 pt-1">
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="<?= base_url('download?cat=administrasi#katalog-standar') ?>">
                 <span class="material-symbols-outlined text-[14px]">assignment</span>
                 Formulir Dispensasi
               </a>
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="<?= base_url('download?cat=ormawa#katalog-standar') ?>">
                 <span class="material-symbols-outlined text-[14px]">inventory</span>
                 Format LPJ Ormawa
               </a>
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="<?= base_url('download?cat=pedoman#katalog-standar') ?>">
                 <span class="material-symbols-outlined text-[14px]">policy</span>
                 Pedoman Mahasiswa
               </a>
-              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="#arsip-section">
+              <a class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-700 hover:bg-slate-900 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1 border border-slate-200" href="<?= base_url('download?cat=pedoman#katalog-standar') ?>">
                 <span class="material-symbols-outlined text-[14px]">approval</span>
                 Pengajuan Legalisir
               </a>
@@ -383,11 +383,11 @@
             </div>
           </div>
           <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
-            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">PDF • 420 KB</span>
-            <button class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" onclick="alert('Mengunduh Formulir Pengajuan Rekomendasi Beasiswa Polsri')">
+            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">DOC • Template</span>
+            <a class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" href="<?= base_url('download/template/formulir-rekomendasi-beasiswa') ?>">
               <span class="material-symbols-outlined text-[18px]">download</span>
               <span>Unduh Form</span>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -407,11 +407,11 @@
             </div>
           </div>
           <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
-            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">DOCX • 1.2 MB</span>
-            <button class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" onclick="alert('Mengunduh Template Proposal PKM 2026')">
+            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">DOC • Kerangka</span>
+            <a class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" href="<?= base_url('download/template/template-proposal-pkm-2026') ?>">
               <span class="material-symbols-outlined text-[18px]">download</span>
               <span>Unduh Form</span>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -431,11 +431,11 @@
             </div>
           </div>
           <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
-            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">PDF • 310 KB</span>
-            <button class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" onclick="alert('Mengunduh Blanko Pemeriksaan Poliklinik Polsri')">
+            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">DOC • Template</span>
+            <a class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" href="<?= base_url('download/template/blanko-pemeriksaan-poliklinik') ?>">
               <span class="material-symbols-outlined text-[18px]">download</span>
               <span>Unduh Form</span>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -455,11 +455,11 @@
             </div>
           </div>
           <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
-            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">DOCX • 890 KB</span>
-            <button class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" onclick="alert('Mengunduh Format LPJ Ormawa Polsri')">
+            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">DOC • Format Baku</span>
+            <a class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" href="<?= base_url('download/template/format-lpj-ormawa') ?>">
               <span class="material-symbols-outlined text-[18px]">download</span>
               <span>Unduh Form</span>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -479,11 +479,11 @@
             </div>
           </div>
           <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
-            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">PDF • 512 KB</span>
-            <button class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" onclick="alert('Mengunduh Formulir Izin Kegiatan Kampus Polsri')">
+            <span class="text-xs text-slate-500 px-3 py-1 rounded-lg bg-slate-100 font-medium">DOC • Template</span>
+            <a class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-900 hover:text-white text-xs font-bold transition-all flex items-center gap-2 shadow-sm" href="<?= base_url('download/template/formulir-izin-kegiatan-sarpras') ?>">
               <span class="material-symbols-outlined text-[18px]">download</span>
               <span>Unduh Form</span>
-            </button>
+            </a>
           </div>
         </div>
 

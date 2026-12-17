@@ -23,8 +23,8 @@ $heroActions = $heroActions ?? [];
 ?>
 <section class="relative overflow-hidden bg-[#F8FAFC] border-b border-slate-100">
   <!-- Dekor latar -->
-  <div class="hero-blob w-[560px] h-[560px] bg-blue-100/60 -top-40 -right-32"></div>
-  <div class="hero-blob w-[420px] h-[420px] bg-indigo-50/70 -bottom-40 -left-32"></div>
+  <div class="hero-blob pointer-events-none absolute w-[560px] h-[560px] rounded-full blur-3xl bg-blue-100/60 -top-40 -right-32" aria-hidden="true"></div>
+  <div class="hero-blob pointer-events-none absolute w-[420px] h-[420px] rounded-full blur-3xl bg-indigo-50/70 -bottom-40 -left-32" aria-hidden="true"></div>
 
   <div class="relative max-w-7xl mx-auto px-4 md:px-6 pt-8 md:pt-12 pb-12 md:pb-16">
     <!-- Breadcrumb -->
