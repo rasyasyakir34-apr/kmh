@@ -68,26 +68,40 @@
   </div>
 
   <div class="grid md:grid-cols-2 gap-4">
-    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-      <label class="block text-sm font-semibold text-slate-800">
-        Upload Proposal Kegiatan
-      </label>
-      <input type="file" name="proposal_file" accept=".pdf,.doc,.docx"
-             class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 border border-slate-200 bg-white rounded-xl p-1.5">
-      <p class="text-[11px] text-slate-500">Format: PDF, DOC, DOCX (maks. 10 MB).</p>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+      <div class="text-sm font-semibold text-slate-800">Proposal Kegiatan</div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Drive Proposal (Disarankan · Hemat DB)</label>
+        <input type="url" name="proposal_gdrive_url" value="<?= esc(old('proposal_gdrive_url')) ?>"
+               placeholder="https://drive.google.com/..."
+               class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Atau Upload File Proposal (Opsional)</label>
+        <input type="file" name="proposal_file" accept=".pdf,.doc,.docx"
+               class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 border border-slate-200 bg-white rounded-xl p-1.5">
+        <p class="text-[11px] text-slate-500 mt-1">PDF, DOC, DOCX (maks. 10 MB).</p>
+      </div>
     </div>
 
-    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-      <label class="block text-sm font-semibold text-slate-800">
-        Upload LPJ Laporan Program Kerja
-      </label>
-      <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
-             class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 border border-slate-200 bg-white rounded-xl p-1.5">
-      <p class="text-[11px] text-slate-500">Format: PDF, DOC, DOCX (maks. 10 MB).</p>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+      <div class="text-sm font-semibold text-slate-800">LPJ Laporan Program Kerja</div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Drive LPJ (Disarankan · Hemat DB)</label>
+        <input type="url" name="lpj_gdrive_url" value="<?= esc(old('lpj_gdrive_url')) ?>"
+               placeholder="https://drive.google.com/..."
+               class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Atau Upload File LPJ (Opsional)</label>
+        <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
+               class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 border border-slate-200 bg-white rounded-xl p-1.5">
+        <p class="text-[11px] text-slate-500 mt-1">PDF, DOC, DOCX (maks. 10 MB).</p>
+      </div>
     </div>
   </div>
   <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
-    <strong>Catatan:</strong> Anda dapat mengunggah <strong>Proposal</strong> dan <strong>LPJ</strong> sekaligus, atau minimal salah satu terlebih dahulu untuk mulai ditinjau admin.
+    <strong>Catatan:</strong> Sangat disarankan mengisi <strong>Link Google Drive</strong> agar database tidak penuh. Anda dapat mengirim Proposal &amp; LPJ sekaligus atau salah satu terlebih dahulu.
   </p>
 
   <?php if (! empty($sheetLinks)): ?>

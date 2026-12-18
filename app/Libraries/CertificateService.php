@@ -37,14 +37,19 @@ class CertificateService
             . '`description` TEXT NULL,'
             . '`proposal_file_path` VARCHAR(255) NULL,'
             . '`proposal_original_name` VARCHAR(255) NULL,'
+            . '`proposal_gdrive_url` VARCHAR(500) NULL,'
             . '`lpj_file_path` VARCHAR(255) NULL,'
             . '`lpj_original_name` VARCHAR(255) NULL,'
+            . '`lpj_gdrive_url` VARCHAR(500) NULL,'
             . '`excel_file_path` VARCHAR(255) NULL,'
             . '`excel_original_name` VARCHAR(255) NULL,'
             . '`excel_2_file_path` VARCHAR(255) NULL,'
             . '`excel_2_original_name` VARCHAR(255) NULL,'
             . '`excel_3_file_path` VARCHAR(255) NULL,'
             . '`excel_3_original_name` VARCHAR(255) NULL,'
+            . '`excel_gdrive_url` VARCHAR(500) NULL,'
+            . '`gdrive_cert_url` VARCHAR(500) NULL,'
+            . '`recipient_total` INT(11) UNSIGNED NOT NULL DEFAULT 0,'
             . '`status` VARCHAR(40) NOT NULL DEFAULT \'lpj_pending\','
             . '`revision_section` VARCHAR(200) NULL,'
             . '`admin_notes` TEXT NULL,'
@@ -107,10 +112,15 @@ class CertificateService
             $alterCols = [
                 'proposal_file_path'     => 'ADD COLUMN `proposal_file_path` VARCHAR(255) NULL AFTER `description`',
                 'proposal_original_name' => 'ADD COLUMN `proposal_original_name` VARCHAR(255) NULL AFTER `proposal_file_path`',
+                'proposal_gdrive_url'    => 'ADD COLUMN `proposal_gdrive_url` VARCHAR(500) NULL AFTER `proposal_original_name`',
+                'lpj_gdrive_url'         => 'ADD COLUMN `lpj_gdrive_url` VARCHAR(500) NULL AFTER `lpj_original_name`',
                 'excel_2_file_path'      => 'ADD COLUMN `excel_2_file_path` VARCHAR(255) NULL AFTER `excel_original_name`',
                 'excel_2_original_name'  => 'ADD COLUMN `excel_2_original_name` VARCHAR(255) NULL AFTER `excel_2_file_path`',
                 'excel_3_file_path'      => 'ADD COLUMN `excel_3_file_path` VARCHAR(255) NULL AFTER `excel_2_original_name`',
                 'excel_3_original_name'  => 'ADD COLUMN `excel_3_original_name` VARCHAR(255) NULL AFTER `excel_3_file_path`',
+                'excel_gdrive_url'       => 'ADD COLUMN `excel_gdrive_url` VARCHAR(500) NULL AFTER `excel_3_original_name`',
+                'gdrive_cert_url'        => 'ADD COLUMN `gdrive_cert_url` VARCHAR(500) NULL AFTER `excel_gdrive_url`',
+                'recipient_total'        => 'ADD COLUMN `recipient_total` INT(11) UNSIGNED NOT NULL DEFAULT 0 AFTER `gdrive_cert_url`',
             ];
             foreach ($alterCols as $colName => $sql) {
                 if (! in_array($colName, $existingCols, true)) {
@@ -190,6 +200,12 @@ class CertificateService
         if (empty($data['signing_secret'])) {
             $data['signing_secret'] = bin2hex(random_bytes(32));
             $dirty = true;
+        }
+        foreach (['gdrive_folder_url', 'gdrive_webhook_url', 'gdrive_folder_id', 'gdrive_webhook_secret'] as $gKey) {
+            if (! array_key_exists($gKey, $data)) {
+                $data[$gKey] = '';
+                $dirty       = true;
+            }
         }
 
         if (! $row || $dirty) {
@@ -1123,5 +1139,108 @@ class CertificateService
         $bytes = (string) file_get_contents($tmp);
         @unlink($tmp);
         return $bytes;
+    }
+
+    /**
+     * Unggah file (PDF/ZIP) hasil generate ke Google Drive melalui Google Apps Script Web App webhook.
+     *
+     * @return array{url: string, file_id: string}|null
+     */
+    public static function uploadBytesToGoogleDriveWebhook(string $bytes, string $filename, string $mimeType, array $security): ?array
+    {
+        $webhookUrl = trim((string) ($security['gdrive_webhook_url'] ?? ''));
+        if ($webhookUrl === '' || ! function_exists('curl_init')) {
+            return null;
+        }
+
+        $payload = json_encode([
+            'token'     => (string) ($security['gdrive_webhook_secret'] ?? ''),
+            'folder_id' => (string) ($security['gdrive_folder_id'] ?? ''),
+            'filename'  => $filename,
+            'mimeType'  => $mimeType,
+            'base64'    => base64_encode($bytes),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $ch = curl_init($webhookUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS      => 5,
+            CURLOPT_TIMEOUT        => 45,
+        ]);
+        $resp = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if (! is_string($resp) || $code < 200 || $code >= 400) {
+            return null;
+        }
+
+        $json = json_decode($resp, true);
+        if (! is_array($json) || empty($json['url'])) {
+            return null;
+        }
+
+        return [
+            'url'     => (string) $json['url'],
+            'file_id' => (string) ($json['fileId'] ?? $json['file_id'] ?? ''),
+        ];
+    }
+
+    /**
+     * Bersihkan blob file lampiran dan ribuan baris penerima dari database setelah masuk Google Drive.
+     */
+    public static function purgeDbPayloadForRequest(int $requestId, array $row, bool $purgeRecipients = true, bool $purgeAttachments = true): int
+    {
+        helper('asset');
+        $db      = Database::connect();
+        $removed = 0;
+
+        if ($purgeRecipients) {
+            $cnt = (int) $db->table('certificate_recipients')->where('request_id', $requestId)->countAllResults();
+            if ($cnt > 0) {
+                if ((int) ($row['recipient_total'] ?? 0) < $cnt) {
+                    $db->table('certificate_requests')->where('id', $requestId)->update(['recipient_total' => $cnt]);
+                }
+                $db->table('certificate_recipients')->where('request_id', $requestId)->delete();
+                $removed += $cnt;
+            }
+        }
+
+        if ($purgeAttachments) {
+            $cols = ['proposal_file_path', 'lpj_file_path', 'excel_file_path', 'excel_2_file_path', 'excel_3_file_path'];
+            $clearUpdate = [];
+            foreach ($cols as $col) {
+                if (! empty($row[$col])) {
+                    delete_uploaded_media((string) $row[$col]);
+                    $clearUpdate[$col] = null;
+                }
+            }
+            if (! empty($clearUpdate)) {
+                $db->table('certificate_requests')->where('id', $requestId)->update($clearUpdate);
+            }
+
+            $revs = $db->table('certificate_revisions')
+                ->select('id, attachment_path')
+                ->where('request_id', $requestId)
+                ->where('attachment_path IS NOT NULL', null, false)
+                ->get()
+                ->getResultArray();
+            foreach ($revs as $rev) {
+                if (! empty($rev['attachment_path'])) {
+                    delete_uploaded_media((string) $rev['attachment_path']);
+                }
+            }
+            if (! empty($revs)) {
+                $db->table('certificate_revisions')
+                    ->where('request_id', $requestId)
+                    ->update(['attachment_path' => null]);
+            }
+        }
+
+        return $removed;
     }
 }

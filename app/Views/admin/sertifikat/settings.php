@@ -105,6 +105,61 @@
     </div>
   </div>
 
+  <!-- Integrasi Google Drive Sertifikat (Anti Penuh Database) -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+    <div>
+      <h2 class="text-lg font-bold text-slate-900">3. Integrasi Google Drive Sertifikat (Anti Penuh Database)</h2>
+      <p class="text-xs text-slate-500 mt-1">
+        Agar database tidak penuh oleh ribuan sertifikat atau berkas PDF, sertifikat disimpan via <strong>Link Google Drive</strong> atau dikirim otomatis ke folder Google Drive menggunakan Google Apps Script Webhook.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Link Folder Google Drive Utama (Opsional)</label>
+        <input type="url" name="gdrive_folder_url" value="<?= esc(old('gdrive_folder_url', $sec['gdrive_folder_url'] ?? '')) ?>"
+               placeholder="https://drive.google.com/drive/folders/..."
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1">ID Folder Google Drive Tujuan (Opsional)</label>
+        <input type="text" name="gdrive_folder_id" value="<?= esc(old('gdrive_folder_id', $sec['gdrive_folder_id'] ?? '')) ?>"
+               placeholder="Contoh: 1AbCdEfGhIjKlMnOpQrStUvWxYz"
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1">URL Webhook Google Apps Script (Auto-Upload PDF)</label>
+        <input type="url" name="gdrive_webhook_url" value="<?= esc(old('gdrive_webhook_url', $sec['gdrive_webhook_url'] ?? '')) ?>"
+               placeholder="https://script.google.com/macros/s/.../exec"
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Secret Token Webhook (Opsional)</label>
+        <input type="text" name="gdrive_webhook_secret" value="<?= esc(old('gdrive_webhook_secret', $sec['gdrive_webhook_secret'] ?? '')) ?>"
+               placeholder="Token rahasia pencocokan Apps Script"
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+    </div>
+
+    <details class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600">
+      <summary class="font-bold text-slate-800 cursor-pointer">Panduan Skrip Google Apps Script (Jika ingin PDF otomatis masuk ke Google Drive)</summary>
+      <p class="mt-2 mb-2">Buka <a href="https://script.google.com" target="_blank" rel="noopener noreferrer" class="underline text-sky-700">script.google.com</a> → New Project → tempel kode di bawah, lalu Deploy sebagai <strong>Web App</strong> (Execute as: Me, Who has access: Anyone) dan tempel URL-nya di atas:</p>
+      <pre class="p-3 rounded-lg bg-slate-900 text-slate-100 overflow-x-auto text-[11px] leading-relaxed">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var folder = data.folder_id ? DriveApp.getFolderById(data.folder_id) : DriveApp.getRootFolder();
+  var bytes = Utilities.base64Decode(data.base64);
+  var blob = Utilities.newBlob(bytes, data.mimeType || 'application/pdf', data.filename || 'sertifikat.pdf');
+  var file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return ContentService.createTextOutput(JSON.stringify({ url: file.getUrl(), fileId: file.getId() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    </details>
+  </div>
+
   <div>
     <button type="submit" id="saveSettingsBtn"
             class="px-6 py-2.5 rounded-xl bg-polsri text-white text-sm font-semibold hover:opacity-95 transition shadow-sm">

@@ -2,16 +2,19 @@
 <?= $this->section('content') ?>
 
 <?php
-  $row        = $row ?? [];
-  $revisions  = $revisions ?? [];
-  $recipients = $recipients ?? [];
-  $isOrmawa   = ! empty($isOrmawa);
-  $isAdmin    = ! empty($isAdmin);
-  $sheetLinks = $sheetLinks ?? [];
-  $director   = $director ?? ['name' => '', 'nip' => '', 'title' => '', 'has_ttd' => false];
+  $row          = $row ?? [];
+  $revisions    = $revisions ?? [];
+  $recipients   = $recipients ?? [];
+  $isOrmawa     = ! empty($isOrmawa);
+  $isAdmin      = ! empty($isAdmin);
+  $sheetLinks   = $sheetLinks ?? [];
+  $director     = $director ?? ['name' => '', 'nip' => '', 'title' => '', 'has_ttd' => false];
+  $gdriveConfig = $gdriveConfig ?? ['has_webhook' => false, 'folder_url' => ''];
 
-  $id     = (int) ($row['id'] ?? 0);
-  $status = (string) ($row['status'] ?? 'lpj_pending');
+  $id             = (int) ($row['id'] ?? 0);
+  $status         = (string) ($row['status'] ?? 'lpj_pending');
+  $gdriveCertUrl  = trim((string) ($row['gdrive_cert_url'] ?? ''));
+  $recipientTotal = max(count($recipients), (int) ($row['recipient_total'] ?? 0));
 
   $stepIdx = match ($status) {
     'lpj_pending', 'revision_needed' => 2,
@@ -126,6 +129,13 @@
       <?php endif; ?>
 
       <div class="flex flex-wrap gap-3 pt-1">
+        <?php if (! empty($row['proposal_gdrive_url'])): ?>
+          <a href="<?= esc($row['proposal_gdrive_url']) ?>" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polsri hover:opacity-95 text-white text-xs font-semibold transition">
+            Buka Proposal (Google Drive) ↗
+          </a>
+        <?php endif; ?>
+
         <?php if (! empty($row['proposal_file_path'])): ?>
           <a href="<?= base_url("admin/sertifikat/{$id}/file/proposal") ?>"
              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polsri hover:opacity-95 text-white text-xs font-semibold transition">
@@ -133,10 +143,24 @@
           </a>
         <?php endif; ?>
 
+        <?php if (! empty($row['lpj_gdrive_url'])): ?>
+          <a href="<?= esc($row['lpj_gdrive_url']) ?>" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+            Buka LPJ (Google Drive) ↗
+          </a>
+        <?php endif; ?>
+
         <?php if (! empty($row['lpj_file_path'])): ?>
           <a href="<?= base_url("admin/sertifikat/{$id}/file/lpj") ?>"
              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
             Download LPJ (<?= esc($row['lpj_original_name'] ?: 'LPJ') ?>)
+          </a>
+        <?php endif; ?>
+
+        <?php if (! empty($row['excel_gdrive_url'])): ?>
+          <a href="<?= esc($row['excel_gdrive_url']) ?>" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+            Buka Daftar Nama Excel (Google Sheets/Drive) ↗
           </a>
         <?php endif; ?>
 
@@ -161,6 +185,21 @@
           </a>
         <?php endif; ?>
       </div>
+
+      <?php if ($gdriveCertUrl !== ''): ?>
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Arsip Sertifikat Google Drive</div>
+            <p class="text-xs text-emerald-700 mt-0.5">
+              Sertifikat<?= $recipientTotal > 0 ? ' (' . number_format($recipientTotal) . ' penerima)' : '' ?> tersedia di Google Drive tanpa membebani kapasitas database.
+            </p>
+          </div>
+          <a href="<?= esc($gdriveCertUrl) ?>" target="_blank" rel="noopener noreferrer"
+             class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+            Buka Sertifikat di Google Drive ↗
+          </a>
+        </div>
+      <?php endif; ?>
     </div>
 
     <!-- AKSI ADMIN: Review Proposal & LPJ (ACC Langsung / Revisi Per Bagian) -->
@@ -222,12 +261,20 @@
           <input type="hidden" name="reply_message" value="Melengkapi atau memperbarui berkas Proposal/LPJ.">
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload / Ganti Proposal (PDF/DOC/DOCX)</label>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Link Google Drive Proposal</label>
+              <input type="url" name="proposal_gdrive_url" value="<?= esc(old('proposal_gdrive_url', $row['proposal_gdrive_url'] ?? '')) ?>"
+                     placeholder="https://drive.google.com/..."
+                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-blue-500 mb-2">
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Atau Upload Proposal (PDF/DOC/DOCX)</label>
               <input type="file" name="proposal_file" accept=".pdf,.doc,.docx"
                      class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload / Ganti LPJ (PDF/DOC/DOCX)</label>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Link Google Drive LPJ</label>
+              <input type="url" name="lpj_gdrive_url" value="<?= esc(old('lpj_gdrive_url', $row['lpj_gdrive_url'] ?? '')) ?>"
+                     placeholder="https://drive.google.com/..."
+                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-blue-500 mb-2">
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Atau Upload LPJ (PDF/DOC/DOCX)</label>
               <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
                      class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
             </div>
@@ -259,12 +306,20 @@
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-blue-500"><?= esc(old('reply_message')) ?></textarea>
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Proposal Hasil Revisi (PDF/DOC/DOCX)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Drive Proposal Revisi</label>
+              <input type="url" name="proposal_gdrive_url" value="<?= esc(old('proposal_gdrive_url', $row['proposal_gdrive_url'] ?? '')) ?>"
+                     placeholder="https://drive.google.com/..."
+                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-blue-500 mb-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Atau Upload Proposal Revisi (PDF/DOC/DOCX)</label>
               <input type="file" name="proposal_file" accept=".pdf,.doc,.docx"
                      class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Upload LPJ Hasil Revisi (PDF/DOC/DOCX)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Drive LPJ Revisi</label>
+              <input type="url" name="lpj_gdrive_url" value="<?= esc(old('lpj_gdrive_url', $row['lpj_gdrive_url'] ?? '')) ?>"
+                     placeholder="https://drive.google.com/..."
+                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-blue-500 mb-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Atau Upload LPJ Revisi (PDF/DOC/DOCX)</label>
               <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
                      class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
             </div>
@@ -314,18 +369,33 @@
     <?php if ($isOrmawa && in_array($status, ['lpj_approved', 'excel_submitted'], true)): ?>
       <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6 shadow-sm space-y-4">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Upload Excel Daftar Nama Sertifikat (Maks. 3 File)</h2>
+          <h2 class="text-lg font-bold text-slate-900">Ajukan Daftar Nama Sertifikat (Google Drive / Excel)</h2>
           <p class="text-xs text-slate-600 mt-0.5">
-            Proposal/LPJ sudah disetujui! Unggah 1 hingga 3 file <strong>.xlsx</strong> atau <strong>.csv</strong> sesuai template (kolom: <em>No., Nama Lengkap, NPM, Keterangan</em>).
+            Proposal/LPJ sudah disetujui! Untuk jumlah ribuan sertifikat, sangat disarankan mengirim <strong>Link Google Sheets / Google Drive</strong> daftar nama agar database tidak penuh, atau unggah 1–3 file <strong>.xlsx/.csv</strong>.
           </p>
         </div>
 
         <form method="post" action="<?= base_url("admin/sertifikat/{$id}/upload-excel") ?>" enctype="multipart/form-data"
               class="bg-white rounded-xl border border-sky-200 p-4 space-y-3">
           <?= csrf_field() ?>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">File Excel 1 (Wajib) <span class="text-rose-500">*</span></label>
-            <input type="file" name="excel_file" accept=".xlsx,.csv" required
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Link Google Sheets / Google Drive Daftar Nama (Disarankan)</label>
+              <input type="url" name="excel_gdrive_url" value="<?= esc(old('excel_gdrive_url', $row['excel_gdrive_url'] ?? '')) ?>"
+                     placeholder="https://docs.google.com/spreadsheets/d/... atau https://drive.google.com/..."
+                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Perkiraan Jumlah Peserta</label>
+              <input type="number" name="recipient_total" min="0" max="100000" value="<?= esc(old('recipient_total', (string) ($row['recipient_total'] ?? ''))) ?>"
+                     placeholder="Mis. 1500"
+                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+          </div>
+
+          <div class="pt-1 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Atau Upload File Excel 1 (.xlsx/.csv)</label>
+            <input type="file" name="excel_file" accept=".xlsx,.csv"
                    class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white border border-slate-200 rounded-xl p-1.5">
           </div>
           <div class="grid sm:grid-cols-2 gap-3">
@@ -342,7 +412,7 @@
           </div>
           <button type="submit"
                   class="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
-            <?= $status === 'excel_submitted' ? 'Perbarui File Excel Daftar Nama' : 'Ajukan Daftar Nama Excel ke Admin' ?>
+            <?= $status === 'excel_submitted' ? 'Perbarui Daftar Nama Sertifikat' : 'Ajukan Daftar Nama ke Admin' ?>
           </button>
         </form>
       </div>
@@ -362,8 +432,71 @@
       </div>
     <?php endif; ?>
 
+    <!-- AKSI ADMIN: Terbitkan via Link Google Drive (Hemat DB) & Generate PDF -->
+    <?php if ($isAdmin && in_array($status, ['lpj_approved', 'excel_submitted', 'generated'], true)): ?>
+      <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Terbitkan Sertifikat via Link Google Drive (Anti Penuh Database)</h2>
+            <p class="text-xs text-slate-600 mt-1">
+              Untuk ribuan sertifikat Ormawa, simpan file PDF/ZIP sertifikat di Google Drive lalu tempel link folder/file Google Drive di bawah ini agar database tetap ringan.
+            </p>
+          </div>
+          <?php if (! empty($gdriveConfig['folder_url'])): ?>
+            <a href="<?= esc($gdriveConfig['folder_url']) ?>" target="_blank" rel="noopener noreferrer"
+               class="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition">
+              Buka Folder GDrive Utama ↗
+            </a>
+          <?php endif; ?>
+        </div>
+
+        <form method="post" action="<?= base_url("admin/sertifikat/{$id}/gdrive") ?>"
+              class="bg-white rounded-xl border border-emerald-200 p-4 space-y-3">
+          <?= csrf_field() ?>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Link Folder / File Google Drive Sertifikat <span class="text-rose-500">*</span></label>
+              <input type="url" name="gdrive_cert_url" required
+                     value="<?= esc(old('gdrive_cert_url', $gdriveCertUrl)) ?>"
+                     placeholder="https://drive.google.com/drive/folders/..."
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Sertifikat</label>
+              <input type="number" name="recipient_total" min="0" max="100000"
+                     value="<?= esc(old('recipient_total', $recipientTotal > 0 ? (string) $recipientTotal : '')) ?>"
+                     placeholder="Mis. 1500"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" name="purge_db" value="1" checked>
+              <span>Bersihkan baris penerima &amp; file lampiran di database setelah link disimpan (hemat ruang DB)</span>
+            </label>
+            <button type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
+              <?= $gdriveCertUrl !== '' ? 'Perbarui Link Google Drive' : 'Terbitkan Link Google Drive' ?>
+            </button>
+          </div>
+        </form>
+
+        <?php if ($gdriveCertUrl !== '' && ! empty($recipients)): ?>
+          <form method="post" action="<?= base_url("admin/sertifikat/{$id}/purge-db") ?>"
+                onsubmit="return confirm('Hapus baris penerima di DB? Link Google Drive tetap tersimpan.')"
+                class="flex items-center justify-between gap-3 bg-white/80 rounded-xl border border-emerald-200 px-4 py-3">
+            <span class="text-xs text-slate-700">Masih terdapat <strong><?= count($recipients) ?></strong> baris penerima di database. Bersihkan sekarang agar DB tetap hemat?</span>
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+              Bersihkan Data DB
+            </button>
+          </form>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
+
     <!-- AKSI ADMIN: Tombol Generate Sertifikat + Validasi PIN Keamanan -->
-    <?php if ($isAdmin && in_array($status, ['excel_submitted', 'generated'], true)): ?>
+    <?php if ($isAdmin && in_array($status, ['excel_submitted', 'generated'], true) && ! empty($recipients)): ?>
       <div class="bg-indigo-50/80 rounded-2xl border border-indigo-200 p-6 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div>
@@ -372,23 +505,32 @@
               Masukkan <strong>Sandi PIN Keamanan Admin</strong> untuk menandatangani secara digital atas nama
               <strong><?= esc($director['name']) ?></strong><?= ! empty($director['nip']) ? ' (NIP ' . esc($director['nip']) . ')' : '' ?>
               <?= ! empty($director['has_ttd']) ? '— gambar TTD tersedia.' : '— <a href="' . base_url('admin/sertifikat/settings') . '" class="underline text-indigo-700">unggah gambar TTD di Pengaturan</a>.' ?>
+              <?= ! empty($gdriveConfig['has_webhook']) ? ' <strong class="text-emerald-700">(Auto-kirim ke Google Drive aktif)</strong>' : '' ?>
             </p>
           </div>
         </div>
 
         <form method="post" action="<?= base_url("admin/sertifikat/{$id}/generate") ?>"
-              class="bg-white rounded-xl border border-indigo-200 p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+              class="bg-white rounded-xl border border-indigo-200 p-4 space-y-3">
           <?= csrf_field() ?>
-          <div class="flex-1">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Sandi PIN Keamanan Admin <span class="text-rose-500">*</span></label>
-            <input type="password" name="security_pin" required autocomplete="off"
-                   placeholder="Masukkan PIN keamanan admin"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Sandi PIN Keamanan Admin <span class="text-rose-500">*</span></label>
+              <input type="password" name="security_pin" required autocomplete="off"
+                     placeholder="Masukkan PIN keamanan admin"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <button type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition shrink-0">
+              <?= $status === 'generated' ? 'Generate Ulang Sertifikat' : 'Generate Sertifikat Sekarang' ?>
+            </button>
           </div>
-          <button type="submit"
-                  class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition shrink-0">
-            <?= $status === 'generated' ? 'Generate Ulang Sertifikat' : 'Generate Sertifikat Sekarang' ?>
-          </button>
+          <?php if (! empty($gdriveConfig['has_webhook'])): ?>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" name="purge_after_gdrive" value="1" checked>
+              <span>Setelah PDF berhasil masuk Google Drive, otomatis bersihkan baris penerima di database</span>
+            </label>
+          <?php endif; ?>
         </form>
       </div>
     <?php endif; ?>

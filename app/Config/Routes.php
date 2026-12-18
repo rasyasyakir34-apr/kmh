@@ -449,6 +449,8 @@ $routes->group('admin', [
     $routes->post('sertifikat/(:num)/reply',          'SertifikatController::replyRevision/$1');
     $routes->post('sertifikat/(:num)/upload-excel',   'SertifikatController::uploadExcel/$1');
     $routes->post('sertifikat/(:num)/generate',       'SertifikatController::generate/$1');
+    $routes->post('sertifikat/(:num)/gdrive',         'SertifikatController::saveGdriveCertificate/$1');
+    $routes->post('sertifikat/(:num)/purge-db',       'SertifikatController::purgeDb/$1');
     $routes->get('sertifikat/(:num)/download/(:num)', 'SertifikatController::downloadOne/$1/$2');
     $routes->get('sertifikat/(:num)/download-all',    'SertifikatController::downloadAllPdf/$1');
     $routes->get('sertifikat/(:num)/download-zip',    'SertifikatController::downloadZip/$1');

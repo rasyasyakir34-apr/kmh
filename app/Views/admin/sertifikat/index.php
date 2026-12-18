@@ -151,14 +151,17 @@
                   <div class="text-xs text-slate-500 mt-0.5">Tanggal Acara: <?= esc(date('d M Y', strtotime($it['event_date']))) ?></div>
                 <?php endif; ?>
                 <div class="flex flex-wrap gap-1.5 mt-1.5">
-                  <?php if (!empty($it['proposal_file_path'])): ?>
+                  <?php if (!empty($it['proposal_file_path']) || !empty($it['proposal_gdrive_url'])): ?>
                     <span class="px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 text-[10px] font-bold">Proposal</span>
                   <?php endif; ?>
-                  <?php if (!empty($it['lpj_file_path'])): ?>
+                  <?php if (!empty($it['lpj_file_path']) || !empty($it['lpj_gdrive_url'])): ?>
                     <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">LPJ</span>
                   <?php endif; ?>
-                  <?php if (!empty($it['excel_file_path']) || !empty($it['excel_2_file_path']) || !empty($it['excel_3_file_path'])): ?>
+                  <?php if (!empty($it['excel_gdrive_url']) || !empty($it['excel_original_name']) || !empty($it['excel_2_original_name']) || !empty($it['excel_3_original_name'])): ?>
                     <span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold">Excel</span>
+                  <?php endif; ?>
+                  <?php if (!empty($it['gdrive_cert_url'])): ?>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">GDrive Sertifikat</span>
                   <?php endif; ?>
                 </div>
                 <?php if ($it['status'] === 'revision_needed' && !empty($it['revision_section'])): ?>
@@ -177,16 +180,24 @@
                 </span>
               </td>
               <td class="px-5 py-4 text-slate-700 font-medium">
-                <?= $count > 0 ? $count . ' orang' : '-' ?>
+                <?= $count > 0 ? number_format($count) . ' orang' : '-' ?>
               </td>
               <td class="px-5 py-4 text-xs text-slate-500">
                 <?= !empty($it['created_at']) ? esc(date('d M Y H:i', strtotime($it['created_at']))) : '-' ?>
               </td>
               <td class="px-5 py-4 text-right">
-                <a href="<?= base_url('admin/sertifikat/' . (int) $it['id']) ?>"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-                  <?= $it['status'] === 'generated' ? 'Lihat & Unduh' : 'Detail / Proses' ?>
-                </a>
+                <div class="inline-flex items-center gap-1.5 justify-end">
+                  <?php if (!empty($it['gdrive_cert_url'])): ?>
+                    <a href="<?= esc($it['gdrive_cert_url']) ?>" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                      GDrive ↗
+                    </a>
+                  <?php endif; ?>
+                  <a href="<?= base_url('admin/sertifikat/' . (int) $it['id']) ?>"
+                     class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                    <?= $it['status'] === 'generated' ? 'Lihat & Unduh' : 'Detail / Proses' ?>
+                  </a>
+                </div>
               </td>
             </tr>
           <?php endforeach; ?>
