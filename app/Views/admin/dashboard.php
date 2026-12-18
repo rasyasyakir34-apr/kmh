@@ -77,6 +77,9 @@
       <a href="<?= base_url('admin/posts') ?>" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition">
         Semua Artikel Kegiatan
       </a>
+      <a href="<?= base_url('prestasi#input-prestasi-excel') ?>" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 transition">
+        Input Data Prestasi (Excel) ↗
+      </a>
     </div>
   </div>
 

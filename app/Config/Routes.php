@@ -201,6 +201,7 @@ $routes->get('dokumen', static fn() => redirect()->to('/download'), ['as' => 'do
 |--------------------------------------------------------------------------
 */
 $routes->get('prestasi', 'Prestasi::index', ['as' => 'prestasi.list']);
+$routes->get('prestasi/template-excel', 'Prestasi::templateExcel', ['as' => 'prestasi.template']);
 $routes->get('prestasi/(:segment)', 'Prestasi::show/$1', ['as' => 'prestasi.show']);
 
 // Verifikasi Tanda Tangan Digital Sertifikat (Publik)
@@ -415,8 +416,9 @@ $routes->group('admin', [
     $routes->post('carousel/delete/(:num)',  'CarouselController::delete/$1',    ['as' => 'admin.carousel.delete']);
 
     // Prestasi (Admin)
-    $routes->get('prestasi',                 'PrestasiController::index',      ['as' => 'admin.prestasi.index']);
-    $routes->get('prestasi/create',          'PrestasiController::create',     ['as' => 'admin.prestasi.create']);
+    $routes->get('prestasi',                 'PrestasiController::index',         ['as' => 'admin.prestasi.index']);
+    $routes->post('prestasi/excel-link',     'PrestasiController::saveExcelLink', ['as' => 'admin.prestasi.excel_link']);
+    $routes->get('prestasi/create',          'PrestasiController::create',        ['as' => 'admin.prestasi.create']);
     $routes->post('prestasi/store',          'PrestasiController::store',      ['as' => 'admin.prestasi.store']);
     $routes->get('prestasi/edit/(:num)',     'PrestasiController::edit/$1',    ['as' => 'admin.prestasi.edit']);
     $routes->post('prestasi/update/(:num)',  'PrestasiController::update/$1',  ['as' => 'admin.prestasi.update']);

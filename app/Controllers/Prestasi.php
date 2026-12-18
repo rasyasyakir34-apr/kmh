@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\PrestasiExcelService;
 use App\Models\PrestasiModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -104,8 +105,18 @@ class Prestasi extends BaseController
             'title'           => 'Direktori Prestasi Mahasiswa – Kemahasiswaan Polsri',
             'metaDescription' => 'Rekam jejak prestasi akademik, lomba tingkat regional, nasional, dan internasional mahasiswa Politeknik Negeri Sriwijaya.',
             'rows'            => $rows,
+            'excelConfig'     => PrestasiExcelService::getConfig(),
             'activeNav'       => 'prestasi'
         ]);
+    }
+
+    public function templateExcel()
+    {
+        $bytes = PrestasiExcelService::buildTemplateXlsxBytes();
+        return $this->response
+            ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->setHeader('Content-Disposition', 'attachment; filename="template_input_prestasi_mahasiswa_polsri.xlsx"')
+            ->setBody($bytes);
     }
 
     public function show($slug)

@@ -12,7 +12,13 @@ $fmtDate = function($ts){
     return $t ? date('d M Y', $t) : '';
 };
 
-$rows = (array) ($rows ?? []);
+$rows        = (array) ($rows ?? []);
+$excelConfig = (array) ($excelConfig ?? []);
+$sheetUrl    = trim((string) ($excelConfig['sheet_url'] ?? ''));
+$sheetTitle  = trim((string) ($excelConfig['sheet_title'] ?? 'Input Data Prestasi Mahasiswa (Excel / Google Sheets)'));
+$sheetNote   = trim((string) ($excelConfig['sheet_note'] ?? ''));
+$sheetActive = ! array_key_exists('is_active', $excelConfig) || ! empty($excelConfig['is_active']);
+$isAdminUser = in_array((string) (session('user.role') ?? ''), ['admin', 'wadir'], true);
 
 // Data prestasi dari database
 $defaultAchievements = [];
@@ -57,6 +63,17 @@ $spotlight = $achievements[0] ?? null;
             <i class="fa-solid fa-earth-americas text-sky-400"></i>
             <span>45+ Rekognisi Internasional</span>
           </div>
+          <?php if ($sheetActive): ?>
+            <a href="<?= $sheetUrl !== '' ? esc($sheetUrl) : '#input-prestasi-excel' ?>"
+               <?= $sheetUrl !== '' ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ffcc00] hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm transition">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Input Data Prestasi (Excel)</span>
+              <?php if ($sheetUrl !== ''): ?>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              <?php endif; ?>
+            </a>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -98,6 +115,48 @@ $spotlight = $achievements[0] ?? null;
 <!-- BEGIN: Prestasi Directory Main Section -->
 <div class="relative py-12 lg:py-16 bg-white flex-1">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+
+    <?php if ($sheetActive): ?>
+      <!-- Portal Input Data Prestasi Mahasiswa via Excel / Google Sheets -->
+      <section id="input-prestasi-excel" class="mb-10 rounded-3xl border border-slate-200 bg-slate-50/80 p-6 sm:p-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wider">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Pendataan Mahasiswa · Google Sheets / Excel</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <?= esc($sheetTitle) ?>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <?= esc($sheetNote) ?>
+          </p>
+          <?php if ($sheetUrl === ''): ?>
+            <p class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 inline-block">
+              Tautan spreadsheet Excel sedang disiapkan oleh Admin Kemahasiswaan.
+              <?php if ($isAdminUser): ?>
+                <a href="<?= base_url('admin/prestasi#excel-link-card') ?>" class="underline font-bold text-[#005BAC] ml-1">Atur Link Excel di Admin →</a>
+              <?php endif; ?>
+            </p>
+          <?php endif; ?>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <?php if ($sheetUrl !== ''): ?>
+            <a href="<?= esc($sheetUrl) ?>" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-xl bg-[#005BAC] hover:bg-[#004D91] text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+              <i class="fa-solid fa-table"></i>
+              <span>Buka &amp; Input di Excel</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+            </a>
+          <?php endif; ?>
+          <a href="<?= base_url('prestasi/template-excel') ?>"
+             class="inline-flex items-center gap-2 min-h-[44px] px-4 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition">
+            <i class="fa-solid fa-download"></i>
+            <span>Template Format (.xlsx)</span>
+          </a>
+        </div>
+      </section>
+    <?php endif; ?>
     <!-- Filter Pill Buttons & Search Bar Controls -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10 pb-6 border-b border-slate-200">
       <!-- Filter Tabs (Pill Buttons) -->

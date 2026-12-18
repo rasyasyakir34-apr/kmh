@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Libraries\PrestasiExcelService;
 use App\Models\PrestasiModel;
 
 class PrestasiController extends BaseController
@@ -41,10 +42,36 @@ class PrestasiController extends BaseController
     {
         $rows = $this->m->orderBy('event_date','DESC')->findAll();
         return view('admin/prestasi/index', [
-            'title' => 'Kelola Prestasi',
-            'rows'  => $rows,
-            'activeNav' => 'prestasi'
+            'title'       => 'Kelola Prestasi',
+            'rows'        => $rows,
+            'excelConfig' => PrestasiExcelService::getConfig(),
+            'activeNav'   => 'prestasi'
         ]);
+    }
+
+    public function saveExcelLink()
+    {
+        $sheetUrl   = trim((string) ($this->request->getPost('sheet_url') ?? ''));
+        $sheetTitle = trim((string) ($this->request->getPost('sheet_title') ?? ''));
+        $sheetNote  = trim((string) ($this->request->getPost('sheet_note') ?? ''));
+        $isActive   = $this->request->getPost('is_active') ? 1 : 0;
+
+        if ($sheetUrl !== '' && ! filter_var($sheetUrl, FILTER_VALIDATE_URL)) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Format link spreadsheet tidak valid. Pastikan diawali https://');
+        }
+
+        PrestasiExcelService::saveConfig([
+            'sheet_url'   => $sheetUrl,
+            'sheet_title' => $sheetTitle,
+            'sheet_note'  => $sheetNote,
+            'is_active'   => $isActive,
+        ]);
+
+        cache()->clean();
+
+        return redirect()->to(base_url('admin/prestasi'))
+            ->with('success', 'Link Excel input prestasi mahasiswa berhasil disimpan.');
     }
 
     public function create()
