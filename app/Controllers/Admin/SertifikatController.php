@@ -144,29 +144,25 @@ class SertifikatController extends BaseController
         }
 
         $rules = [
-            'program_name'       => 'required|min_length[3]|max_length[200]',
-            'event_date'         => 'permit_empty|valid_date[Y-m-d]',
-            'description'        => 'permit_empty|max_length[2000]',
-            'proposal_gdrive_url'=> 'permit_empty|valid_url_strict|max_length[500]',
-            'lpj_gdrive_url'     => 'permit_empty|valid_url_strict|max_length[500]',
-            'proposal_file'      => 'permit_empty|max_size[proposal_file,10240]|ext_in[proposal_file,pdf,doc,docx]',
-            'lpj_file'           => 'permit_empty|max_size[lpj_file,10240]|ext_in[lpj_file,pdf,doc,docx]',
+            'program_name'  => 'required|min_length[3]|max_length[200]',
+            'event_date'    => 'permit_empty|valid_date[Y-m-d]',
+            'description'   => 'permit_empty|max_length[2000]',
+            'proposal_file' => 'permit_empty|max_size[proposal_file,10240]|ext_in[proposal_file,pdf,doc,docx]',
+            'lpj_file'      => 'permit_empty|max_size[lpj_file,10240]|ext_in[lpj_file,pdf,doc,docx]',
         ];
 
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $propLink     = trim((string) ($this->request->getPost('proposal_gdrive_url') ?? ''));
-        $lpjLink      = trim((string) ($this->request->getPost('lpj_gdrive_url') ?? ''));
         $proposalFile = $this->request->getFile('proposal_file');
         $lpjFile      = $this->request->getFile('lpj_file');
         $hasProposal  = $proposalFile && $proposalFile->isValid() && ! $proposalFile->hasMoved();
         $hasLpj       = $lpjFile && $lpjFile->isValid() && ! $lpjFile->hasMoved();
 
-        if (! $hasProposal && ! $hasLpj && $propLink === '' && $lpjLink === '') {
+        if (! $hasProposal && ! $hasLpj) {
             return redirect()->back()->withInput()
-                ->with('error', 'Harap isi Link Google Drive atau unggah minimal satu berkas: Proposal dan/atau LPJ.');
+                ->with('error', 'Harap unggah minimal satu berkas: Proposal Kegiatan dan/atau LPJ Program Kerja (PDF/DOC/DOCX).');
         }
 
         $proposalPath = null;
@@ -200,17 +196,15 @@ class SertifikatController extends BaseController
             'description'            => trim((string) ($this->request->getPost('description') ?? '')),
             'proposal_file_path'     => $proposalPath,
             'proposal_original_name' => $proposalName,
-            'proposal_gdrive_url'    => $propLink !== '' ? $propLink : null,
             'lpj_file_path'          => $lpjPath,
             'lpj_original_name'      => $lpjName,
-            'lpj_gdrive_url'         => $lpjLink !== '' ? $lpjLink : null,
             'status'                 => 'lpj_pending',
         ]);
         $reqId = (int) $reqModel->getInsertID();
 
         $uploadedLabels = [];
-        if ($proposalPath || $propLink !== '') $uploadedLabels[] = 'Proposal';
-        if ($lpjPath || $lpjLink !== '')       $uploadedLabels[] = 'LPJ';
+        if ($proposalPath) $uploadedLabels[] = 'Proposal';
+        if ($lpjPath)      $uploadedLabels[] = 'LPJ';
         $labelStr = implode(' & ', $uploadedLabels);
 
         (new CertificateRevisionModel())->insert([
@@ -397,31 +391,21 @@ class SertifikatController extends BaseController
         }
 
         $rules = [
-            'reply_message'       => 'required|min_length[3]|max_length[3000]',
-            'proposal_gdrive_url' => 'permit_empty|valid_url_strict|max_length[500]',
-            'lpj_gdrive_url'      => 'permit_empty|valid_url_strict|max_length[500]',
-            'proposal_file'       => 'permit_empty|max_size[proposal_file,10240]|ext_in[proposal_file,pdf,doc,docx]',
-            'lpj_file'            => 'permit_empty|max_size[lpj_file,10240]|ext_in[lpj_file,pdf,doc,docx]',
+            'reply_message' => 'required|min_length[3]|max_length[3000]',
+            'proposal_file' => 'permit_empty|max_size[proposal_file,10240]|ext_in[proposal_file,pdf,doc,docx]',
+            'lpj_file'      => 'permit_empty|max_size[lpj_file,10240]|ext_in[lpj_file,pdf,doc,docx]',
         ];
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $user     = $this->currentUser();
-        $message  = trim((string) $this->request->getPost('reply_message'));
-        $propLink = trim((string) ($this->request->getPost('proposal_gdrive_url') ?? ''));
-        $lpjLink  = trim((string) ($this->request->getPost('lpj_gdrive_url') ?? ''));
-        $now      = date('Y-m-d H:i:s');
+        $user    = $this->currentUser();
+        $message = trim((string) $this->request->getPost('reply_message'));
+        $now     = date('Y-m-d H:i:s');
 
         $updateData = [
             'status' => 'lpj_pending',
         ];
-        if ($propLink !== '') {
-            $updateData['proposal_gdrive_url'] = $propLink;
-        }
-        if ($lpjLink !== '') {
-            $updateData['lpj_gdrive_url'] = $lpjLink;
-        }
         $attachPath = null;
         $attachName = null;
 
@@ -508,18 +492,13 @@ class SertifikatController extends BaseController
         }
 
         $rules = [
-            'excel_gdrive_url' => 'permit_empty|valid_url_strict|max_length[500]',
-            'recipient_total'  => 'permit_empty|is_natural|less_than_equal_to[100000]',
-            'excel_file'       => 'permit_empty|max_size[excel_file,5120]|ext_in[excel_file,xlsx,csv]',
-            'excel_file_2'     => 'permit_empty|max_size[excel_file_2,5120]|ext_in[excel_file_2,xlsx,csv]',
-            'excel_file_3'     => 'permit_empty|max_size[excel_file_3,5120]|ext_in[excel_file_3,xlsx,csv]',
+            'excel_file'   => 'uploaded[excel_file]|max_size[excel_file,5120]|ext_in[excel_file,xlsx,csv]',
+            'excel_file_2' => 'permit_empty|max_size[excel_file_2,5120]|ext_in[excel_file_2,xlsx,csv]',
+            'excel_file_3' => 'permit_empty|max_size[excel_file_3,5120]|ext_in[excel_file_3,xlsx,csv]',
         ];
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
-
-        $excelGdriveUrl = trim((string) ($this->request->getPost('excel_gdrive_url') ?? ''));
-        $inputTotal     = (int) ($this->request->getPost('recipient_total') ?? 0);
 
         $excelInputs = [
             'excel_file'   => ['name_col' => 'excel_original_name'],
@@ -529,9 +508,6 @@ class SertifikatController extends BaseController
 
         $parsedAll   = [];
         $updateExcel = ['status' => 'excel_submitted'];
-        if ($excelGdriveUrl !== '') {
-            $updateExcel['excel_gdrive_url'] = $excelGdriveUrl;
-        }
         $uploadedCnt = 0;
 
         foreach ($excelInputs as $field => $cols) {
@@ -549,57 +525,52 @@ class SertifikatController extends BaseController
                 return redirect()->back()->with('error', 'Gagal membaca ' . $origName . ': ' . $e->getMessage());
             }
 
-            // Parsing langsung dari file sementara tanpa menyimpan blob biner Excel ke DB agar database tetap ringan
+            // Parsing langsung dari file sementara tanpa menyimpan blob Excel ke DB
             $parsedAll = array_merge($parsedAll, $parsed);
             $updateExcel[$cols['name_col']] = $origName;
             $uploadedCnt++;
         }
 
-        if ($uploadedCnt === 0 && $excelGdriveUrl === '') {
-            return redirect()->back()->withInput()
-                ->with('error', 'Harap isi Link Google Sheets/Drive daftar nama ATAU unggah minimal 1 file Excel (.xlsx/.csv).');
+        if (empty($parsedAll)) {
+            return redirect()->back()->with('error', 'Tidak ada data penerima sertifikat yang terbaca dari file Excel.');
         }
 
         $now  = date('Y-m-d H:i:s');
         $user = $this->currentUser();
 
-        $totalRecipients = ! empty($parsedAll) ? count($parsedAll) : $inputTotal;
+        $totalRecipients = count($parsedAll);
         $updateExcel['recipient_total'] = $totalRecipients;
 
         $recModel = new CertificateRecipientModel();
-        if (! empty($parsedAll)) {
-            $recModel->where('request_id', $id)->delete();
+        $recModel->where('request_id', $id)->delete();
 
-            $batch = [];
-            foreach ($parsedAll as $p) {
-                $batch[] = [
-                    'request_id'        => $id,
-                    'recipient_name'    => $p['recipient_name'],
-                    'role_label'        => $p['role_label'],
-                    'identifier_no'     => $p['identifier_no'],
-                    'certificate_no'    => null,
-                    'verification_code' => 'PENDING-' . strtoupper(bin2hex(random_bytes(8))),
-                    'digital_signature' => '',
-                    'created_at'        => $now,
-                ];
-            }
-            foreach (array_chunk($batch, 500) as $chunk) {
-                $recModel->insertBatch($chunk);
-            }
+        $batch = [];
+        foreach ($parsedAll as $p) {
+            $batch[] = [
+                'request_id'        => $id,
+                'recipient_name'    => $p['recipient_name'],
+                'role_label'        => $p['role_label'],
+                'identifier_no'     => $p['identifier_no'],
+                'certificate_no'    => null,
+                'verification_code' => 'PENDING-' . strtoupper(bin2hex(random_bytes(8))),
+                'digital_signature' => '',
+                'created_at'        => $now,
+            ];
+        }
+        foreach (array_chunk($batch, 500) as $chunk) {
+            $recModel->insertBatch($chunk);
         }
 
         (new CertificateRequestModel())->update($id, $updateExcel);
 
-        $revMsg = $uploadedCnt > 0
-            ? ($uploadedCnt . ' file Excel daftar nama (' . count($parsedAll) . ' penerima) berhasil diajukan.')
-            : ('Link Google Drive/Sheets daftar nama sertifikat diajukan (' . ($totalRecipients > 0 ? $totalRecipients . ' penerima' : 'tanpa menyimpan file ke DB') . ').');
+        $revMsg = $uploadedCnt . ' file Excel daftar nama (' . $totalRecipients . ' penerima) berhasil diajukan untuk di-generate admin.';
 
         (new CertificateRevisionModel())->insert([
             'request_id'     => $id,
             'sender_user_id' => (int) ($user['id'] ?? 0),
             'sender_role'    => (string) ($user['role'] ?? 'mahasiswa'),
             'action_type'    => 'submit_excel',
-            'section_note'   => $uploadedCnt > 0 ? ('Daftar Nama Excel (' . $uploadedCnt . ' File)') : 'Link Google Drive Daftar Nama',
+            'section_note'   => 'Upload Daftar Nama Sertifikat (' . $uploadedCnt . ' File Excel)',
             'message'        => $revMsg,
             'created_at'     => $now,
         ]);
@@ -607,13 +578,13 @@ class SertifikatController extends BaseController
         $orgLabel = trim((string) ($row['org_name'] ?? $user['org_name'] ?? 'Ormawa'));
         NotificationService::notifyAdmins(
             'sertifikat_excel',
-            'Daftar Nama Sertifikat Diajukan',
-            $orgLabel . ' mengirim daftar nama untuk "' . ($row['program_name'] ?? '') . '" (' . ($totalRecipients > 0 ? $totalRecipients . ' peserta' : 'via Google Drive') . ').',
+            'Daftar Nama Excel Diunggah',
+            $orgLabel . ' mengunggah ' . $uploadedCnt . ' file Excel (' . $totalRecipients . ' penerima) untuk "' . ($row['program_name'] ?? '') . '". Siap diproses ke Google Drive.',
             'admin/sertifikat/' . $id
         );
 
         return redirect()->to(base_url("admin/sertifikat/{$id}"))
-            ->with('success', $revMsg . ' Menunggu admin memproses sertifikat ke Google Drive.');
+            ->with('success', $revMsg . ' Menunggu admin memproses hasil sertifikat ke Google Drive.');
     }
 
     /**

@@ -129,13 +129,6 @@
       <?php endif; ?>
 
       <div class="flex flex-wrap gap-3 pt-1">
-        <?php if (! empty($row['proposal_gdrive_url'])): ?>
-          <a href="<?= esc($row['proposal_gdrive_url']) ?>" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polsri hover:opacity-95 text-white text-xs font-semibold transition">
-            Buka Proposal (Google Drive) ↗
-          </a>
-        <?php endif; ?>
-
         <?php if (! empty($row['proposal_file_path'])): ?>
           <a href="<?= base_url("admin/sertifikat/{$id}/file/proposal") ?>"
              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polsri hover:opacity-95 text-white text-xs font-semibold transition">
@@ -143,24 +136,10 @@
           </a>
         <?php endif; ?>
 
-        <?php if (! empty($row['lpj_gdrive_url'])): ?>
-          <a href="<?= esc($row['lpj_gdrive_url']) ?>" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-            Buka LPJ (Google Drive) ↗
-          </a>
-        <?php endif; ?>
-
         <?php if (! empty($row['lpj_file_path'])): ?>
           <a href="<?= base_url("admin/sertifikat/{$id}/file/lpj") ?>"
              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
             Download LPJ (<?= esc($row['lpj_original_name'] ?: 'LPJ') ?>)
-          </a>
-        <?php endif; ?>
-
-        <?php if (! empty($row['excel_gdrive_url'])): ?>
-          <a href="<?= esc($row['excel_gdrive_url']) ?>" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-            Buka Daftar Nama Excel (Google Sheets/Drive) ↗
           </a>
         <?php endif; ?>
 
@@ -189,14 +168,14 @@
       <?php if ($gdriveCertUrl !== ''): ?>
         <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Arsip Sertifikat Google Drive</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Hasil Sertifikat di Google Drive</div>
             <p class="text-xs text-emerald-700 mt-0.5">
-              Sertifikat<?= $recipientTotal > 0 ? ' (' . number_format($recipientTotal) . ' penerima)' : '' ?> tersedia di Google Drive tanpa membebani kapasitas database.
+              File hasil sertifikat<?= $recipientTotal > 0 ? ' (' . number_format($recipientTotal) . ' penerima)' : '' ?> tersimpan di Google Drive agar database tidak penuh.
             </p>
           </div>
           <a href="<?= esc($gdriveCertUrl) ?>" target="_blank" rel="noopener noreferrer"
              class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-            Buka Sertifikat di Google Drive ↗
+            Unduh Hasil Sertifikat (Google Drive) ↗
           </a>
         </div>
       <?php endif; ?>
@@ -261,20 +240,12 @@
           <input type="hidden" name="reply_message" value="Melengkapi atau memperbarui berkas Proposal/LPJ.">
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Link Google Drive Proposal</label>
-              <input type="url" name="proposal_gdrive_url" value="<?= esc(old('proposal_gdrive_url', $row['proposal_gdrive_url'] ?? '')) ?>"
-                     placeholder="https://drive.google.com/..."
-                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-blue-500 mb-2">
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Atau Upload Proposal (PDF/DOC/DOCX)</label>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload / Ganti Proposal (PDF/DOC/DOCX)</label>
               <input type="file" name="proposal_file" accept=".pdf,.doc,.docx"
                      class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Link Google Drive LPJ</label>
-              <input type="url" name="lpj_gdrive_url" value="<?= esc(old('lpj_gdrive_url', $row['lpj_gdrive_url'] ?? '')) ?>"
-                     placeholder="https://drive.google.com/..."
-                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-blue-500 mb-2">
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Atau Upload LPJ (PDF/DOC/DOCX)</label>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Upload / Ganti LPJ (PDF/DOC/DOCX)</label>
               <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
                      class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
             </div>
@@ -306,20 +277,12 @@
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-blue-500"><?= esc(old('reply_message')) ?></textarea>
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Drive Proposal Revisi</label>
-              <input type="url" name="proposal_gdrive_url" value="<?= esc(old('proposal_gdrive_url', $row['proposal_gdrive_url'] ?? '')) ?>"
-                     placeholder="https://drive.google.com/..."
-                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-blue-500 mb-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Atau Upload Proposal Revisi (PDF/DOC/DOCX)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Proposal Hasil Revisi (PDF/DOC/DOCX)</label>
               <input type="file" name="proposal_file" accept=".pdf,.doc,.docx"
                      class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Drive LPJ Revisi</label>
-              <input type="url" name="lpj_gdrive_url" value="<?= esc(old('lpj_gdrive_url', $row['lpj_gdrive_url'] ?? '')) ?>"
-                     placeholder="https://drive.google.com/..."
-                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-blue-500 mb-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Atau Upload LPJ Revisi (PDF/DOC/DOCX)</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Upload LPJ Hasil Revisi (PDF/DOC/DOCX)</label>
               <input type="file" name="lpj_file" accept=".pdf,.doc,.docx"
                      class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white border border-slate-200 rounded-xl p-1">
             </div>
@@ -369,33 +332,18 @@
     <?php if ($isOrmawa && in_array($status, ['lpj_approved', 'excel_submitted'], true)): ?>
       <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6 shadow-sm space-y-4">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Ajukan Daftar Nama Sertifikat (Google Drive / Excel)</h2>
+          <h2 class="text-lg font-bold text-slate-900">Upload Excel Daftar Nama Sertifikat (Maks. 3 File)</h2>
           <p class="text-xs text-slate-600 mt-0.5">
-            Proposal/LPJ sudah disetujui! Untuk jumlah ribuan sertifikat, sangat disarankan mengirim <strong>Link Google Sheets / Google Drive</strong> daftar nama agar database tidak penuh, atau unggah 1–3 file <strong>.xlsx/.csv</strong>.
+            Proposal/LPJ sudah disetujui! Unggah 1 hingga 3 file <strong>.xlsx</strong> atau <strong>.csv</strong> sesuai template (kolom: <em>No., Nama Lengkap, NPM, Keterangan</em>).
           </p>
         </div>
 
         <form method="post" action="<?= base_url("admin/sertifikat/{$id}/upload-excel") ?>" enctype="multipart/form-data"
               class="bg-white rounded-xl border border-sky-200 p-4 space-y-3">
           <?= csrf_field() ?>
-          <div class="grid sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Link Google Sheets / Google Drive Daftar Nama (Disarankan)</label>
-              <input type="url" name="excel_gdrive_url" value="<?= esc(old('excel_gdrive_url', $row['excel_gdrive_url'] ?? '')) ?>"
-                     placeholder="https://docs.google.com/spreadsheets/d/... atau https://drive.google.com/..."
-                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-sky-500">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Perkiraan Jumlah Peserta</label>
-              <input type="number" name="recipient_total" min="0" max="100000" value="<?= esc(old('recipient_total', (string) ($row['recipient_total'] ?? ''))) ?>"
-                     placeholder="Mis. 1500"
-                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-sky-500">
-            </div>
-          </div>
-
-          <div class="pt-1 border-t border-slate-100">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Atau Upload File Excel 1 (.xlsx/.csv)</label>
-            <input type="file" name="excel_file" accept=".xlsx,.csv"
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">File Excel 1 (Wajib) <span class="text-rose-500">*</span></label>
+            <input type="file" name="excel_file" accept=".xlsx,.csv" required
                    class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white border border-slate-200 rounded-xl p-1.5">
           </div>
           <div class="grid sm:grid-cols-2 gap-3">
@@ -412,7 +360,7 @@
           </div>
           <button type="submit"
                   class="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
-            <?= $status === 'excel_submitted' ? 'Perbarui Daftar Nama Sertifikat' : 'Ajukan Daftar Nama ke Admin' ?>
+            <?= $status === 'excel_submitted' ? 'Perbarui File Excel Daftar Nama' : 'Ajukan Daftar Nama Excel ke Admin' ?>
           </button>
         </form>
       </div>
