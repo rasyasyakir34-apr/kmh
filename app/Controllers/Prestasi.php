@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\NotificationService;
 use App\Libraries\PrestasiExcelService;
 use App\Models\PrestasiModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -117,6 +118,93 @@ class Prestasi extends BaseController
             ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
             ->setHeader('Content-Disposition', 'attachment; filename="template_input_prestasi_mahasiswa_polsri.xlsx"')
             ->setBody($bytes);
+    }
+
+    public function excelSheet()
+    {
+        $entries     = PrestasiExcelService::getEntries(300);
+        $excelConfig = PrestasiExcelService::getConfig();
+
+        return view('public/prestasi/excel', [
+            'title'           => 'Spreadsheet Pendataan Prestasi Mahasiswa – Polsri',
+            'metaDescription' => 'Input data prestasi mahasiswa Politeknik Negeri Sriwijaya dalam tampilan spreadsheet Excel.',
+            'entries'         => $entries,
+            'excelConfig'     => $excelConfig,
+            'isAdmin'         => in_array((string) (session('user.role') ?? ''), ['admin', 'wadir'], true),
+            'activeNav'       => 'prestasi',
+        ]);
+    }
+
+    public function storeExcelRow()
+    {
+        $rules = [
+            'student_name'      => 'required|min_length[2]|max_length[160]',
+            'npm'               => 'required|min_length[4]|max_length[40]',
+            'department'        => 'required|min_length[2]|max_length[140]',
+            'achievement_title' => 'required|min_length[3]|max_length[220]',
+            'level'             => 'required|max_length[60]',
+            'rank_title'        => 'required|max_length[100]',
+            'event_year'        => 'required|regex_match[/^\d{4}$/]',
+            'organizer'         => 'permit_empty|max_length[160]',
+            'evidence_url'      => 'permit_empty|valid_url_strict|max_length[500]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()
+                ->with('errors', $this->validator->getErrors());
+        }
+
+        $data = [
+            'student_name'      => $this->request->getPost('student_name'),
+            'npm'               => $this->request->getPost('npm'),
+            'department'        => $this->request->getPost('department'),
+            'achievement_title' => $this->request->getPost('achievement_title'),
+            'level'             => $this->request->getPost('level'),
+            'rank_title'        => $this->request->getPost('rank_title'),
+            'event_year'        => $this->request->getPost('event_year'),
+            'organizer'         => $this->request->getPost('organizer'),
+            'evidence_url'      => $this->request->getPost('evidence_url'),
+        ];
+
+        PrestasiExcelService::addEntry($data);
+
+        try {
+            NotificationService::notifyAdmins(
+                'prestasi_excel_input',
+                'Input Prestasi Mahasiswa Baru',
+                trim((string) $data['student_name']) . ' (' . trim((string) $data['npm']) . ') menginput prestasi "' . trim((string) $data['achievement_title']) . '".',
+                'prestasi/excel'
+            );
+        } catch (\Throwable $e) {
+            // Abaikan error notifikasi agar input mahasiswa tetap berhasil
+        }
+
+        return redirect()->to(base_url('prestasi/excel#tabel-excel'))
+            ->with('success', 'Data prestasi berhasil ditambahkan ke spreadsheet Excel.');
+    }
+
+    public function exportExcel()
+    {
+        $entries = PrestasiExcelService::getEntries(500);
+        $bytes   = PrestasiExcelService::buildFilledXlsxBytes($entries);
+
+        return $this->response
+            ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->setHeader('Content-Disposition', 'attachment; filename="data_prestasi_mahasiswa_polsri.xlsx"')
+            ->setBody($bytes);
+    }
+
+    public function deleteExcelRow(int $id)
+    {
+        $role = (string) (session('user.role') ?? '');
+        if (! in_array($role, ['admin', 'wadir'], true)) {
+            return redirect()->to(base_url('prestasi/excel'))->with('error', 'Hanya admin yang dapat menghapus baris data.');
+        }
+
+        PrestasiExcelService::deleteEntry($id);
+
+        return redirect()->to(base_url('prestasi/excel#tabel-excel'))
+            ->with('success', 'Baris data prestasi dihapus.');
     }
 
     public function show($slug)

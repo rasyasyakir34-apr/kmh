@@ -3,19 +3,141 @@
 namespace App\Libraries;
 
 use App\Models\SettingModel;
+use Config\Database;
 use RuntimeException;
 use ZipArchive;
 
 class PrestasiExcelService
 {
     public const SETTING_KEY = 'prestasi_excel_config';
+    private static bool $schemaReady = false;
+
+    public static function ensureSchema(): void
+    {
+        if (self::$schemaReady) {
+            return;
+        }
+
+        $db = Database::connect();
+        $db->query(
+            'CREATE TABLE IF NOT EXISTS `prestasi_excel_entries` ('
+            . '`id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,'
+            . '`student_name` VARCHAR(160) NOT NULL,'
+            . '`npm` VARCHAR(40) NOT NULL,'
+            . '`department` VARCHAR(140) NOT NULL,'
+            . '`achievement_title` VARCHAR(220) NOT NULL,'
+            . '`level` VARCHAR(60) NOT NULL DEFAULT \'Nasional\','
+            . '`rank_title` VARCHAR(100) NOT NULL,'
+            . '`event_year` VARCHAR(10) NOT NULL,'
+            . '`organizer` VARCHAR(160) NULL,'
+            . '`evidence_url` VARCHAR(500) NULL,'
+            . '`created_at` DATETIME NULL,'
+            . 'PRIMARY KEY (`id`),'
+            . 'KEY `idx_prestasi_excel_year` (`event_year`)'
+            . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
+        );
+
+        // Seed 2 contoh data dummy awal jika tabel masih kosong dan belum pernah di-seed
+        try {
+            $seeded = $db->table('settings')->where('key', 'prestasi_excel_seeded')->get()->getRowArray();
+            if (! $seeded) {
+                $cnt = (int) $db->table('prestasi_excel_entries')->countAllResults();
+                $now = date('Y-m-d H:i:s');
+                if ($cnt === 0) {
+                    $db->table('prestasi_excel_entries')->insertBatch([
+                        [
+                            'student_name'      => 'Ahmad Fauzi',
+                            'npm'               => '062330901001',
+                            'department'        => 'Manajemen Informatika',
+                            'achievement_title' => 'Lomba Desain UI/UX Nasional',
+                            'level'             => 'Nasional',
+                            'rank_title'        => 'Juara 1',
+                            'event_year'        => date('Y'),
+                            'organizer'         => 'Kemendiktisaintek',
+                            'evidence_url'      => 'https://drive.google.com/',
+                            'created_at'        => $now,
+                        ],
+                        [
+                            'student_name'      => 'Siti Nurhaliza',
+                            'npm'               => '062330901002',
+                            'department'        => 'Teknik Elektro',
+                            'achievement_title' => 'Kontes Robot Indonesia',
+                            'level'             => 'Internasional',
+                            'rank_title'        => 'Medali Perak',
+                            'event_year'        => date('Y'),
+                            'organizer'         => 'Puspresnas',
+                            'evidence_url'      => 'https://drive.google.com/',
+                            'created_at'        => $now,
+                        ],
+                    ]);
+                }
+                $db->table('settings')->insert([
+                    'key'        => 'prestasi_excel_seeded',
+                    'value'      => '1',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // Abaikan bila seeding sudah berjalan paralel
+        }
+
+        self::$schemaReady = true;
+    }
+
+    public static function getEntries(int $limit = 300): array
+    {
+        try {
+            self::ensureSchema();
+            return Database::connect()
+                ->table('prestasi_excel_entries')
+                ->orderBy('id', 'DESC')
+                ->limit($limit)
+                ->get()
+                ->getResultArray();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    public static function addEntry(array $data): int
+    {
+        self::ensureSchema();
+        $db = Database::connect();
+        $db->table('prestasi_excel_entries')->insert([
+            'student_name'      => mb_substr(trim((string) ($data['student_name'] ?? '')), 0, 160),
+            'npm'               => mb_substr(trim((string) ($data['npm'] ?? '')), 0, 40),
+            'department'        => mb_substr(trim((string) ($data['department'] ?? '')), 0, 140),
+            'achievement_title' => mb_substr(trim((string) ($data['achievement_title'] ?? '')), 0, 220),
+            'level'             => mb_substr(trim((string) ($data['level'] ?? 'Nasional')), 0, 60),
+            'rank_title'        => mb_substr(trim((string) ($data['rank_title'] ?? '')), 0, 100),
+            'event_year'        => mb_substr(trim((string) ($data['event_year'] ?? date('Y'))), 0, 10),
+            'organizer'         => mb_substr(trim((string) ($data['organizer'] ?? '')), 0, 160),
+            'evidence_url'      => mb_substr(trim((string) ($data['evidence_url'] ?? '')), 0, 500),
+            'created_at'        => date('Y-m-d H:i:s'),
+        ]);
+
+        return (int) $db->insertID();
+    }
+
+    public static function deleteEntry(int $id): bool
+    {
+        if ($id <= 0) {
+            return false;
+        }
+        self::ensureSchema();
+        return (bool) Database::connect()
+            ->table('prestasi_excel_entries')
+            ->where('id', $id)
+            ->delete();
+    }
 
     public static function defaultConfig(): array
     {
         return [
             'sheet_url'   => '',
-            'sheet_title' => 'Input Data Prestasi Mahasiswa (Excel / Google Sheets)',
-            'sheet_note'  => 'Mahasiswa Politeknik Negeri Sriwijaya dapat menginputkan data prestasi akademik maupun non-akademik langsung melalui tautan Google Sheets / Excel berikut (Nama, NPM, Jurusan/Prodi, Nama Lomba/Prestasi, Tingkat, Peringkat, Tahun, Penyelenggara, dan Link Bukti).',
+            'sheet_title' => 'Input Data Prestasi Mahasiswa (Excel / Spreadsheet)',
+            'sheet_note'  => 'Mahasiswa Politeknik Negeri Sriwijaya dapat langsung menginputkan data prestasi akademik maupun non-akademik melalui tautan Excel di bawah ini (Nama, NPM, Jurusan/Prodi, Nama Lomba/Prestasi, Tingkat, Peringkat, Tahun, Penyelenggara, dan Link Bukti).',
             'is_active'   => 1,
         ];
     }
@@ -32,12 +154,18 @@ class PrestasiExcelService
             $saved = [];
         }
 
-        $cfg = array_merge($defaults, $saved);
-        $cfg['sheet_url']   = trim((string) ($cfg['sheet_url'] ?? ''));
-        $cfg['sheet_title'] = trim((string) ($cfg['sheet_title'] ?? '')) ?: $defaults['sheet_title'];
-        $cfg['sheet_note']  = trim((string) ($cfg['sheet_note'] ?? '')) ?: $defaults['sheet_note'];
-        $cfg['is_active']   = (int) ($cfg['is_active'] ?? 1) === 1 ? 1 : 0;
-        $cfg['export_url']  = self::deriveExportUrl($cfg['sheet_url']);
+        $cfg        = array_merge($defaults, $saved);
+        $customUrl  = trim((string) ($cfg['sheet_url'] ?? ''));
+        $dummyUrl   = base_url('prestasi/excel');
+        $isDummy    = ($customUrl === '');
+
+        $cfg['custom_sheet_url'] = $customUrl;
+        $cfg['sheet_url']        = $isDummy ? $dummyUrl : $customUrl;
+        $cfg['is_dummy']         = $isDummy;
+        $cfg['sheet_title']      = trim((string) ($cfg['sheet_title'] ?? '')) ?: $defaults['sheet_title'];
+        $cfg['sheet_note']       = trim((string) ($cfg['sheet_note'] ?? '')) ?: $defaults['sheet_note'];
+        $cfg['is_active']        = (int) ($cfg['is_active'] ?? 1) === 1 ? 1 : 0;
+        $cfg['export_url']       = $isDummy ? base_url('prestasi/excel/export') : self::deriveExportUrl($customUrl);
 
         return $cfg;
     }
@@ -78,9 +206,47 @@ class PrestasiExcelService
     }
 
     /**
-     * Template .xlsx siap pakai untuk pendataan prestasi mahasiswa Polsri.
+     * Template .xlsx kosong dengan contoh baris.
      */
     public static function buildTemplateXlsxBytes(): string
+    {
+        $samples = [
+            ['1.', 'Ahmad Fauzi', '062330901001', 'Manajemen Informatika', 'Lomba Desain UI/UX Nasional', 'Nasional', 'Juara 1', date('Y'), 'Kemendiktisaintek', 'https://drive.google.com/...'],
+            ['2.', 'Siti Nurhaliza', '062330901002', 'Teknik Elektro', 'Kontes Robot Indonesia', 'Internasional', 'Medali Perak', date('Y'), 'Puspresnas', 'https://drive.google.com/...'],
+        ];
+
+        return self::buildWorkbookXlsx($samples);
+    }
+
+    /**
+     * Ekspor seluruh data prestasi yang diinput mahasiswa ke format .xlsx.
+     */
+    public static function buildFilledXlsxBytes(array $entries): string
+    {
+        $dataRows = [];
+        foreach (array_values($entries) as $idx => $e) {
+            $dataRows[] = [
+                ($idx + 1) . '.',
+                (string) ($e['student_name'] ?? ''),
+                (string) ($e['npm'] ?? ''),
+                (string) ($e['department'] ?? ''),
+                (string) ($e['achievement_title'] ?? ''),
+                (string) ($e['level'] ?? ''),
+                (string) ($e['rank_title'] ?? ''),
+                (string) ($e['event_year'] ?? ''),
+                (string) ($e['organizer'] ?? ''),
+                (string) ($e['evidence_url'] ?? ''),
+            ];
+        }
+
+        if (empty($dataRows)) {
+            return self::buildTemplateXlsxBytes();
+        }
+
+        return self::buildWorkbookXlsx($dataRows);
+    }
+
+    private static function buildWorkbookXlsx(array $dataRows): string
     {
         $cellXml = static function (string $ref, string $val, int $styleIdx): string {
             $escaped = htmlspecialchars($val, ENT_XML1 | ENT_QUOTES, 'UTF-8');
@@ -112,16 +278,14 @@ class PrestasiExcelService
         }
         $rowsXml .= '</row>';
 
-        $samples = [
-            10 => ['1.', 'Ahmad Fauzi', '062330901001', 'Manajemen Informatika', 'Lomba Desain UI/UX Nasional', 'Nasional', 'Juara 1', date('Y'), 'Kemendiktisaintek', 'https://drive.google.com/...'],
-            11 => ['2.', 'Siti Nurhaliza', '062330901002', 'Teknik Elektro', 'Kontes Robot Indonesia', 'Internasional', 'Medali Perak', date('Y'), 'Puspresnas', 'https://drive.google.com/...'],
-        ];
         $cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
-        foreach ($samples as $rNum => $vals) {
+        foreach (array_values($dataRows) as $idx => $vals) {
+            $rNum     = 10 + $idx;
             $rowsXml .= '<row r="' . $rNum . '">';
-            foreach ($vals as $idx => $val) {
-                $style = in_array($idx, [0, 2, 5, 7], true) ? 4 : 5;
-                $rowsXml .= $cellXml($cols[$idx] . $rNum, $val, $style);
+            foreach ($cols as $cIdx => $colLetter) {
+                $val   = (string) ($vals[$cIdx] ?? '');
+                $style = in_array($cIdx, [0, 2, 5, 7], true) ? 4 : 5;
+                $rowsXml .= $cellXml($colLetter . $rNum, $val, $style);
             }
             $rowsXml .= '</row>';
         }
@@ -200,7 +364,7 @@ class PrestasiExcelService
         $tmp = tempnam(sys_get_temp_dir(), 'tpl_prestasi_');
         $zip = new ZipArchive();
         if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) {
-            throw new RuntimeException('Gagal membuat template Excel prestasi.');
+            throw new RuntimeException('Gagal membuat file Excel prestasi.');
         }
         $zip->addFromString('[Content_Types].xml', $contentTypes);
         $zip->addFromString('_rels/.rels', $rels);

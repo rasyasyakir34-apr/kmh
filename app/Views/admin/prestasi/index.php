@@ -3,8 +3,10 @@
 
 <?php
   $excelConfig = $excelConfig ?? [];
+  $customUrl   = (string) ($excelConfig['custom_sheet_url'] ?? '');
   $sheetUrl    = (string) ($excelConfig['sheet_url'] ?? '');
   $exportUrl   = (string) ($excelConfig['export_url'] ?? '');
+  $isDummy     = ! empty($excelConfig['is_dummy']);
   $sheetTitle  = (string) ($excelConfig['sheet_title'] ?? '');
   $sheetNote   = (string) ($excelConfig['sheet_note'] ?? '');
   $sheetActive = ! array_key_exists('is_active', $excelConfig) || ! empty($excelConfig['is_active']);
@@ -34,18 +36,20 @@
   <div id="excel-link-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div>
-        <h2 class="text-sm font-bold text-slate-900">Link Excel Input Prestasi Mahasiswa (Google Sheets)</h2>
+        <h2 class="text-sm font-bold text-slate-900">Link Excel Input Prestasi Mahasiswa (Google Sheets / Spreadsheet)</h2>
         <p class="text-xs text-slate-500 mt-0.5">
-          Tempel tautan Google Sheets / Excel online di sini agar mahasiswa dapat langsung menginput data prestasi mereka melalui halaman publik <strong>/prestasi</strong>.
+          <?php if ($isDummy): ?>
+            Saat ini otomatis memakai <strong>link Excel dummy bawaan</strong> (<code class="text-slate-700">/prestasi/excel</code>). Tempel link Google Sheets asli di bawah kapan saja untuk menggantinya.
+          <?php else: ?>
+            Menggunakan tautan Google Sheets / Excel kustom yang aktif di halaman publik <strong>/prestasi</strong>.
+          <?php endif; ?>
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <?php if ($sheetUrl !== ''): ?>
-          <a href="<?= esc($sheetUrl) ?>" target="_blank" rel="noopener noreferrer"
-             class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-            Buka Sheet ↗
-          </a>
-        <?php endif; ?>
+        <a href="<?= esc($sheetUrl) ?>" target="_blank" rel="noopener noreferrer"
+           class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+          Buka Excel Input ↗
+        </a>
         <?php if ($exportUrl !== ''): ?>
           <a href="<?= esc($exportUrl) ?>" target="_blank" rel="noopener noreferrer"
              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
@@ -63,9 +67,9 @@
       <?= csrf_field() ?>
       <div class="grid md:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Sheets / Excel</label>
-          <input type="url" name="sheet_url" value="<?= esc(old('sheet_url', $sheetUrl)) ?>"
-                 placeholder="https://docs.google.com/spreadsheets/d/.../edit"
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Sheets / Excel (Kosongkan untuk pakai Excel bawaan/dummy)</label>
+          <input type="url" name="sheet_url" value="<?= esc(old('sheet_url', $customUrl)) ?>"
+                 placeholder="https://docs.google.com/spreadsheets/d/.../edit (kosong = /prestasi/excel)"
                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
         </div>
         <div>

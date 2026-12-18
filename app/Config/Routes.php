@@ -202,6 +202,10 @@ $routes->get('dokumen', static fn() => redirect()->to('/download'), ['as' => 'do
 */
 $routes->get('prestasi', 'Prestasi::index', ['as' => 'prestasi.list']);
 $routes->get('prestasi/template-excel', 'Prestasi::templateExcel', ['as' => 'prestasi.template']);
+$routes->get('prestasi/excel', 'Prestasi::excelSheet', ['as' => 'prestasi.excel']);
+$routes->post('prestasi/excel/store', 'Prestasi::storeExcelRow', ['as' => 'prestasi.excel.store']);
+$routes->get('prestasi/excel/export', 'Prestasi::exportExcel', ['as' => 'prestasi.excel.export']);
+$routes->post('prestasi/excel/(:num)/delete', 'Prestasi::deleteExcelRow/$1', ['as' => 'prestasi.excel.delete']);
 $routes->get('prestasi/(:segment)', 'Prestasi::show/$1', ['as' => 'prestasi.show']);
 
 // Verifikasi Tanda Tangan Digital Sertifikat (Publik)
